@@ -152,7 +152,7 @@ function sheet(title,...kids){
   if(document.querySelector(".modal"))return null;
   const prev=document.activeElement,body=el("div",{},...kids),x=el("button",{type:"button",className:"x","aria-label":"Закрыть",onclick:()=>close()});
   const m=el("div",{className:"modal",role:"dialog","aria-modal":"true","aria-label":title},panel(el("h2",{},title),body,x));
-  const keys=e=>{if(document.querySelector(".v3"))return;if(e.key==="Escape")close();if(e.key==="Tab"){const b=[...m.querySelectorAll("button,summary")],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}};
+  const keys=e=>{if(document.querySelector(".v3"))return;if(e.key==="Escape")close();if(e.key==="Tab"){const b=[...m.querySelectorAll("button,summary,input")],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}};
   const close=()=>{m.remove();document.body.classList.remove("lock");document.removeEventListener("keydown",keys);if(prev&&prev.focus)prev.focus({preventScroll:true})};
   m.addEventListener("click",e=>{if(e.target===m)close()});document.addEventListener("keydown",keys);
   document.body.append(m);document.body.classList.add("lock");x.focus({preventScroll:true});
@@ -176,7 +176,8 @@ function openMe(){
 function openHow(){
   sheet("Как работает тест",el("div",{className:"how"},
     el("p",{},`У характера здесь ${N} осей: темп, настроение, нервы, лёгкость и другие. У каждой два полюса, и оба нормальные. Каждый ответ сдвигает тебя по двум-трём осям.`),
-    el("p",{},"Тест учитывает и то, мимо чего ты проходишь. Следующий вопрос он выбирает по твоим ответам: тот, который больше всего прояснит. Поэтому у друзей вопросы будут другие."),
+    el("p",{},"Тест учитывает и то, мимо чего ты проходишь. Следующий вопрос он выбирает по твоим ответам: тот, который больше всего прояснит. Поэтому у друзей вопросы будут другие. Ответ, который спорит со всеми остальными, весит меньше: промахнуться может каждый."),
+    el("p",{},"В конце, если похожих сущностей несколько, тест показывает их следы без имён. Ты сам выбираешь тот, в котором узнаёшь себя, и это считается как ещё один ответ."),
     el("p",{},"Если вопрос не про тебя, нажми «Не про меня». Он ничего не изменит, а вместо него придёт другой."),
     el("h3",{},"Что значит процент"),
     el("p",{},`Проявляется та из ${CHARS.length} сущностей, с которой совпадение выше всего. За каждое расхождение проценты снимаются, и в результате видно, за какие. С обычной сущностью совпадение около 50%, а 90% и выше значит, что вы очень похожи. Настроение и нервы весят больше остальных осей.`),
@@ -216,7 +217,7 @@ function home(){
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
           el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
       panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.3"))));
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.4"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(null);session.want=true;toast("Сначала твоя сущность, потом ссылка для друзей.");startQuiz(true)}
@@ -224,9 +225,9 @@ function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(nul
 // ——— прохождение: переживает обновление страницы ———
 // got: [[номер вопроса, ответ]], ответ -1 значит «не про меня»; cur: вопрос, который сейчас на экране
 let session={got:[]};
-const qById=id=>POOL.find(q=>q.id===id),full=g=>g.map(([id,a])=>({q:qById(id),a})),done=g=>g.filter(x=>x[1]>=0).length;
+const qById=findQ,full=g=>g.map(([id,a])=>({q:qById(id),a})),done=g=>g.filter(x=>x[1]>=0).length;
 const Run=(()=>{
-  const K="nq_run",ver="32."+POOL.length;
+  const K="nq_run",ver="34."+POOL.length;
   const ss=(v)=>{try{if(v===undefined)return sessionStorage.getItem(K);v===null?sessionStorage.removeItem(K):sessionStorage.setItem(K,v)}catch(e){return null}};
   return{
     save(end){mem.set(K,{...session,v:ver,done:!!end,ts:Date.now()});ss(location.search||"-")},
@@ -252,14 +253,14 @@ function quiz(){
     box=el("div");show("quiz",el("div",{className:"page"},el("div",{},hud,box)));Egg.make(hud.querySelector(".who-is"));
   }else box=hud.nextSibling;
   const [a,b]=hud.querySelectorAll(".names>span");
-  a.replaceChildren(el("b",{},extra?"Проверка":LAYERS[lay]),extra?`уточняющий вопрос ${n-LEN+1}`:`${n+1} из ${LEN}`);
+  a.replaceChildren(el("b",{},q.kind==="trace"?"Последний шаг":extra?"Проверка":LAYERS[lay]),q.kind==="trace"?"":extra?`уточняющий вопрос ${n-LEN+1}`:`${n+1} из ${LEN}`);
   b.replaceChildren(sndBtn(),btn("link",session.got.length?"Назад":"Выйти",back));
   requestAnimationFrame(()=>hud.querySelectorAll(".climb i").forEach((s,i)=>s.style.setProperty("--p",Math.max(0,Math.min(1,(n-i*STEP)/STEP)))));
   Egg.set(n,n?score(full(session.got)).ranked[0].c:null);
   const say=hud.querySelector(".echo");say.replaceChildren(...(echo?[el("span",{},echo)]:[]));echo="";
   Scene.to(1-Math.min(1,n/LEN)*.94);
-  const left=POOL.length-session.got.length,body=q.kind==="slide"?signal(q):q.kind==="duel"?duelist(q):q.kind==="pic"?pictures(q):options(q);
-  const p=panel(el("h2",{tabIndex:-1},q.text),q.sub?el("p",{className:"sub"},q.sub):null,q.kind==="fast"?clock():null,body,!extra&&left>LEN-n+1?el("div",{className:"skip"},btn("link","Не про меня, дай другой",skip)):null);p.classList.add("q","k-"+q.kind);
+  const left=POOL.length-session.got.length,body=q.kind==="slide"?signal(q):q.kind==="duel"?duelist(q):q.kind==="pic"?pictures(q):q.kind==="trace"?traces(q):options(q);
+  const p=panel(el("h2",{tabIndex:-1},q.text),q.sub?el("p",{className:"sub"},q.sub):null,q.kind==="fast"?clock():null,body,q.kind==="trace"?el("div",{className:"skip"},btn("link","Никто из них не я",skip)):!extra&&left>LEN-n+1?el("div",{className:"skip"},btn("link","Не про меня, дай другой",skip)):null);p.classList.add("q","k-"+q.kind);
   box.replaceChildren(p);if(scrollY>10)scrollTo(0,0);setTop();
   if(n&&!matchMedia("(pointer:coarse)").matches)p.querySelector("h2").focus({preventScroll:true});
   was=null;if(!session.cats)session.cats=[4+Math.floor(Math.random()*4),12+Math.floor(Math.random()*4)];
@@ -268,6 +269,9 @@ function quiz(){
 }
 const optBtn=(cls,i,...kids)=>el("button",{type:"button",className:cls+(was===i?" was":""),onclick:e=>answer(i,e.currentTarget,e)},...kids);
 const options=q=>el("div",{className:q.kind==="fast"?"opts tiles4":"opts"},q.opts.map((o,i)=>optBtn("opt",i,o.t)));
+// следы: лапа, описание и слабая сторона, но без имени
+const PAW='<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="27" rx="9.500" ry="7.500"/><ellipse cx="7.500" cy="18" rx="3.600" ry="4.800"/><ellipse cx="15" cy="10.500" rx="3.700" ry="5"/><ellipse cx="25" cy="10.500" rx="3.700" ry="5"/><ellipse cx="32.500" cy="18" rx="3.600" ry="4.800"/></svg>';
+const traces=q=>el("div",{className:"trail"},q.opts.map((o,i)=>{const b=optBtn("opt track",i);b.innerHTML=PAW;b.append(el("span",{},el("b",{},o.t),el("small",{},"Обратная сторона: "+low(o.low))));return b}));
 const duelist=q=>el("div",{className:"duel"},optBtn("opt",0,q.opts[0].t),el("i",{"aria-hidden":"true"},"или"),optBtn("opt",1,q.opts[1].t));
 const pictures=q=>el("div",{className:"pics"},q.opts.map((o,i)=>{const b=optBtn("opt pict",i);b.innerHTML=`<svg viewBox="0 0 120 76" aria-hidden="true">${ART[q.id][i]}</svg>`;b.append(el("span",{},o.t));return b}));
 // вопрос на время: полоса тает, но опоздать нельзя
@@ -342,7 +346,7 @@ async function answer(i,node,e){
 }
 async function skip(){
   if(busy)return;busy=true;const at=session;if(!await leave(at,0))return;
-  session.got.push([session.cur,-1]);session.cur=null;echo="Хорошо, вот другой.";quiz();
+  const tr=session.cur[0]==="=";session.got.push([session.cur,-1]);session.cur=null;echo=tr?"Понял, ищем дальше.":"Хорошо, вот другой.";quiz();
 }
 function back(){if(busy)return;if(!session.got.length){Run.clear();return home()}const x=session.got.pop();session.cur=x[0];was=x[1]>=0?x[1]:null;echo="";quiz()}
 addEventListener("keydown",e=>{
@@ -381,7 +385,16 @@ const RIVER={fire:"Русло огня: сильные чувства и дви�
 const about=c=>[el("p",{className:"big mid"},c.d),el("div",{className:"facts"},el("p",{},el("b",{},"Слабое место"),c.a),el("p",{},el("b",{},"Чем питается"),c.h[0].toUpperCase()+c.h.slice(1)+"."))];
 const hexZ=z=>z.map(x=>Math.max(0,Math.min(15,Math.round((x+3)/.4))).toString(16)).join("");
 const unhexZ=s=>/^[0-9a-f]{12}$/.test(s||"")?[...s].map(h=>parseInt(h,16)*.4-3):null;
-const shareMe=(c,p,z,out)=>share({title:"Моя сущность: "+c.n,text:`Моя сущность: ${c.n}, совпадение ${p}%. Пройди тест, и сайт покажет, как мы сочетаемся.`,url:`${BASE}r/${c.id}.html?p=${p}&k=${hexZ(z)}`},out);
+// имя для друга живёт после решётки: такая часть адреса не уходит на сервер
+const nameOk=s=>String(s||"").replace(/[^\p{L}\p{N} ._-]/gu,"").replace(/\s+/g," ").trim().slice(0,14);
+function shareMe(c,p,z,out){
+  const send=n=>share({title:"Моя сущность: "+c.n,text:`${n?n+". ":""}Моя сущность: ${c.n}, совпадение ${p}%. Пройди тест, и сайт покажет, как мы сочетаемся.`,url:`${BASE}r/${c.id}.html?p=${p}&k=${hexZ(z)}${n?"#n="+encodeURIComponent(n):""}`},out);
+  const had=mem.get("nq_nick4",null);if(had!==null)return send(nameOk(had));
+  const inp=el("input",{type:"text",maxLength:14,placeholder:"Имя или ник",autocomplete:"off",id:"nick2",enterKeyHint:"done"}),fin=n=>{mem.set("nq_nick4",n);s.close();const k=document.getElementById("nick");if(k&&!k.value)k.value=n;send(n)};
+  const go=btn("btn main","Поделиться",()=>fin(nameOk(inp.value)));inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")go.click()});
+  const s=sheet("Как тебя подписать?",el("div",{className:"join"},el("p",{},`Друг откроет ссылку и увидит: «Имя: ${c.n}. А кто ты?»`),el("label",{htmlFor:"nick2"},"Имя или ник"),inp,el("div",{className:"row"},go,btn("btn","Без имени",()=>fin("")))));
+  if(s)setTimeout(()=>inp.focus(),60);
+}
 function character(z,c,p,ranked){
   const o=strong(z),side=i=>z[i]>0?[TRAITS[i][2],TRAITS[i][3],TRAITS[i][4]]:[TRAITS[i][1],TRAITS[i][5],TRAITS[i][6]];
   return el("div",{className:"sec"},el("h3",{},"Твой характер"),
@@ -400,9 +413,9 @@ function result(){
     st,el("h1",{className:"name"},c.n),el("p",{className:"mid"},tag(c)),el("p",{className:"pct"},el("b",{},p+"%"),"совпадение"),
     s.versus?null:el("div",{className:"row"},btn("btn main",s.invite?"Войти в компанию":"Позвать друзей",()=>{$("joinsec").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});setTimeout(()=>$("nick").focus({preventScroll:true}),RM?0:450)})),
     el("p",{className:"mid river"},RIVER[c.el]),...about(c),beast(c),
-    s.versus?el("div",{className:"sec"},el("h3",{},"Ты и друг"),pairView({z,h:CHARS.indexOf(c),name:"Ты"},{z:s.versus.z,h:CHARS.indexOf(byId(s.versus.id)),name:"Друг"})):null,
+    s.versus?el("div",{className:"sec"},el("h3",{},"Ты и "+(s.versus.name||"друг")),pairView({z,h:CHARS.indexOf(c),name:"Ты"},{z:s.versus.z,h:CHARS.indexOf(byId(s.versus.id)),name:s.versus.name||"Друг"})):null,
     el("div",{className:"sec",id:"joinsec"},join),
-    s.asNew?null:el("div",{className:"row"},btn("btn",s.versus?"Отправить другу мою сущность":"Поделиться результатом",()=>shareMe(c,p,z,out)),out),
+    s.asNew?null:el("div",{className:"row"},btn("btn",s.versus?"Отправить другу мою сущность":"Поделиться результатом",()=>shareMe(c,p,z,out)),btn("btn","Картинка для сторис",()=>openStory(c,p,z)),out),
     character(z,c,p,ranked),
     el("div",{className:"sec"},el("h3",{},"Кто ещё на тебя похож"),el("div",{className:"kin"},ranked.slice(1,3).map(r=>el("button",{type:"button",className:"who",onclick:()=>open3D(r.c,[r.c,...ranked.slice(1,3).map(x=>x.c).filter(x=>x!==r.c)])},pic(r.c),el("span",{},r.c.n,el("small",{},r.p+"%")))))),
     el("div",{className:"foot",style:"margin-top:26px"},btn("link","Пройти ещё раз",()=>startQuiz()),btn("link","Как работает тест",openHow),btn("link","На главную",()=>{Run.clear();home()}))));
@@ -415,25 +428,30 @@ function mineView(){
   const c=byId(l.id),out=el("p",{className:"ok mid","aria-live":"polite"}),gid=Team.latest(),old=collection();old.delete(c);const list=[...old.keys()];
   view={};setUrl("?me=1");root.style.setProperty("--c",c.col);
   show("page",el("div",{className:"page"},panel(el("p",{className:"mid note"},"Моя сущность"),stage(c,beads(l.z)),el("h1",{className:"name"},c.n),el("p",{className:"mid"},tag(c)),el("p",{className:"pct"},el("b",{},l.p+"%"),"совпадение"),
-    el("div",{className:"row"},btn("btn main","Сравнить с другом",()=>shareMe(c,l.p,l.z,out)),btn("btn",gid?"Моя компания":"Собрать компанию",()=>{if(gid)return openGroup(gid);setUrl();form(null)})),
+    el("div",{className:"row"},btn("btn main","Сравнить с другом",()=>shareMe(c,l.p,l.z,out)),btn("btn","Картинка для сторис",()=>openStory(c,l.p,l.z)),btn("btn",gid?"Моя компания":"Собрать компанию",()=>{if(gid)return openGroup(gid);setUrl();form(null)})),
     el("p",{className:"mid note",style:"margin-top:12px"},"Друг откроет ссылку, пройдёт тест и увидит вас рядом."),out,
     el("p",{className:"mid river"},RIVER[c.el]),...about(c),beast(c),character(l.z,c,l.p,rankOf(l.z)),
     list.length?el("div",{className:"sec"},el("h3",{},"Кто проявлялся раньше"),el("div",{className:"grid"},list.map(x=>cell(x,old.get(x).p+"%",list)))):null,
     el("div",{className:"foot",style:"margin-top:26px"},btn("link","Пройти ещё раз",()=>{setUrl();startQuiz()}),btn("link","На главную",home)))));
   Scene.to(.12);
 }
-// страница по ссылке друга
-function friendView(c,p,z){
-  root.style.setProperty("--c",c.col);const my=Team.last(),mc=z&&my&&my.z&&byId(my.id),vs=z?{id:c.id,p:p||50,z}:null;
-  const go=()=>{setUrl();session={got:[],versus:vs};startQuiz(true)};
-  show("page",el("div",{className:"page"},panel(el("p",{className:"mid note"},"Сущность твоего друга"),stage(c,z?beads(z):c.ring),el("h1",{className:"name"},c.n),el("p",{className:"mid"},tag(c)),p?el("p",{className:"pct"},el("b",{},p+"%"),"совпадение"):null,...about(c),
-    el("div",{className:"sec mid"},el("h2",{},"А кто живёт в тебе?"),el("p",{},z?"Пройди тест, и увидишь вас рядом: насколько вы подходите друг другу и где может искрить.":"Ответь на вопросы, и твоя сущность проявится."),
-      el("div",{className:"row"},mc?btn("btn main","Сравнить с моей: "+mc.n,()=>duel(my,vs)):null,btn(mc?"btn":"btn main",mc?"Пройти тест заново":`Пройти тест, ${LEN} вопросов`,go))))));
+// страница по ссылке друга: слева его сущность, справа твоё яйцо. Кнопка всегда на первом экране
+function friendView(c,p,z,name){
+  root.style.setProperty("--c",c.col);const my=Team.last(),mc=z&&my&&my.z&&byId(my.id),vs=z?{id:c.id,p:p||50,z,name}:null;
+  const go=()=>{setUrl();session={got:[],versus:vs};startQuiz(true)},cmp=()=>duel(my,vs);
+  const him=el("button",{type:"button",className:"side",onclick:()=>open3D(c)},el("img",{src:`ents/big/${c.id}.webp`,alt:"",width:720,height:720}),el("b",{},c.n),el("small",{},name||"Твой друг"));
+  const you=el("button",{type:"button",className:"side you",onclick:mc?cmp:go,"aria-label":mc?mc.n:"Узнать свою сущность"},mc?el("img",{src:`ents/big/${mc.id}.webp`,alt:"",width:720,height:720}):el("span",{className:"egg-in"},eggSvg()),el("b",{},mc?mc.n:"?"),el("small",{},"Ты"));
+  show("page",el("div",{className:"page"},panel(el("h1",{className:"mid ask"},name?`${name}: ${c.n}. А кто ты?`:`Твой друг: ${c.n}. А кто ты?`),
+    el("div",{className:"versus",style:`--k:${c.col}`},him,el("i",{"aria-hidden":"true"},"??%"),you),
+    el("p",{className:"mid"},z?mc?"Насколько вы подходите друг другу и где может искрить? Нажми, и увидишь.":"Насколько вы подходите друг другу и где может искрить? Узнаете после теста.":"Ответь на вопросы, и твоя сущность проявится."),
+    el("div",{className:"row"},mc?btn("btn main","Сравнить с моей: "+mc.n,cmp):null,btn(mc?"btn":"btn main",mc?"Пройти тест заново":"Узнать свою сущность",go)),
+    mc?null:el("p",{className:"mid note",style:"margin-top:10px"},`${LEN} вопросов, около четырёх минут`),
+    el("div",{className:"sec"},el("h3",{},name?`Что за сущность у друга`:"Что это за сущность"),el("p",{className:"mid",style:"margin-top:10px"},tag(c)),p?el("p",{className:"pct"},el("b",{},p+"%"),"совпадение"):null,...about(c)))));
   Scene.to(.12,true);
 }
 function duel(my,vs){
   const c=byId(my.id),out=el("p",{className:"ok mid","aria-live":"polite"});setUrl();root.style.setProperty("--c",c.col);
-  show("page",el("div",{className:"page"},panel(el("h2",{className:"mid"},"Ты и друг"),pairView({z:my.z,h:CHARS.indexOf(c),name:"Ты"},{z:vs.z,h:CHARS.indexOf(byId(vs.id)),name:"Друг"}),
+  show("page",el("div",{className:"page"},panel(el("h2",{className:"mid"},vs.name?"Ты и "+vs.name:"Ты и друг"),pairView({z:my.z,h:CHARS.indexOf(c),name:"Ты"},{z:vs.z,h:CHARS.indexOf(byId(vs.id)),name:vs.name||"Друг"}),
     el("div",{className:"row"},btn("btn main","Отправить другу мою сущность",()=>shareMe(c,my.p,my.z,out)),btn("btn","Собрать компанию",()=>form(null)),out,el("div",{className:"mid"},btn("link","На главную",home))))));Scene.to(.2);
 }
 // ——— яйцо: реагирует на каждый ответ, трескается по дороге и вылупляется в конце ———
@@ -529,6 +547,41 @@ const sndBtn=()=>{
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="${on?"M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11":"M15.500 9.500l5 5M20.500 9.500l-5 5"}"/></svg>`};
   paint();return b;
 };
+// ——— картинка для сторис: 1080×1920, рисуется прямо в браузере ———
+async function storyBlob(c,p,z){
+  const W=1080,H=1920,k=document.createElement("canvas");k.width=W;k.height=H;const x=k.getContext("2d"),E=elOf(c);
+  const im=s=>{const i=new Image();i.src=s;return i.decode().then(()=>i)};
+  const [sky,city,big]=await Promise.all([im("bg/sky-m.webp"),im("bg/city-m.webp"),im(`ents/big/${c.id}.webp`),...["800 90px Tektur","600 40px Tektur","400 38px Onest","600 38px Onest"].map(f=>document.fonts.load(f,"Сущность"))]);
+  const cover=(i,y,h)=>{const s=Math.max(W/i.width,h/i.height),w=i.width*s,q=i.height*s;x.drawImage(i,(W-w)/2,y+h-q,w,q)};
+  x.fillStyle="#070512";x.fillRect(0,0,W,H);cover(sky,0,H);cover(city,0,H);
+  let g=x.createLinearGradient(0,0,0,H);[[0,.55],[.16,.35],[.42,.1],[.58,.72],[1,.94]].forEach(([a,b])=>g.addColorStop(a,`rgba(7,5,18,${b})`));x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W/2,720,60,W/2,720,520);g.addColorStop(0,"rgba(7,5,22,.9)");g.addColorStop(.55,c.col+"40");g.addColorStop(1,c.col+"00");x.fillStyle=g;x.fillRect(0,180,W,1080);
+  x.textAlign="center";x.fillStyle="#d9d3f3";x.font="600 46px Tektur";x.fillText("Во мне живёт",W/2,250);
+  x.drawImage(big,W/2-450,280,900,900);
+  const fit=(t,f,px,w)=>{do{x.font=f.replace("$",px);px-=3}while(x.measureText(t).width>w)};
+  x.shadowColor="#070512";x.shadowBlur=30;x.fillStyle="#fff";fit(c.n,"800 $px Tektur",136,940);x.fillText(c.n,W/2,1262);x.shadowBlur=0;
+  x.fillStyle=E[2];x.font="600 40px Tektur";x.fillText(`Стихия: ${E[1]}. Совпадение ${p}%`,W/2,1334);
+  const lines=[];x.font="400 40px Onest";let l="";for(const w of c.d.split(" ")){if(l&&x.measureText(l+w).width>860){lines.push(l.trim());l=""}l+=w+" "}lines.push(l.trim());
+  x.fillStyle="#f4f1ff";lines.slice(0,3).forEach((t,i)=>x.fillText(t,W/2,1404+i*52));
+  // две самые яркие черты
+  let y=1404+Math.min(3,lines.length)*52+24;
+  for(const i of strong(z).slice(0,2)){const v=pos(z[i]*15.5)/100,X=130,L=W-260;x.font="600 32px Onest";x.textAlign="left";x.fillStyle=v<.5?"#fff":"#9d93c4";x.fillText(TRAITS[i][1],X,y);x.textAlign="right";x.fillStyle=v>.5?"#fff":"#9d93c4";x.fillText(TRAITS[i][2],X+L,y);
+    x.fillStyle="#2b2156";x.fillRect(X,y+18,L,9);x.fillStyle=c.col;x.fillRect(X+L*Math.min(.5,v),y+18,L*Math.abs(v-.5),9);x.fillRect(X+L*v-11,y+9,22,27);y+=78}
+  x.textAlign="center";const by=1690,bw=760;x.beginPath();x.moveTo(W/2-bw/2,by);x.lineTo(W/2+bw/2-26,by);x.lineTo(W/2+bw/2,by+26);x.lineTo(W/2+bw/2,by+104);x.lineTo(W/2-bw/2+26,by+104);x.lineTo(W/2-bw/2,by+78);x.closePath();x.fillStyle="#d7ff3e";x.fill();
+  x.fillStyle="#0c0922";x.font="800 44px Tektur";x.fillText("А кто живёт в тебе?",W/2,by+68);
+  x.fillStyle="#d9d3f3";x.font="600 32px Onest";x.fillText(BASE.replace(/^https?:\/\//,"").replace(/\/$/,""),W/2,by+156);
+  return new Promise((ok,no)=>k.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92));
+}
+function openStory(c,p,z){
+  const say=el("p",{className:"ok mid","aria-live":"polite"},"Рисую…"),box=el("div",{className:"story"}),s=sheet("Картинка для сторис",box,say);if(!s)return;
+  storyBlob(c,p,z).then(b=>{
+    if(!s.m.isConnected)return;
+    const name="moya-sushchnost.jpg",url=URL.createObjectURL(b),file=new File([b],name,{type:"image/jpeg"}),can=navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia("(pointer:coarse)").matches;
+    const save=()=>{const a=el("a",{href:url,download:name});document.body.append(a);a.click();a.remove();say.textContent="Картинка сохранена. Добавь её в сторис и прикрепи ссылку на сайт."};
+    box.replaceChildren(el("img",{src:url,alt:`Моя сущность: ${c.n}, совпадение ${p}%`,width:1080,height:1920}));say.textContent=matchMedia("(pointer:coarse)").matches?"Картинку можно и просто зажать пальцем, чтобы сохранить.":"";
+    s.body.append(el("div",{className:"row"},can?btn("btn main","Отправить в сторис",()=>navigator.share({files:[file]}).catch(e=>{if(e&&e.name!=="AbortError")save()})):null,btn(can?"btn":"btn main","Скачать картинку",save)));
+  }).catch(()=>{say.textContent="Не получилось нарисовать. Проверь интернет и попробуй ещё раз."});
+}
 // ——— рисунки для вопросов с картинками ———
 const ART={
  weather:[
@@ -836,7 +889,7 @@ try{["nq_col","nq_hunt","nq_sec"].forEach(k=>localStorage.removeItem(k))}catch(e
 (()=>{
   const q=new URLSearchParams(location.search),c=q.get("r")&&byId(q.get("r")),run=Run.here()&&Run.read();
   if(run){Run.resume(run);return quiz()} // страницу обновили посреди теста или на результате
-  if(c){const p=parseInt(q.get("p"),10);return friendView(c,p>=1&&p<=99?p:null,unhexZ(q.get("k"))||(unhexZ(q.get("z"))?fromOld(unhexZ(q.get("z"))):null))}
+  if(c){const p=parseInt(q.get("p"),10);return friendView(c,p>=1&&p<=99?p:null,unhexZ(q.get("k"))||(unhexZ(q.get("z"))?fromOld(unhexZ(q.get("z"))):null),nameOk(new URLSearchParams(location.hash.slice(1)).get("n")))}
   if(Team.okId(q.get("t")))return group(q.get("t"));
   if(q.get("me")&&myLast())return mineView();
   home();

@@ -425,17 +425,19 @@ const PLAN=["pic","pick","duel","pick","fast","pick","pick","slide","pick","duel
 // ——— подсчёт ———
 // Ответы рассказывают о человеке через то, что он выбрал, и через то, мимо чего прошёл.
 // Ищем самый правдоподобный профиль: каждый ответ тем вероятнее, чем ближе он к характеру.
-const BETA=.62,NOISE=1.15,SCALE=1.55;
+// Часть ответов бывает случайной или не о том. LAPSE — доля таких: ответ, который спорит со всеми остальными, весит меньше.
+const BETA=.62,NOISE=1.15,SCALE=1.55,LAPSE=.12,TRACE=.5,MIX=.6;
 const softmax=v=>{const m=Math.max(...v),e=v.map(x=>Math.exp(x-m)),s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s)};
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];for(let c=0;c<2*n;c++)M[i][c]/=d;for(let r=0;r<n;r++)if(r!==i){const f=M[r][i];if(f)for(let c=0;c<2*n;c++)M[r][c]-=f*M[i][c]}}return M.map(r=>r.slice(n))}
 const fisher=(q,t)=>{const p=softmax(q.opts.map(o=>BETA*dot(o.w,t))),m=Array(N).fill(0);q.opts.forEach((o,k)=>o.w.forEach((x,i)=>m[i]+=p[k]*x));const F=[...Array(N)].map(()=>Array(N).fill(0));q.opts.forEach((o,k)=>{for(let i=0;i<N;i++){const a=o.w[i]-m[i];if(a)for(let j=0;j<N;j++)F[i][j]+=p[k]*a*(o.w[j]-m[j])*BETA*BETA}});return{F,m,p}};
+const trust=(p,n)=>{const x=(1-LAPSE)*p;return x/(x+LAPSE/n)};
 // got: [{q,a}], a === -1 значит «не про меня»: такой вопрос ничего не меняет
 function profile(got){
   const use=got.filter(g=>g.a>=0);let t=Array(N).fill(0),V=null;
   for(let it=0;it<12;it++){
     const g=t.map(x=>-x/NOISE),H=[...Array(N)].map((_,i)=>[...Array(N)].map((_,j)=>i===j?1/NOISE:0));
-    for(const {q,a} of use){const {F,m}=fisher(q,t),w=q.opts[a].w;for(let i=0;i<N;i++){g[i]+=BETA*(w[i]-m[i]);for(let j=0;j<N;j++)H[i][j]+=F[i][j]}}
+    for(const {q,a} of use){const {F,m,p}=fisher(q,t),w=q.opts[a].w,k=q.kind==="trace"?1:trust(p[a],p.length);for(let i=0;i<N;i++){g[i]+=k*BETA*(w[i]-m[i]);for(let j=0;j<N;j++)H[i][j]+=k*F[i][j]}}
     V=inv(H);const d=V.map(r=>dot(r,g)),l=Math.hypot(...d);t=t.map((x,i)=>x+d[i]*Math.min(1,2/l));if(l<1e-4)break;
   }
   return{t,V};
@@ -451,19 +453,41 @@ function score(got){
   const ranked=CHARS.map(c=>{const sim=dot(c.z,u);return{c,sim,p:pctOf(sim)}}).sort((a,b)=>b.sim-a.sim);
   return{ranked,z,t,V};
 }
+// ——— последний шаг: человек сам узнаёт себя ———
+// Тест показывает три самых похожих следа без имён. Выбор считается как ещё один ответ, поэтому процент остаётся честным.
+CHARS.forEach(c=>{const l=Math.hypot(...c.s);c.dir=c.s.map(x=>x/l*Math.sqrt(N))});
+function traceQ(ids){
+  const L=ids.map(i=>CHARS.find(c=>c.id===i));if(L.length<2||L.some(c=>!c))return null;
+  const m=L[0].dir.map((_,i)=>L.reduce((s,c)=>s+c.dir[i],0)/L.length),used=new Set();
+  // что отличает этот след от двух других: две самые заметные черты, без повторов
+  const opts=L.map(c=>{const o=c.dir.map((x,i)=>[Math.abs(x-m[i])*(Math.abs(c.s[i])>=1?1:.3)*(used.has(i+(x>0?"+":"-"))?.2:1),i]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);o.forEach(i=>used.add(i+(c.s[i]>0?"+":"-")));
+    return{id:c.id,t:o.map(i=>TRAITS[i][c.s[i]>0?3:5]).join(" "),low:TRAITS[o[0]][c.s[o[0]]>0?4:6],w:c.dir.map((x,i)=>(x-m[i])*TRACE),say:""}});
+  return{kind:"trace",id:"="+ids.join("."),text:"Три следа ведут к яйцу. Какой твой?",sub:"Прочитай и выбери тот, в котором узнаёшь себя.",opts};
+}
+const findQ=id=>id&&id[0]==="="?traceQ(id.slice(1).split(".")):POOL.find(q=>q.id===id);
+// Насколько вопрос разведёт именно тех, кто сейчас впереди: ожидаемая ясность между сущностями.
+let TAB=null;
+const table=()=>TAB||(TAB=new Map(POOL.map(q=>[q.id,CHARS.map(c=>softmax(q.opts.map(o=>BETA*dot(o.w,c.dir))))])));
+function chances(got){const T=table(),l=CHARS.map((_,k)=>got.reduce((s,g)=>g.a<0||!T.has(g.q.id)?s:s+Math.log((1-LAPSE)*T.get(g.q.id)[k][g.a]+LAPSE/g.q.opts.length),0));return softmax(l)}
+const H1=p=>-p.reduce((s,x)=>s+(x>0?x*Math.log(x):0),0);
+const clarity=(q,pi)=>{const P=table().get(q.id),n=q.opts.length;let e=0;const m=Array(n).fill(0);pi.forEach((w,k)=>{if(w<1e-4)return;e+=w*H1(P[k]);for(let i=0;i<n;i++)m[i]+=w*P[k][i]});return H1(m)-e};
 // Следующий вопрос: тот, что больше всего прояснит. Пропущенные и заданные не повторяются.
 function pickNext(got,rnd=Math.random){
   const asked=new Set(got.map(g=>g.q.id)),n=got.filter(g=>g.a>=0).length,free=POOL.filter(q=>!asked.has(q.id));if(!free.length)return null;
   if(!n&&!got.length)return POOL.find(q=>q.id==="weather");
   const {t,V,ranked}=score(got);
   if(n>=LEN){
-    if(n>=LEN+MAX_EXTRA||ranked[0].sim-ranked[1].sim>.035)return null;
+    // следы: сначала тройка лидеров, а если человек никого не узнал, следующая тройка. Когда лидер один, спрашивать незачем
+    const tr=got.filter(g=>g.q.kind==="trace"),gap=ranked[0].sim-ranked[1].sim;
+    if(tr.length)return tr.length<2&&tr[0].a<0?traceQ(ranked.slice(3,6).map(r=>r.c.id)):null;
+    if(n>=LEN+MAX_EXTRA||gap>.035)return TRACE&&gap<.13?traceQ(ranked.slice(0,3).map(r=>r.c.id)):null;
     const [a,b]=ranked.map(r=>r.c.z),sp=q=>{const p=q.opts.map(o=>dot(o.w.map((x,i)=>x*WEIGHT[i]),a)-dot(o.w.map((x,i)=>x*WEIGHT[i]),b));return Math.max(...p)-Math.min(...p)};
     return free.filter(q=>q.kind!=="slide").map(q=>[sp(q),q]).sort((x,y)=>y[0]-x[0])[0]?.[1]||null;
   }
   let set=free.filter(q=>q.kind===PLAN[n]);if(!set.length)set=free;
   const gain=q=>{const {F}=fisher(q,t);let s=0;for(let i=0;i<N;i++){const r=V[i],w=WEIGHT[i]**2;for(let j=0;j<N;j++)for(let k=0;k<N;k++)s+=w*r[j]*F[j][k]*r[k]}return s};
-  const top=set.map(q=>[gain(q),q]).sort((x,y)=>y[0]-x[0]),lim=top[0][0]*.82,ok=top.filter(x=>x[0]>=lim).slice(0,3);
+  const pi=MIX&&n>5?chances(got):null,G=set.map(gain),Y=pi&&set.map(q=>clarity(q,pi)),mg=Math.max(...G)||1,my=pi&&Math.max(...Y)||1,mix=MIX*Math.min(1,(n-5)/8);
+  const top=set.map((q,i)=>[pi?(1-mix)*G[i]/mg+mix*Y[i]/my:G[i],q]).sort((x,y)=>y[0]-x[0]),lim=top[0][0]*.82,ok=top.filter(x=>x[0]>=lim).slice(0,3);
   return ok[rnd()*ok.length|0][1];
 }
 // Профиль из прошлых версий (12 других черт) переводим в нынешние: так старые ссылки и компании продолжают работать.
