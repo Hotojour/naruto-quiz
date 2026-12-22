@@ -603,3 +603,6 @@ details>div{padding:2px 16px 18px}
 .yside{flex:none;display:grid;justify-items:end;gap:2px;max-width:44%;text-align:right}.ycount{font-size:13px;color:var(--dim);line-height:1.25}
 .rainy .yact:not(.on) b{opacity:0}
 .yard,.toys{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* «Каким тебя видят друзья»: одна неоново-бордовая кнопка */
+.btn.wine{background:#b00a42;color:#fff}.wineglow{filter:drop-shadow(0 0 9px #f01a66b0)}
+@media (hover:hover){.btn.wine:hover{background:#cc1452}}

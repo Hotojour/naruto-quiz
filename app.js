@@ -250,7 +250,7 @@ function home(){
           el("li",{},el("h3",{},"Смотрите, что будет"),el("p",{},"Кто проспит, кто всех разбудит, как вы переживёте поход и зомби, и что устроят ваши сущности во дворе.")))),
       isOpen()?el("div",{id:"all"},panel(el("h2",{},`${CHARS.length} сущности, 9 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid))
         :panel(el("h2",{},`${CHARS.length} сущности. Одна из них твоя`),el("p",{},"Имена, характеры и 3D откроются после теста. Так никто не подгонит ответы под того, кто понравился."),wall(),el("div",{className:"row"},btn("btn main","Узнать свою",openMe))),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.10"))));
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.11"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function seeAll(){Run.clear();home();const p=$("all");if(p)p.scrollIntoView({block:"start"})}
@@ -1530,7 +1530,7 @@ function lookDone(id,c,z,name,v,say){
     gap.length?el("div",{className:"sec"},el("h3",{},"Где вы видите разное"),legend("видишь ты",`${who} о себе`),twoRows(m,gap)):null,
     el("div",{className:"foot",style:"margin-top:26px"},btn("link","На главную",()=>{setUrl();home()})))));Scene.to(.12,true);
 }
-const mirrorBox=()=>{const n=Mirror.own()?Mirror.cached(Mirror.own()).length:0;return el("div",{className:"sec"},el("h3",{},"Каким тебя видят друзья"),el("p",{},n?`Тебя уже описали: ${n} ${plural(n,"человек","человека","человек")}. Посмотри, совпало ли с тестом.`:"Отправь ссылку, и друг за минуту опишет тебя. Увидишь, совпадает ли его взгляд с тестом."),el("div",{className:"row"},btn("btn",n?"Посмотреть":"Узнать",openMirror)))};
+const mirrorBox=()=>{const n=Mirror.own()?Mirror.cached(Mirror.own()).length:0;return el("div",{className:"sec"},el("h3",{},"Каким тебя видят друзья"),el("p",{},n?`Тебя уже описали: ${n} ${plural(n,"человек","человека","человек")}. Посмотри, совпало ли с тестом.`:"Отправь ссылку, и друг за минуту опишет тебя. Увидишь, совпадает ли его взгляд с тестом."),el("div",{className:"row wineglow"},btn("btn wine",n?"Посмотреть":"Узнать",openMirror)))};
 // ——— запуск ———
 history.scrollRestoration="manual";
 $("brand").onclick=()=>{Run.leave();home()};$("statsBtn").onclick=openStats;$("meBtn").onclick=openMe;
