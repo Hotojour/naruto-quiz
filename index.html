@@ -6,11 +6,17 @@
 <title>Какой ты персонаж Наруто</title>
 <meta name="description" content="Тест «Какой ты персонаж Наруто»: 25 вопросов о жизни, потерях и выборе. Узнай, на кого из 40 героев ты похож по характеру.">
 <meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hotojour.github.io/naruto-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://hotojour.github.io/naruto-quiz/">
 <meta property="og:title" content="Какой ты персонаж Наруто">
 <meta property="og:description" content="25 вопросов о жизни, потерях и выборе. Узнай, на кого из 40 героев ты похож по характеру.">
+<meta property="og:image" content="https://hotojour.github.io/naruto-quiz/preview.jpg">
+<meta property="og:image:width" content="520">
+<meta property="og:image:height" content="520">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://hotojour.github.io/naruto-quiz/preview.jpg">
 <meta name="claude:search" content="Тест на персонажа Наруто на русском языке. 25 вопросов о жизни, потерях, выборе и страхе, по 5 вариантов ответа, и уточняющие вопросы, если два героя идут вровень. В конце один из 40 главных героев с портретом в раме, процентом сходства, радаром черт и описанием. Оформление в духе ниндзя: звёздная ночь, свитки, бегущая лента героев, падающие листья.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -567,6 +573,7 @@ function loadPhoto(host,c,kind){
   im.onload=()=>{host.append(im);requestAnimationFrame(()=>im.classList.add("ok"))};
   im.src=(window.PH&&PH[kind]&&PH[kind][c.id])||`photos/${kind}/${c.id}.jpg`;
 }
+const SITE_URL="https://hotojour.github.io/naruto-quiz/";
 let uid=0;
 function avatar(c,size){
   const w=el("div",{className:"ava"});
@@ -710,7 +717,7 @@ function result(){
   const shared=z.map((v,i)=>[Math.min(v,(c.v[i]-CS[i][0])/Math.sqrt(CS[i][1])),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);
   const note=el("p",{className:"center",style:"margin-top:8px",ariaLive:"polite"});
   const p=pct(top.sim);
-  const share=`Мой персонаж Наруто: ${c.n}, сходство ${p}%.`;
+  const share=`Мой персонаж Наруто: ${c.n}, сходство ${p}%.\nПройди тест сам: ${SITE_URL}`;
 
   // портрет в раме с наклоном за курсором и кольцом сходства
   const pic=el("div",{className:"pic"},el("b",{},c.n[0]));
