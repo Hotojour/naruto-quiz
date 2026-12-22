@@ -21,11 +21,13 @@ a{color:var(--cyan)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* ——— картина: космос и город, камера ездит по вертикали ——— */
-#bg{position:fixed;inset:0;overflow:hidden;z-index:0;background:#0b0720;contain:strict}
+#bg{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;overflow:hidden;z-index:0;background:#0b0720;contain:strict}
 #cam{position:absolute;left:50%;top:0;width:max(100vw,89vh);aspect-ratio:8/9;margin-left:calc(max(100vw,89vh)/-2);will-change:transform;transition:transform 1.3s var(--ease)}
 #cam.now{transition:none}
 #cam picture,#cam img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cam .sky{transform:translate3d(var(--sx,0),0,0)}
+#floor{position:absolute;inset:auto 0 0;height:34%;opacity:0;pointer-events:none;background:linear-gradient(transparent,rgba(7,5,18,.42) 55%,rgba(7,5,18,.85));transition:opacity .25s linear}
+body:not([data-view=home]) #floor{opacity:0!important}
 #shade{position:absolute;inset:0;pointer-events:none;background:var(--bg);opacity:0;transition:opacity .8s}
 body[data-view=quiz] #shade{opacity:.34}
 body[data-view=page] #shade{opacity:.42}
@@ -88,7 +90,6 @@ body:not([data-view=home]) #gate{opacity:0;visibility:hidden}
 #app .panel,#app button,#app .hud{pointer-events:auto}
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(78px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center}
 .hero::before{content:"";position:absolute;inset:0 0 auto;height:52%;background:linear-gradient(rgba(7,5,18,.9) 20%,rgba(7,5,18,.62) 62%,transparent);z-index:-1;pointer-events:none}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,rgba(7,5,18,.85));z-index:-1;pointer-events:none}
 .hero h1{font-weight:800;font-size:min(4.9vw,8.6vh);letter-spacing:-.01em;line-height:1.02}
 .hero .lead{margin:12px auto 0;max-width:46ch;font-size:clamp(16px,1.35vw,20px);color:#e4def8}
 .cta{display:grid;grid-template-columns:auto auto;gap:10px;justify-content:center}
@@ -127,7 +128,7 @@ body:not([data-view=home]) #gate{opacity:0;visibility:hidden}
 .foot{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;align-items:center;color:#d5cef0}
 .home>.foot{justify-self:center;background:var(--panel);padding:8px 18px}
 
-.home>.foot{margin-top:18vh}
+.home>.foot{margin-top:66vh}
 @media (max-aspect-ratio:3/4){.home>.foot{margin-top:62vh}}
 
 /* ——— вопросы ——— */
@@ -191,7 +192,7 @@ summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--acid
 details[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 details>div{padding:2px 16px 18px}
 .traits{display:grid;gap:9px;margin-top:12px}
-.trait{display:grid;grid-template-columns:8.6em 1fr 4.4em;align-items:center;gap:10px;font-size:15px}
+.trait{display:grid;grid-template-columns:10em 1fr 4.4em;align-items:center;gap:10px;font-size:15px}
 .trait .t{position:relative;height:10px;background:#2b2153}
 .trait .t i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--acid)}
 .trait .t i.th{background:var(--c);border-radius:50%}
@@ -269,7 +270,7 @@ details>div{padding:2px 16px 18px}
 .v3 .tip.off{opacity:0}
 @media (max-aspect-ratio:1/1){.v3{grid-template-columns:1fr;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}.v3 .info{padding:20px 20px calc(24px + env(safe-area-inset-bottom));border-left:0;border-top:1.5px solid var(--line)}.v3 .nav{bottom:8px}}
 .bars{display:grid;gap:8px}
-.bars div{display:grid;grid-template-columns:8.6em 1fr;gap:10px;align-items:center;font-size:15px}
+.bars div{display:grid;grid-template-columns:10em 1fr;gap:10px;align-items:center;font-size:15px}
 .bars i{height:9px;background:linear-gradient(90deg,var(--k) var(--v),#2b2153 var(--v))}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .tiles div{background:var(--raise);padding:14px 16px;color:var(--dim)}

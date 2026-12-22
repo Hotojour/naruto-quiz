@@ -32,14 +32,19 @@ async function copy(text,done){
 
 // ——— картина на фоне: камера едет от улицы к космосу ———
 const Scene=(()=>{
-  const cam=$("cam"),tall=matchMedia("(max-aspect-ratio: 3/4)");
-  let k=1,imgs=null,turn=0,cur=null;
-  const put=()=>{cam.style.transform=`translate3d(0,${-Math.round((cam.offsetHeight-innerHeight)*k)}px,0)`};
-  const to=(v,now)=>{k=v;cam.classList.toggle("now",!!now);put()}; // 0 космос, 1 улица
+  const cam=$("cam"),bg=$("bg"),floor=$("floor"),tall=matchMedia("(max-aspect-ratio: 3/4)");
+  let k=1,goal=1,run=0,last=0,imgs=null,turn=0,cur=null;
+  const way=()=>cam.offsetHeight-bg.offsetHeight;
+  const put=()=>{cam.style.transform=`translate3d(0,${(-way()*k).toFixed(2)}px,0)`};
+  const stop=()=>{cancelAnimationFrame(run);run=0};
+  const to=v=>{stop();k=goal=v;cam.classList.remove("now");put()}; // 0 космос, 1 улица
+  // за прокруткой камера идёт плавно, с небольшим запаздыванием, и не прыгает на каждый щелчок колеса
+  const step=t=>{const d=Math.min(50,t-last);last=t;k+=(goal-k)*(1-Math.exp(-d/150));if(Math.abs(goal-k)*way()<.15){k=goal;run=0}else run=requestAnimationFrame(step);put()};
+  const follow=(v,dark)=>{goal=v;floor.style.opacity=dark;cam.classList.add("now");if(RM){k=v;put()}else if(!run){last=performance.now();run=requestAnimationFrame(step)}};
   addEventListener("resize",()=>{cam.classList.add("now");put()});
   // отдельные вспышки вместо постоянной анимации: между ними страница ничего не перерисовывает
   const at=(cls,x,y,k)=>{const n=el("i",{className:cls,style:`left:${x}%;top:${y}%;${k?`--k:${k}`:""}`});cam.append(n);return n};
-  const signs=()=>tall.matches?[[96,69,"#e8ff5a"],[50,63.5,"#ffb84a"],[17,78,"#59d8ff"]]:[[10.7,48.7,"#ff3d86"],[21.3,66.5,"#4fe3ff"],[77.7,67,"#e2ff4a"],[90.9,69.3,"#4fe3ff"],[50,64.8,"#ffb84a"]];
+  const signs=()=>tall.matches?[[97,67.6,"#e8ff5a"],[50,63.5,"#ffb84a"],[3,58.5,"#59d8ff"],[7,64,"#ffd05a"]]:[[10.4,48.9,"#ff3d86"],[21.4,64.6,"#4fe3ff"],[77.7,62.3,"#e2ff4a"],[91.2,66.2,"#4fe3ff"],[50,64.8,"#ffb84a"]];
   async function flick(){
     if(!document.hidden){const s=signs(),[x,y,c]=s[Math.random()*s.length|0],n=at("neon",x,y,c);for(const t of [60,90,40,160,50,240]){n.classList.toggle("on");await wait(t)}n.remove()}
     setTimeout(flick,2600+Math.random()*4200);
@@ -75,16 +80,16 @@ const Scene=(()=>{
     rain=el("div",{className:"rain",style:`background-image:url(${c.toDataURL()})`});$("bg").append(rain);
   }
   put();
-  return{to,gate,stopGate:()=>clearInterval(turn),shown:()=>cur,setRain,cam,tall};
+  return{to,follow,gate,stopGate:()=>clearInterval(turn),shown:()=>cur,setRain,cam,tall};
 })();
 const setTop=(()=>{let y=0;addEventListener("scroll",()=>{const n=scrollY,t=$("top");if(Math.abs(n-y)>6){t.classList.toggle("up",n>y&&n>90);y=n}
-  if(document.body.dataset.view==="home"){const h=root.scrollHeight-innerHeight;Scene.to(h>0?1-Math.min(1,n/h):1,true)}},{passive:true});
+  if(document.body.dataset.view==="home"){const h=root.scrollHeight-innerHeight;Scene.follow(h>0?1-Math.min(1,Math.max(0,n)/h):1,Math.max(0,1-n/(innerHeight*.8)).toFixed(3))}},{passive:true});
   return()=>{y=scrollY;$("top").classList.remove("up")}})();
 
 // ——— тайники на картине ———
 const Secrets=(()=>{
-  const ALL={galaxy:"Галактика. Свет от неё шёл сюда дольше, чем существует этот город.",moon:"Луна. Говорят, там до сих пор ловит вайфай.",planet:"Планета с кольцами. С последнего этажа до неё рукой подать.",plate:"На табличке иероглиф «душа». Ворота пропускают всех.",tree:"Сакура цветёт круглый год: садовник перепрошил ей календарь.",friend:"Он машет тебе. Помаши в ответ."};
-  const POS={wide:{galaxy:[20.3,14.9],moon:[81,17.7],planet:[50,33],plate:[50,64.8],tree:[65.6,71.2],friend:[45.3,81.5],cat:[74.3,72.6]},tall:{galaxy:[29.7,12],moon:[75.6,14.7],planet:[50,34],plate:[50,63.5],tree:[80,68.6],friend:[42,79.5]}};
+  const ALL={galaxy:"Галактика. Свет от неё шёл сюда дольше, чем существует этот город.",moon:"Луна. Говорят, там до сих пор ловит вайфай.",planet:"Планета с кольцами. С последнего этажа до неё рукой подать.",plate:"На табличке иероглиф «душа». Ворота пропускают всех.",tree:"Сакура цветёт круглый год: садовник перепрошил ей календарь.",friend:"Трое друзей ждут кого-то у ворот. Место под зонтом ещё есть."};
+  const POS={wide:{galaxy:[20.3,14.9],moon:[81,17.7],planet:[50,33],plate:[50,64.8],tree:[65,70],friend:[43.3,82.5],cat:[84.8,72.4]},tall:{galaxy:[29.7,12],moon:[75.6,14.7],planet:[50,34],plate:[50,63.5],tree:[81.5,68.8],friend:[37,80.5]}};
   const got=new Set(mem.get("nq_sec4",[]).filter(k=>ALL[k])),nodes=[];
   const paint=()=>document.querySelectorAll(".seccount").forEach(n=>n.textContent=`Тайники: ${got.size} из 6`);
   function hit(k){
@@ -100,7 +105,7 @@ const Secrets=(()=>{
 
 // ——— 3D: код моделей грузится только когда он понадобился ———
 let e3=null,underStage=null;
-const load3D=()=>e3||(e3=new Promise((ok,no)=>{const s=el("script",{src:"e3.js?v="+VER,onload:()=>{CHARS.forEach(c=>E3.tint(c.id,c.col));ok(E3)},onerror:()=>{e3=null;no()}});document.head.append(s)}));
+const load3D=()=>e3||(e3=new Promise((ok,no)=>{const s=el("script",{src:"e3.js?v="+VER,onload:()=>{CHARS.forEach(c=>E3.tint(c.id,c.col,ELS.findIndex(e=>e[0]===c.el)));ok(E3)},onerror:()=>{e3=null;no()}});document.head.append(s)}));
 const beads=z=>z.map(v=>Math.round(Math.max(0,Math.min(5,2.5+v*1.15))*10)/10); // черты человека в шкале 0–5
 function stage(c,traits,delay=700){
   const s=el("div",{className:"stage",style:`--k:${c.col}`},el("img",{src:`ents/big/${c.id}.webp`,alt:`Сущность ${c.n}`}));
