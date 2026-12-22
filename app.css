@@ -346,11 +346,7 @@ details>div{padding:2px 16px 18px}
 .tie::after{content:"";position:absolute;inset:-5px}
 .tie[aria-pressed=true]{background:var(--acid);color:#0c0922}
 .score{font:800 clamp(64px,17vw,108px)/1 var(--disp);text-align:center;color:var(--acid);font-variant-numeric:tabular-nums}
-.meter{display:grid;grid-template-columns:5.4em 1fr 3.2em;align-items:center;gap:12px;margin-top:10px;font-weight:600}
-.meter .t{height:12px;background:#2b2153;overflow:hidden}
-.meter .t i{display:block;height:100%;background:var(--k);transform-origin:left;animation:grow .7s var(--ease) both}
 @keyframes grow{from{transform:scaleX(0)}}
-.meter span:last-child{text-align:right}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;margin-top:10px}
 .vs img{width:100%;aspect-ratio:1;display:block}
 .vs .score{font-size:clamp(36px,9vw,62px)}
@@ -421,3 +417,19 @@ details>div{padding:2px 16px 18px}
 .versus>i{position:absolute;z-index:1;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--acid);color:#0c0922;font:800 18px var(--disp);padding:8px 10px;pointer-events:none}
 .story img{display:block;width:min(100%,calc(58vh*.5625));height:auto;aspect-ratio:9/16;margin:14px auto 0}
 .join p+label{margin-top:14px}
+
+/* двое рядом: один процент и три коротких вывода */
+.duo{position:relative;grid-template-columns:1fr auto 1fr;gap:0}
+.duo::before{content:"";position:absolute;left:22%;right:22%;top:38%;height:3px;background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 18px var(--a)}
+.duo>*{position:relative;min-width:0}
+.duo img{transform:scale(1.22);margin-bottom:11%;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--k) 45%,transparent))}
+.duo button b,.duo button span{display:block;overflow-wrap:anywhere}
+.duo .score{align-self:start;margin-top:17%;padding:6px 10px;min-width:2.5em;background:#0c0922;font-size:clamp(34px,10vw,64px)}
+@media (min-width:640px){.duo .score{margin-top:28%}}
+.bond{font:800 clamp(22px,6vw,32px)/1.15 var(--disp);text-align:center;margin-top:18px;text-wrap:balance}
+.bond+.note{margin-top:6px}
+.chem{margin:14px auto 0;max-width:34em}
+.facts{display:grid;gap:10px;margin:20px 0 16px}
+@media (min-width:640px){.facts{grid-template-columns:1fr 1fr}}
+.facts>div{background:var(--raise);border-left:3px solid var(--k);padding:13px 16px 14px}
+.facts b{color:var(--k);font-weight:600}.facts p{margin-top:4px;line-height:1.4}

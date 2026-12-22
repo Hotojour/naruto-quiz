@@ -182,7 +182,7 @@ function openHow(){
     el("h3",{},"Что значит процент"),
     el("p",{},`Проявляется та из ${CHARS.length} сущностей, с которой совпадение выше всего. За каждое расхождение проценты снимаются, и в результате видно, за какие. С обычной сущностью совпадение около 50%, а 90% и выше значит, что вы очень похожи. Настроение и нервы весят больше остальных осей.`),
     el("h3",{},"Как сравниваются люди"),
-    el("p",{},"Дружба считается по тому, насколько вы близки в теплоте, привязанности, уединении, игре, настроении и чуткости. Дело считается по другим осям: важно, чтобы сильные стороны одного закрывали слабые места другого. Итог пары: дружба × 0,6 + дело × 0,4. Итог компании: среднее по всем парам."),
+    el("p",{},"У пары один процент. Больше всего в нём весит то, насколько вы похожи в теплоте, привязанности, уединении, игре, настроении и чуткости. Остальное зависит от того, закрывают ли сильные стороны одного слабые места другого. У случайных людей обычно выходит от 59 до 73%: это расчёт на модели, а не на живых парах. Процент компании: среднее по всем парам."),
     el("h3",{},"Насколько этому верить"),
     el("p",{},"Это игра про характер, а не диагноз. Сущности и вопросы придуманы для этого сайта, психологи их не проверяли."),
     el("h3",{},"Что видят другие"),
@@ -217,7 +217,7 @@ function home(){
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
           el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
       panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.4"))));
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.5"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(null);session.want=true;toast("Сначала твоя сущность, потом ссылка для друзей.");startQuiz(true)}
@@ -413,7 +413,7 @@ function result(){
     st,el("h1",{className:"name"},c.n),el("p",{className:"mid"},tag(c)),el("p",{className:"pct"},el("b",{},p+"%"),"совпадение"),
     s.versus?null:el("div",{className:"row"},btn("btn main",s.invite?"Войти в компанию":"Позвать друзей",()=>{$("joinsec").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});setTimeout(()=>$("nick").focus({preventScroll:true}),RM?0:450)})),
     el("p",{className:"mid river"},RIVER[c.el]),...about(c),beast(c),
-    s.versus?el("div",{className:"sec"},el("h3",{},"Ты и "+(s.versus.name||"друг")),pairView({z,h:CHARS.indexOf(c),name:"Ты"},{z:s.versus.z,h:CHARS.indexOf(byId(s.versus.id)),name:s.versus.name||"Друг"})):null,
+    s.versus?el("div",{className:"sec"},el("h2",{className:"mid"},"Ты и "+(s.versus.name||"друг")),pairView({z,h:CHARS.indexOf(c),name:"Ты"},{z:s.versus.z,h:CHARS.indexOf(byId(s.versus.id)),name:s.versus.name||"Друг"})):null,
     el("div",{className:"sec",id:"joinsec"},join),
     s.asNew?null:el("div",{className:"row"},btn("btn",s.versus?"Отправить другу мою сущность":"Поделиться результатом",()=>shareMe(c,p,z,out)),btn("btn","Картинка для сторис",()=>openStory(c,p,z)),out),
     character(z,c,p,ranked),
@@ -446,13 +446,13 @@ function friendView(c,p,z,name){
     el("p",{className:"mid"},z?mc?"Насколько вы подходите друг другу и где может искрить? Нажми, и увидишь.":"Насколько вы подходите друг другу и где может искрить? Узнаете после теста.":"Ответь на вопросы, и твоя сущность проявится."),
     el("div",{className:"row"},mc?btn("btn main","Сравнить с моей: "+mc.n,cmp):null,btn(mc?"btn":"btn main",mc?"Пройти тест заново":"Узнать свою сущность",go)),
     mc?null:el("p",{className:"mid note",style:"margin-top:10px"},`${LEN} вопросов, около четырёх минут`),
-    el("div",{className:"sec"},el("h3",{},name?`Что за сущность у друга`:"Что это за сущность"),el("p",{className:"mid",style:"margin-top:10px"},tag(c)),p?el("p",{className:"pct"},el("b",{},p+"%"),"совпадение"):null,...about(c)))));
+    el("div",{className:"sec"},el("h3",{},name?`Что за сущность у друга`:"Что это за сущность"),el("p",{className:"mid",style:"margin-top:10px"},tag(c)),...about(c)))));
   Scene.to(.12,true);
 }
 function duel(my,vs){
   const c=byId(my.id),out=el("p",{className:"ok mid","aria-live":"polite"});setUrl();root.style.setProperty("--c",c.col);
   show("page",el("div",{className:"page"},panel(el("h2",{className:"mid"},vs.name?"Ты и "+vs.name:"Ты и друг"),pairView({z:my.z,h:CHARS.indexOf(c),name:"Ты"},{z:vs.z,h:CHARS.indexOf(byId(vs.id)),name:vs.name||"Друг"}),
-    el("div",{className:"row"},btn("btn main","Отправить другу мою сущность",()=>shareMe(c,my.p,my.z,out)),btn("btn","Собрать компанию",()=>form(null)),out,el("div",{className:"mid"},btn("link","На главную",home))))));Scene.to(.2);
+    el("div",{className:"row pair2 stack"},btn("btn main","Показать другу",()=>shareMe(c,my.p,my.z,out)),btn("btn","Собрать компанию",()=>form(null))),out,el("p",{className:"mid note",style:"margin-top:10px"},"По твоей ссылке друг увидит такое же сравнение."),el("div",{className:"mid"},btn("link","На главную",home)))));Scene.to(.2);
 }
 // ——— яйцо: реагирует на каждый ответ, трескается по дороге и вылупляется в конце ———
 const SHELL="M50 6C73 6 88 42 88 66c0 24-17 38-38 38S12 90 12 66C12 42 27 6 50 6z";
@@ -760,15 +760,15 @@ const HOLE={0:"Некому поджечь. Начинать будете дол
 // роль: какие черты и в какую сторону
 const ROLES=[["Искра",[[0,1],[5,-1]],"делает первый шаг, пока остальные думают"],["Навигатор",[[4,1],[6,1]],"держит план и видит, где он треснет"],["Сердце",[[1,1],[11,1]],"следит, чтобы всем внутри было нормально"],["Якорь",[[2,1],[9,1]],"держит всех вместе и не паникует"],["Настроение",[[7,1],[8,1]],"спасает вечер, когда всё пошло не так"],["Генератор",[[3,1],[10,1]],"приносит идеи, от которых не отвертеться"]];
 const ASK=[[0,1,"Кто первым скажет «поехали»"],[0,-1,"Кого придётся ждать у подъезда"],[1,1,"Кому писать, когда совсем плохо"],[1,-1,"Кто скажет правду про твою причёску"],[2,1,"Кто приедет в три часа ночи"],[2,-1,"Кто может пропасть на месяц и вернуться как ни в чём не бывало"],[3,1,"Чьё имя однажды узнают все"],[4,1,"У кого есть план Б, В и Г"],[4,-1,"Кто купит билеты, не посмотрев дату"],[5,1,"Кто уйдёт с вечеринки не прощаясь"],[5,-1,"Кто знает по имени всех в этом баре"],[6,1,"Кто придёт вовремя"],[6,-1,"Кто потеряет ключи, найдя их"],[7,1,"Кто рассмешит в самый неподходящий момент"],[8,1,"Кто скажет «всё получится», и ему поверят"],[8,-1,"С кем можно помолчать о грустном"],[9,1,"Кому доверить кнопку «запуск»"],[9,-1,"Кто трижды проверит, выключен ли утюг"],[10,1,"Чья идея окажется самой безумной"],[11,1,"Кто заметит, что ты не в порядке"]];
-const bandF=v=>v>=80?"Понимаете друг друга с полуслова":v>=66?"Дружится легко":v>=50?"Дружба есть, но её надо объяснять":"Смотрите на мир с разных сторон";
-const bandW=v=>v>=82?"в деле почти без слабых мест":v>=68?"в деле хорошо дополняете друг друга":v>=52?"в деле есть слабые места":"для дела вам нужна помощь";
 const bandT=v=>v>=80?"Редкая сборка. Берегите её.":v>=70?"Сильная компания: есть и тепло, и толк.":v>=60?"Держитесь крепко. Паре связей нужно внимание.":v>=50?"Компания на характере: будет громко, но интересно.":"Вы очень разные. Тем ценнее, что вы вместе.";
 const who=m=>m.name||`Гость ${m.slot}`,ent=m=>CHARS[m.h];
+// сходство шести душевных черт и то, как двое прикрывают друг друга в деле, сложены в один процент
 function pairFit(a,b){
-  const all=[...Array(N).keys()],d=Math.sqrt(HEART.reduce((s,i)=>s+(a.z[i]-b.z[i])**2,0)/HEART.length),friend=Math.round(lim(103-22*d,10,99)),both=a.z[5]>1&&b.z[5]>1;
-  const work=Math.round(lim(WORK.reduce((s,i)=>s+lim((Math.max(a.z[i],b.z[i])+1)/2.3,0,1),0)/WORK.length*99-(both?8:0),10,99));
+  const all=[...Array(N).keys()],d=Math.sqrt(HEART.reduce((s,i)=>s+(a.z[i]-b.z[i])**2,0)/HEART.length),friend=Math.round(lim(103-22*d,10,99));
+  const work=Math.round(lim(WORK.reduce((s,i)=>s+lim((Math.max(a.z[i],b.z[i])+1)/2.3,0,1),0)/WORK.length*99,10,99));
   const com=all.map(i=>[a.z[i]*b.z[i]>0?Math.min(Math.abs(a.z[i]),Math.abs(b.z[i])):0,i]).sort((x,y)=>y[0]-x[0])[0],df=all.map(i=>[Math.abs(a.z[i]-b.z[i]),i]).sort((x,y)=>y[0]-x[0])[0];
-  return{a,b,friend,work,both,total:Math.round(friend*.6+work*.4),common:com[0]>.3?com[1]:null,diff:df[0]>1.1?df[1]:null};
+  const lack=WORK.map(i=>[Math.max(a.z[i],b.z[i]),i]).sort((x,y)=>x[0]-y[0])[0];
+  return{a,b,friend,work,total:Math.round(friend*.6+work*.4),common:com[0]>.3?com[1]:null,diff:df[0]>1.1?df[1]:null,lack:lack[0]<-.4?lack[1]:null};
 }
 function groupFit(ms){
   const pairs=[];ms.forEach((a,i)=>ms.slice(i+1).forEach((b,j)=>pairs.push({...pairFit(a,b),i,j:i+1+j})));pairs.sort((x,y)=>y.total-x.total);
@@ -783,16 +783,27 @@ function groupFit(ms){
   for(const a of ask)if(pick.length<Math.max(4,Math.min(6,ms.length))&&!pick.includes(a))pick.push(a);
   return{pairs,total:pairs.length?Math.round(pairs.reduce((s,p)=>s+p.total,0)/pairs.length):0,top:SQUAD[mean[0][1]][mean[0][0]>0?0:1],roles:best.o.map((r,k)=>[ROLES[r],ms[k]]),lack:lack[0]<0?lack[1]:null,ask:pick};
 }
-const meter=(l,v,k)=>el("div",{className:"meter",style:`--k:${k}`},el("span",{},l),el("span",{className:"t"},el("i",{style:`width:${v}%`})),el("span",{},v+"%"));
+// десятая часть, пятая и так далее: проценты 60 000 случайных пар в расчёте
+const USUAL=[56,59,62,64,66,68,70,73,76];
+const bond=v=>v>=76?"Свои с первого слова":v>=70?"Вам хорошо вместе":v>=62?"Есть контакт":v>=54?"Разные, и это интересно":"Противоположности";
+const rare=v=>{const k=USUAL.filter(x=>v>x).length;return k>=6?`Это больше, чем у ${k} случайных пар из 10.`:k>=2?"Как у большинства: обычно выходит от 59 до 73%.":"Это меньше обычного. Скучно вам точно не будет."};
+const together=f=>f.friend>=68&&f.work>=68?"Всё подряд: и отдыхать, и затевать общее дело. Вы и ладите, и прикрываете слабые места друг друга.":f.friend>=f.work+6?"Болтать, гулять, ездить куда глаза глядят. Рядом вам легче, чем за общей работой.":f.work>=f.friend+6?"Делать что-то общее. Один проект сблизит вас быстрее десяти вечеринок.":"Начать с малого: один вечер, одно дело на двоих. Дальше станет понятно.";
+function countUp(n,v){
+  if(RM||!("IntersectionObserver" in window))return;n.textContent="0%";
+  const io=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;io.disconnect();const t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900));n.textContent=Math.round(v*(1-(1-k)**3))+"%";if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});io.observe(n);
+}
 function pairView(a,b,f=pairFit(a,b)){
   const A=ent(a),B=ent(b),ix=[A,B].map(c=>ELS.indexOf(elOf(c))).sort((x,y)=>x-y),[p,q]=ix.map(i=>ELS[i]),ord=[...Array(N).keys()].sort((x,y)=>Math.abs(b.z[y]-a.z[y])-Math.abs(b.z[x]-a.z[x]));
-  const side=(m,c)=>el("button",{type:"button",className:"mid",onclick:()=>open3D(c,A===B?[A]:[A,B])},el("img",{src:`ents/big/${c.id}.webp`,alt:"",loading:"lazy"}),el("b",{},who(m)),el("br"),el("span",{className:"note"},c.n));
-  return el("div",{className:"pv"},el("div",{className:"vs"},side(a,A),el("div",{className:"score"},f.total+"%"),side(b,B)),
-    el("p",{className:"mid",style:"margin:12px 0 16px"},`${bandF(f.friend)}, ${bandW(f.work)}.`),meter("Дружба",f.friend,"var(--pink)"),meter("Дело",f.work,"var(--cyan)"),
-    el("p",{className:"pp"},el("b",{},(A===B?`Две одинаковые: ${A.n}`:p===q?`Одна стихия: ${low(p[1])}`:`${p[1]} и ${low(q[1])}`)+". "),PAIRS[p[0]+"+"+q[0]]),
-    f.common!=null?el("p",{className:"pp"},el("b",{},`Общее: ${TRAITS[f.common][a.z[f.common]>0?2:1]}. `),COMMON[f.common][a.z[f.common]>0?0:1]):null,
-    f.diff!=null?el("p",{className:"pp"},el("b",{},`Разница: ${low(TRAITS[f.diff][0])}. `),DIFF[f.diff]):null,
-    f.both?el("p",{className:"pp"},"Оба привыкли решать сами, поэтому из дела вычли 8% за спор о том, кто главный."):null,
+  const side=(m,c)=>el("button",{type:"button",className:"mid",style:`--k:${c.col}`,onclick:()=>open3D(c,A===B?[A]:[A,B])},el("img",{src:`ents/big/${c.id}.webp`,alt:"",loading:"lazy"}),el("b",{},who(m)),el("span",{className:"note"},c.n));
+  const num=el("div",{className:"score",role:"img","aria-label":`Совместимость ${f.total}%`},f.total+"%"),card=(k,t,x)=>el("div",{style:`--k:${k}`},el("b",{},t),el("p",{},x));countUp(num,f.total);
+  return el("div",{className:"pv"},el("div",{className:"vs duo",style:`--a:${A.col};--b:${B.col}`},side(a,A),num,side(b,B)),
+    el("p",{className:"bond"},bond(f.total)),el("p",{className:"mid note"},rare(f.total)),
+    el("p",{className:"mid chem"},PAIRS[p[0]+"+"+q[0]]),
+    el("div",{className:"facts"},
+      f.common!=null?card("var(--acid)","Что вас сближает",COMMON[f.common][a.z[f.common]>0?0:1]):null,
+      f.diff!=null?card("var(--pink)","Где искрит",DIFF[f.diff]):null,
+      card("var(--cyan)","Что делать вместе",together(f)),
+      f.lack!=null?card("#a58bff","Чего не хватает",HOLE[f.lack].replace("Волнуются все","Волнуетесь оба")):null),
     el("details",{},el("summary",{},"Ваши 12 черт рядом"),el("div",{},legend(who(a),who(b)),el("div",{className:"traits"},ord.map(i=>traitRow(i,pos(a.z[i]*15.5),pos(b.z[i]*15.5),Math.abs(a.z[i]-b.z[i])<.6?"рядом":""))))));
 }
 

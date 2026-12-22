@@ -89,7 +89,8 @@ float al=clamp(s*s*.72+l*s*1.2,0.,.95);vec3 c=mix(B,A,smoothstep(.08,.55,g));c=m
 C=vec4(pow(c,vec3(1./2.2))*al,al*.8);}`;
   const BF=`#version 300 es
 precision highp float;in vec3 o,n;out vec4 C;${BODY}${NZF}
-uniform vec3 EL,FW,CC,LG,LB,A,B,H,I,RM,IR,EY,EN,NC;uniform float T,Y,KD,ES,WR,BL,WS,JY;uniform vec2 MO;uniform vec4 HD;uniform float BR,FN;uniform vec4 P0[5],P1[5];
+uniform vec3 EL,FW,CC,LG,LB,A,B,H,I,RM,IR,EY,EN,NC;uniform float T,Y,KD,ES,WR,BL,WS,JY;uniform vec2 MO;uniform vec4 HD;uniform float BR,FN,ER,HET;uniform vec4 EA,EB;uniform vec3 EC,I2;uniform vec4 P0[5],P1[5];
+float cp2(vec2 p,vec2 a,vec2 b,float ra,float rb){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(ra,rb,h);}
 float cp(vec3 p,int i){vec3 a=P0[i].xyz,d=P1[i].xyz-a;float t=clamp(dot(p-a,d)/max(dot(d,d),1e-5),0.,1.);return length(p-a-d*t)-mix(P0[i].w,P1[i].w,t);}
 float ed(float d,float w){return 1.-smoothstep(-w,w,d);}
 vec4 cell(vec3 q){vec3 i=floor(q),f=fract(q);float m=9.,m2=9.;vec3 id=vec3(0.);for(int a=0;a<27;a++){vec3 g=vec3(a%3-1,(a/3)%3-1,a/9-1);vec3 r=texture(NZ,(i+g+.5)/32.).rgb;vec3 z=g+.5+.75*(r-.5)-f;float e=dot(z,z);if(e<m){m2=m;m=e;id=r;}else if(e<m2)m2=e;}return vec4(sqrt(m2)-sqrt(m),id);}
@@ -156,19 +157,48 @@ float sx=p.x>0.?1.:-1.;vec3 q=vec3(abs(p.x),p.yz)-EY;
 if(MO.y<5.){float my=p.y-MO.x;float m=abs(length(vec2(abs(p.x)-.05,my))-.05)-.011;float mk=ed(m,px)*smoothstep(.3,.5,N.z);if(p.z>MO.y&&my<.012)c=mix(c,A*.6,mk),a=max(a,mk);}
 float no=ed(cp(vec3(abs(p.x),p.yz),3),px);c=mix(c,NC*(.55+.45*s1)+vec3(.9)*ed(length(vec2(p.x+.012,p.y-P0[3].y-.02))-.014,px)*(1.-step(.5,NC.r)),no);a=max(a,no);
 if(dot(q,q)<ES*ES*7.&&dot(N,EN*vec3(sx,1.,1.))>.0){
-vec3 X=normalize(cross(vec3(0.,1.,0.),EN)),U=cross(EN,X);vec2 m=vec2(dot(q,X),dot(q,U))/ES;float w=px/ES*1.3;
+vec3 X=normalize(cross(vec3(0.,1.,0.),EN)),U=cross(EN,X);vec2 m=vec2(dot(q,X),dot(q,U))/ES;
 vec2 b=m-vec2(.55,-1.32);c=mix(c,mix(c,vec3(1.,.28,.42),.62),(1.-smoothstep(.75,1.05,length(b*vec2(1.6,3.))))*step(.4,KD));
+m/=EA.w;float w=px/(ES*EA.w)*1.3,pt=mod(EB.x,20.),glow=step(19.5,EB.x);
+if(pt>13.5&&pt<14.5){float k=max(abs(length((m-vec2(0.,-.42))*vec2(.92,1.))-.8)-.125,-m.y-.42);k=min(k,length(m-vec2(clamp(m.x,-.86,.86),-.42)-vec2(0.,0.)*m.x)>0.&&abs(abs(m.x)-.86)<.13?length(vec2(abs(m.x)-.86,m.y+.42))-.125:9.);c=mix(c,A*.35,ed(k,w));a=max(a,ed(k,w));}
+else{
 m.y=(m.y+.1)/BL-.1;
-float tilt=BR>0.?BR*.5:BR*.42,top=mix(1.3,BR>0.?.44:.62,abs(BR));
-float el=length(m*vec2(1.26,1.));float lid=m.y-(top+tilt*m.x);
-float ink=max(el-1.17,lid-.17);float in_=max(el-.96,lid);
+float tilt=EC.y<8.?EC.y:BR>0.?BR*.5:BR*.42,top=EC.x<8.?EC.x:mix(1.3,BR>0.?.44:.62,abs(BR));
+float cs=cos(EA.z),sn=sin(EA.z);vec2 e=vec2(cs*m.x+sn*m.y,cs*m.y-sn*m.x)/EA.xy;
+float el=length(e*vec2(1.26,1.)),lid=m.y-(top+tilt*m.x),lo=EC.z-.22*m.x*m.x-m.y;
+float ink=max(el-1.17,max(lid-.17,lo-.13)),in_=max(el-.96,max(lid,lo));
+if(EB.z>.5){float ly=min(top+tilt*.8,.72*EA.y);ink=min(ink,min(cp2(m,vec2(.62*EA.x,ly),vec2(1.3*EA.x,ly+.34),.1,.02),cp2(m,vec2(.78*EA.x,ly-.24),vec2(1.42*EA.x,ly-.1),.09,.02)));if(EB.z>1.5)ink=min(ink,cp2(m,vec2(.34*EA.x,ly+.12),vec2(.86*EA.x,ly+.66),.1,.02));}
 c=mix(c,A*.35,ed(ink,w));a=max(a,ed(ink,w));
-vec2 im=m-vec2(-.05,-.06);float ir=length(im*vec2(1.12,.98))-.86;
-vec3 ic=mix(IR*1.05+.06,IR*.16,smoothstep(-.55,.55,im.y));ic=mix(ic,mix(IR,vec3(1.),.65),ed(length((im-vec2(0.,-.52))*vec2(.8,1.5))-.34,w));
-ic=mix(ic,A*.3,ed(length(im*vec2(1.5,1.))-.44,w));
-vec3 ey=mix(vec3(.93,.95,1.),ic,ed(ir,w));
-ey=mix(ey,vec3(1.),max(ed(length(im-vec2(.26*sx,.36))-.25,w),ed(length(im-vec2(-.3*sx,-.4))-.12,w)));
-c=mix(c,ey,ed(in_,w));a=max(a,ed(in_,w));}
+vec3 i1=IR,i2=I2;if(HET>.5&&p.x>0.){i1=vec3(.02,.3,.6);i2=vec3(.16,.95,1.);}
+vec2 im=m-vec2(-.05,-.06);float r=length(im),an=atan(im.y,im.x),ir=length(im*vec2(1.12,.98))-ER,it=EB.y;
+vec3 ic=mix(i2,i1*.5,smoothstep(-.6,.6,im.y));
+if(it>.5&&it<1.5)ic=mix(ic,mix(i2,vec3(1.),.35),smoothstep(.2,.45,abs(fract(an*2.2282)-.5))*smoothstep(.3,.62,r)*.75);
+else if(it<2.5&&it>1.5)ic=mix(ic,mix(i2,vec3(1.),.5),ed(abs(r-.6)-.05,w)*.8);
+else if(it<3.5&&it>2.5){vec2 g=im*5.2,gi=floor(g);float h1=fract(sin(dot(gi,vec2(12.98,78.23)))*43758.5),h2=fract(h1*57.3);ic=i1*.35+i2*.55*smoothstep(.75,-.2,length(im-vec2(.18,-.25)));ic+=vec3(1.,.92,1.)*smoothstep(.3,.08,length(fract(g)-.25-.5*vec2(h1,h2)))*step(.42,h2);}
+else if(it<4.5&&it>3.5)ic=mix(i1,i2,ed(im.y-.02+.09*sin(im.x*5.),w));
+else if(it<5.5&&it>4.5){float k=floor(an*1.2732+4.);ic=mix(i1*.75,i2,.18+.8*fract(sin(k*7.13)*91.7));ic=mix(ic,vec3(1.),ed(abs(fract(an*1.2732)-.5)*-1.+.47,w)*.35);}
+else if(it<6.5&&it>5.5)ic=pow(.55+.45*cos(an+vec3(0.,-2.1,2.1)),vec3(1.5));
+else if(it>6.5){float k=cos(an-T*1.1);ic=mix(i1*.55,i2,smoothstep(.55,.85,k));}
+vec2 P=im;float pu=9.;
+if(pt<.5)pu=length(P*vec2(1.5,1.))-.44;
+else if(pt<1.5)pu=(length(P*vec2(4.6,.95))-.62)*.35;
+else if(pt<2.5)pu=(sqrt(abs(P.x))+sqrt(abs(P.y))-.86)*.42;
+else if(pt<3.5)pu=length(P-vec2(clamp(P.x,-.4,.4),0.))-.17;
+else if(pt<4.5)pu=abs(length(P*vec2(1.,1.35))-.5)-.085;
+else if(pt<5.5){vec2 H2=P/.6+vec2(0.,.12);pu=(length(vec2(H2.x,H2.y*1.12-.72*sqrt(abs(H2.x))))-1.)*.3;}
+else if(pt<6.5)pu=max(r-.5,.42-length(P-vec2(.22*sx,.12)));
+else if(pt<7.5)pu=r-.32;
+else if(pt<8.5)pu=r-.21;
+else if(pt<9.5)pu=(abs(P.x)*1.5+abs(P.y)-.58)*.55;
+else if(pt<10.5)pu=max((abs(fract(an/6.2832*sx-r*1.55)-.5)-.2)*.42,r-.68);
+else if(pt<11.5)pu=(length(vec2(P.x*mix(1.25,3.6,smoothstep(-.35,.6,P.y)),P.y*.82))-.48)*.6;
+else if(pt<13.5&&pt>12.5){float k=mod(an+.5236,1.0472)-.5236;pu=max(abs(sin(k))*r-.062,r-.6);pu=min(pu,r-.15);}
+else if(pt>14.5)pu=min(cp2(P,vec2(.17,.6),vec2(-.17,.04),.05,.09),min(cp2(P,vec2(-.17,.04),vec2(.17,.02),.08,.08),cp2(P,vec2(.17,.02),vec2(-.12,-.6),.09,.03)));
+ic=mix(ic,mix(A*.25,pt>3.5&&pt<4.5?vec3(1.,.72,.28):mix(i2,vec3(1.),.8),glow),ed(pu,w));
+vec3 ey=mix(mix(vec3(.93,.95,1.),vec3(.022,.012,.05),EB.w),ic,ed(ir,w));
+float h1=1.;if(pt>11.5&&pt<12.5){ey=mix(vec3(.018,.01,.04),i2,smoothstep(.62,.95,el)*smoothstep(.1,-.6,m.y)*.85);h1=1.25;}
+ey=mix(ey,vec3(1.),max(ed(length(im-vec2(.26*sx,.36)*EA.xy)-.23*h1,w),ed(length(im-vec2(-.3*sx,-.4)*EA.xy)-.11*h1,w))*(1.-.6*glow));
+c=mix(c,ey,ed(in_,w));a=max(a,ed(in_,w));}}
 C=vec4(pow(max(c,0.),vec3(1./2.2))*a,a);}`;
   const VS=`#version 300 es
 precision highp float;layout(location=0)in vec3 P;layout(location=1)in vec3 Nn;layout(location=2)in vec2 U;
@@ -240,6 +270,48 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
   const HOW={glacier:"back",spring:"back",summit:"back",crag:"back",iceberg:"back",lake:"back",fortress:"back",root:"back",calm:"hold",dawn:"hold",glint:"hold",hearth:"hold",moon:"hold",
     cloud:"top",rainbow:"top",firework:"top",blackhole:"top",tide:"top",heatglow:"top",dandelion:"top",rain:"top",comet:"orbit",breeze:"orbit",flare:"orbit",squall:"orbit",impulse:"orbit",volcano:"jar",oasis:"jar",firefly:"jar",blizzard:"jar",beacon:"jar"};
   const WIN={nebula:8,deep:8,supernova:2};
+  // Глаза у каждой свои. Поля: ширина, высота, наклон, размер | зрачок, узор, ресницы, тёмный белок | верхнее веко, его наклон, нижнее веко | радиус радужки | два цвета | 1 = глаза разного цвета. «-» = по характеру
+  // Зрачки: 0 овал, 1 щель, 2 звезда, 3 полоса, 4 кольцо, 5 сердце, 6 полумесяц, 7 огонёк, 8 точка, 9 ромб, 10 вихрь, 11 язычок огня, 12 бусина, 13 снежинка, 14 закрыты, 15 молния; +20 светится
+  const EYES=Object.fromEntries(`comet 1.1 1 .2 1|8 2 0 0|- - -9|.88|#c2410c #ffc72e
+glacier 1.08 .95 0 1.05|8 5 0 0|.62 -.12 -9|.88|#2458b8 #a9e6ff
+calm 1.12 .98 0 1.02|10 0 0 0|.5 0 -9|.95|#0d7a5f #8dffc4
+spring 1 1 0 1|14 0 0 0|- - -9|.86|#0a6fa8 #7df3ff
+cloud 1.08 1 0 1.08|0 0 0 0|.12 -.08 -9|.92|#5a5fc4 #cfd8ff
+breeze 1 1.05 .12 1.02|0 2 0 0|- - -9|.84|#b45309 #ffd84a|1
+volcano 1.05 1 .1 1|1 1 0 0|- - -9|.9|#b91c1c #ffb020
+summit 1 1 0 .98|3 5 0 0|- - -9|.88|#5b3fc4 #b7c6ff
+torch 1 1.08 .1 1.02|31 0 1 0|- - -9|.92|#7a1f04 #ff7a1a
+rainbow 1 1 0 1.1|8 6 0 0|- - -9|.84|#d6336c #ffd43b
+dawn 1.05 1 .06 1|0 4 1 0|- - -9|.88|#e0457b #ffb13d
+oasis 1 1.06 0 1.05|0 0 0 0|- - -.62|1|#4a2508 #c9853a
+glint 1.02 1.08 .08 1.08|2 1 0 0|- - -9|.9|#c27803 #ffe45c
+firefly 1 1.12 0 1.05|27 0 0 0|- - -9|.9|#2f6b12 #b7f536
+crag 1 .95 0 .72|12 0 0 0|1.3 0 -9|.8|#5b3a1e #ffb469
+monolith 1.12 .92 .16 .95|9 0 0 0|.5 .22 -9|.84|#3d3766 #c9c2ee
+firework 1.02 1.05 .16 1.05|22 1 2 0|- - -9|.94|#7a0f6b #ff4fb0
+nebula 1.1 1 .1 1.12|16 3 0 0|1.3 0 -9|1|#6a1fd0 #ff7ad9
+sail 1.12 .88 .22 .95|8 0 0 0|.5 .2 -9|.74|#0b63a8 #7fd4ff
+deep 1.08 1.02 0 1.12|27 2 0 1|1.3 0 -9|.62|#0a4a8f #35e8ff
+lightning 1.12 1 .28 1|15 0 0 0|- - -9|.9|#c79200 #fff04a
+supernova 1.08 1 .24 1.05|22 5 1 0|- - -9|.92|#b3123f #ff9b3d
+blackhole 1.04 1.04 0 1.1|24 3 0 1|1.3 0 -9|.88|#2b0f66 #7a4dff
+flare 1.05 1.12 0 1.14|8 1 0 0|1.4 0 -9|.6|#d9480f #ffc021
+eclipse 1.1 1 .26 1.06|26 0 0 1|- - -9|.68|#3a0a12 #ffb13b
+iceberg 1.1 .92 .1 .9|1 4 0 0|.46 .16 -9|.84|#1d4fa8 #9fe8ff
+lake 1.16 .92 .3 1.06|0 0 2 0|- - -9|.86|#0a6a74 #69ecd8
+fortress 1.06 .95 0 1|3 0 0 0|.62 .1 -9|.86|#5a2a0a #e39a45
+tide 1 1.08 0 1.12|12 0 0 0|1.4 0 -9|.8|#0a4a8f #4fc9ff
+heatglow 1.08 1.08 .2 1.08|0 4 2 0|- - -9|.92|#8b1fd6 #43e6ff
+crystal 1.12 .96 .2 1.02|9 5 1 0|- - -9|.94|#0b8f86 #b8fff0
+blizzard 1.06 1 .16 1.02|13 0 0 0|- - -9|.92|#3f7fd6 #dff6ff
+hearth 1 1.05 0 1.05|5 0 0 0|1.3 0 -.72|.92|#c0390b #ffb84a
+squall 1.1 .98 .24 1|30 0 0 0|.72 .3 -9|.9|#1230a8 #4a8bff
+root 1.05 1 -.08 1|0 2 0 0|.2 -.12 -.7|.88|#4a6b12 #d9e86a
+dandelion 1 1.1 0 .8|12 0 0 0|1.4 0 -9|.8|#6b4a00 #ffe066
+rain 1.04 1 -.1 1.02|0 4 0 0|- - -9|.94|#27408f #6fc3ff
+moon 1.08 1.04 .16 1.04|6 0 1 0|- - -9|.92|#7f8fe8 #e8ecff
+impulse 1.04 1.08 0 1.1|2 0 1 0|1.4 0 -9|.88|#c2187a #ff8ad0|1
+beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{const[a,b,c,d,e,h]=l.split("|"),[id,...q]=a.split(" "),n=v=>v.split(" ").map(x=>x==="-"?9:+x);return[id,{a:q.map(Number),b:n(b),c:n(c),r:+d,k:e.split(" "),h:+(h||0)}]}));
   const cache=new Map(),TINT={},STYLE={},KIND={},BROW={},POSE={hop:0,sq:0},FACE={};
   // палитра тела: тёмная глубина, основной цвет, горячий свет и соседний оттенок, чтобы вещество не было одноцветным
   const NEAR=["#ffd23a","#4fe3ff","#ffb04a","#46f5e0","#ffc861","#b9a2ff","#d9ff7a","#ff58c4"],IRIS=["#29e6ff","#ffe23d","#7a5cff","#ffd84a","#38ffd0","#ff6ac8","#ff9f3a","#5dfcff"];
@@ -247,7 +319,7 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
   const rgb=(h,s,l)=>[0,8,4].map(n=>{const k=(n+h*12)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))}),lin=c=>c.map(v=>Math.pow(v,2.2)),raw=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
   // чистый насыщенный цвет без грязи: блёклые оттенки поднимаем, кант берём с другой стороны круга
   const DARK={blackhole:.27,eclipse:.34,deep:.47};
-  const palette=(h,y,id)=>{let[a,b,l]=hsl(raw(h));if(id==="eclipse"){a=.96;b=.8}const pale=l>.8;if(DARK[id])l=DARK[id];else if(pale)l=.85;else l=Math.max(.56,Math.min(.68,l));b=b<.25?(y===4&&id!=="monolith"?.62:.34):DARK[id]?Math.max(.62,b):Math.max(b,.72);const warm=a<.2||a>.9;return{A:lin(rgb((.72+a*.06)%1,.55,.09)),B:lin(rgb(a,b,l)),H:lin(rgb(a,.9,.9)),I:DARK[id]?lin(rgb(id==="deep"?.52:a,.8,DARK[id]*1.25)):hex(id==="moon"?"#86a4ff":NEAR[y]),RM:hex(id==="eclipse"?"#ff9d3a":id==="blackhole"?"#b57bff":warm?(a>.09&&a<.2?"#ff9a2e":"#ff4f9a"):a<.45?"#2ff0d0":a>.72?"#42e8ff":"#d77bff"),IR:hex(IRIS[y])}};
+  const palette=(h,y,id)=>{let[a,b,l]=hsl(raw(h));if(id==="eclipse"){a=.96;b=.8}const pale=l>.8;if(DARK[id])l=DARK[id];else if(pale)l=.85;else l=Math.max(.56,Math.min(.68,l));b=b<.25?(y===4&&id!=="monolith"?.62:.34):DARK[id]?Math.max(.62,b):Math.max(b,.72);const warm=a<.2||a>.9;return{A:lin(rgb((.72+a*.06)%1,.55,.09)),B:lin(rgb(a,b,l)),H:lin(rgb(a,.9,.9)),I:DARK[id]?lin(rgb(id==="deep"?.52:a,.8,DARK[id]*1.25)):hex(id==="moon"?"#86a4ff":NEAR[y]),RM:hex(id==="eclipse"?"#ff9d3a":id==="blackhole"?"#b57bff":warm?(a>.09&&a<.2?"#ff9a2e":"#ff4f9a"):a<.45?"#2ff0d0":a>.72?"#42e8ff":"#d77bff"),IR:hex(EYES[id]?EYES[id].k[0]:IRIS[y]),I2:hex(EYES[id]?EYES[id].k[1]:IRIS[y])}};
   function init(){
     if(gl||failed)return!!gl;
     try{
@@ -339,7 +411,7 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
     const cavity=()=>{gl.disable(gl.BLEND);gl.depthMask(true);hull(2,P.A,P.B.map((v,i)=>v*.45+P.A[i]),0,0,true)};
     const skin=()=>{const u=PR.b.u;gl.useProgram(PR.b.p);gl.uniformMatrix4fv(u.M,false,world);gl.uniformMatrix4fv(u.VP,false,VP);gl.uniform1f(u.T,t);gl.uniform2f(u.S,0,0);
       gl.uniform3f(u.EL,...lE);gl.uniform3f(u.FW,...lF);gl.uniform3f(u.CC,0,k0[1],k0[2]);gl.uniform3f(u.LG,...loc(.48,.66,.58));gl.uniform3f(u.LB,...loc(-.88,.2,-.1));for(const c of ["A","B","H","I","RM","IR"])gl.uniform3f(u[c],...P[c]);
-      gl.uniform3f(u.EY,...b.eye);gl.uniform3f(u.EN,...b.en);gl.uniform3f(u.NC,...b.nc);gl.uniform1f(u.ES,b.es);gl.uniform2f(u.MO,...b.mo);gl.uniform4f(u.HD,...b.hd);gl.uniform1f(u.WR,b.wr);gl.uniform1f(u.WS,m.out?-1:m.how==="jar"?9:WIN[m.id]||b.y);gl.uniform1f(u.JY,m.jy);gl.uniform1f(u.KD,KIND[m.id]||0);gl.uniform1f(u.BR,BROW[m.id]||0);gl.uniform1f(u.FN,m.id==="firework"?1:0);gl.uniform1f(u.Y,b.y);
+      gl.uniform3f(u.EY,...b.eye);gl.uniform3f(u.EN,...b.en);gl.uniform3f(u.NC,...b.nc);gl.uniform1f(u.ES,b.es);gl.uniform2f(u.MO,...b.mo);gl.uniform4f(u.HD,...b.hd);gl.uniform1f(u.WR,b.wr);gl.uniform1f(u.WS,m.out?-1:m.how==="jar"?9:WIN[m.id]||b.y);gl.uniform1f(u.JY,m.jy);gl.uniform1f(u.KD,KIND[m.id]||0);gl.uniform1f(u.BR,BROW[m.id]||0);{const e=EYES[m.id];gl.uniform4f(u.EA,...e.a);gl.uniform4f(u.EB,...e.b);gl.uniform3f(u.EC,...e.c);gl.uniform1f(u.ER,e.r);gl.uniform1f(u.HET,e.h);gl.uniform3fv(u.I2,P.I2)}gl.uniform1f(u.FN,m.id==="firework"?1:0);gl.uniform1f(u.Y,b.y);
       const bt=(t+1.2)%4.3;gl.uniform1f(u.BL,bt<.16?Math.max(.08,Math.abs(bt-.08)/.08):1); // моргает
       gl.uniform4fv(u["P0[0]"],b.p0);gl.uniform4fv(u["P1[0]"],b.p1);gl.bindVertexArray(b.geo.v);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);gl.drawElements(gl.TRIANGLES,b.geo.c,gl.UNSIGNED_INT,0);
       gl.disable(gl.BLEND);hull(0,P.A.map(v=>v*.5),P.A,line,0,true);hull(0,P.H.map((v,i)=>v*.45+P.B[i]*.55),P.A,line*2.1,0,true)};
