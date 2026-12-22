@@ -606,3 +606,27 @@ details>div{padding:2px 16px 18px}
 /* «Каким тебя видят друзья»: одна неоново-бордовая кнопка */
 .btn.wine{background:#b00a42;color:#fff}.wineglow{filter:drop-shadow(0 0 9px #f01a66b0)}
 @media (hover:hover){.btn.wine:hover{background:#cc1452}}
+
+/* ——— несколько компаний ——— */
+.row.enter{margin:16px 0 18px}
+.mycos .ask+.mid+.sec{margin-top:18px;padding-top:0;border-top:0}
+#top #teamsBtn{display:none;align-items:center;gap:7px}.crewed #top #teamsBtn{display:flex}
+#teamsBtn i{min-width:21px;padding:1px 6px;background:var(--pink);color:#17031f;font:700 13px/19px var(--body);text-align:center}
+body[data-view=quiz] #top #teamsBtn,body[data-view=hatch] #top #teamsBtn{display:none}
+@media (max-width:600px){.crewed:not([data-view=quiz]):not([data-view=hatch]) #top #statsBtn{display:none}}
+@media (max-width:440px){.crewed #top{gap:6px;padding-inline:10px}.crewed #top nav{gap:5px}.crewed #top button{padding:0 9px;font-size:13.5px}.crewed #top #brand{font-size:15.5px}}
+@media (max-width:359px){.crewed #top button{padding:0 6px;font-size:12.5px}.crewed #top #brand{font-size:14px}}
+.hop{display:flex;gap:8px;width:min(720px,100%);margin:0 auto 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;position:relative}.hop::-webkit-scrollbar{display:none}
+.hop button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;max-width:230px;padding:0 15px;background:var(--panel);font-weight:600;font-size:15px}
+.hop button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hop .all{color:var(--cyan)}
+.hop button[aria-pressed=true]{background:var(--pink);color:#17031f}
+.hop i,.crew .new{font:700 13px/20px var(--body);padding:0 7px;background:var(--pink);color:#17031f}
+.crews{display:grid;gap:10px;margin-top:14px}
+.crew{display:flex;align-items:stretch;background:var(--raise)}.crew.call{box-shadow:inset 4px 0 0 var(--pink)}
+.crew .go{position:relative;flex:1;min-width:0;padding:14px 6px 14px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.crew .go b{font:700 18px/1.25 var(--disp);overflow-wrap:anywhere}.crew .go small{color:var(--dim);font-size:15px;line-height:1.35}
+.crew>.link{flex:none;padding:0 14px;font-size:15px}
+.crew .new{flex:none;align-self:center;margin-left:16px}.faces:has(.new){padding-right:0}
+@media (max-width:400px){.crew>.link{padding:0 11px;font-size:14px}.crew .go{padding-left:12px}}
+.faces{display:flex;margin-bottom:7px;padding-right:11px;min-width:0}.faces>span{flex:0 1 35px;min-width:0}.faces img{display:block;width:44px;max-width:none;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--raise);background:#0b0820}
+@media (hover:hover){.crew .go:hover{background:#251b4b}.hop button:not([aria-pressed=true]):hover{background:#241a4c}}
