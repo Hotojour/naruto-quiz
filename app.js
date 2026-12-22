@@ -70,8 +70,16 @@ const Scene=(()=>{
   if(!RM){setTimeout(flick,2500);setTimeout(drone,6000)}
   // сущность в воротах: снимки сменяют друг друга
   function gate(){
-    if(!imgs){const g=el("div",{id:"gate",onclick:()=>cur&&open3D(cur,CHARS)});imgs=[el("img",{alt:""}),el("img",{alt:""})];g.append(...imgs);cam.append(g)}
+    if(!imgs){const g=el("div",{id:"gate",onclick:()=>isOpen()?cur&&open3D(cur,CHARS):knock()});imgs=[el("img",{alt:""}),el("img",{alt:""})];g.append(...imgs);cam.append(g)}
     clearInterval(turn);
+    // до первого теста в воротах яйцо: кто внутри, пока секрет
+    const g=imgs[0].parentNode;let egg=g.querySelector(".gegg");g.classList.toggle("shut",!isOpen());
+    if(!isOpen()){
+      cur=null;if(!egg){egg=el("div",{className:"gegg"},eggSvg());g.append(egg)}
+      const n=document.querySelector(".gname");if(n)n.textContent="Внутри кто-то есть. Постучи";
+      turn=setInterval(()=>{if(!document.hidden&&scrollY<innerHeight*.6&&calm())rock(.5)},4600);return;
+    }
+    if(egg)egg.remove();
     let i=Math.random()*CHARS.length|0;
     const next=async()=>{
       if(document.hidden||scrollY>innerHeight*.6||!calm())return;
@@ -81,6 +89,8 @@ const Scene=(()=>{
     };
     next();turn=setInterval(next,5200);
   }
+  const rock=p=>{const e=document.querySelector(".gegg");if(!RM&&e&&e.animate)e.animate([{transform:"none"},{transform:`rotate(${-9*p}deg)`},{transform:`rotate(${8*p}deg)`},{transform:`rotate(${-4*p}deg)`},{transform:"none"}],{duration:620,easing:"ease-out"})};
+  let taps=0;const knock=()=>{rock(1.4);Snd.knock();const T=["Тук-тук. Внутри притихли.","Оттуда постучали в ответ.","Кажется, там хихикают.","Оно ждёт твоих ответов, а не стука.","Скорлупа крепкая. Её открывает только тест."];toast(T[taps++%T.length])};
   // лёгкая глубина от мыши: считаем только пока курсор движется
   if(!RM&&matchMedia("(hover:hover)").matches){let x=0,g=0,r=0;const step=()=>{x+=(g-x)*.08;cam.style.setProperty("--sx",x.toFixed(2)+"px");r=Math.abs(g-x)>.1?requestAnimationFrame(step):0};
     addEventListener("pointermove",e=>{g=(.5-e.clientX/innerWidth)*14;if(!r)r=requestAnimationFrame(step)},{passive:true})}
@@ -94,7 +104,7 @@ const Scene=(()=>{
     rain=el("div",{className:"rain",style:`background-image:url(${c.toDataURL()})`});$("bg").append(rain);
   }
   put();
-  return{to,follow,gate,stopGate:()=>clearInterval(turn),shown:()=>cur,setRain,cam,tall};
+  return{to,follow,gate,knock,stopGate:()=>clearInterval(turn),shown:()=>cur,setRain,cam,tall};
 })();
 // путь камеры: первую треть экрана она стоит, потом плавно трогается, внизу страницы приходит в космос
 const lift=(n,h)=>{const a=Fit.h*.3,s=Math.max(0,Math.min(1,(n-a)/Math.max(1,h-a)));return h>0?s*s*(1.6-.6*s):0};
@@ -147,7 +157,7 @@ function open3D(c,list){
     info.replaceChildren(el("h2",{},c.n),tag(c),el("p",{style:"font-size:18px"},c.d),el("p",{},el("b",{},"Слабое место. "),c.a),el("p",{},el("b",{},"Чем питается. "),c.h[0].toUpperCase()+c.h.slice(1)+"."),
       el("p",{},el("b",{},"Главное отличие. "),`${TRAITS[far][c.s[far]>0?2:1].replace(/^./,x=>x.toUpperCase())}. Сильнее, чем у ${more} из ${CHARS.length-1} остальных.`),
       el("div",{className:"traits"},top.map(i=>axis(i,c.s[i]))),
-      el("p",{className:"note"},`Ближе всех по характеру: ${kin(c).map(o=>o.n).join(" и ")}.`),beast(c));
+      el("p",{className:"note"},isOpen()?`Ближе всех по характеру: ${kin(c).map(o=>o.n).join(" и ")}.`:"Остальные сущности откроются после твоего теста."),beast(c));
     info.scrollTop=0;if(v)v.set(c.id,c.ring,c.n);
     if(list.length>1&&e3)e3.then(E=>{const i=list.indexOf(c),k=list.length;E.ready(c.id).then(()=>{E.ready(list[(i+1)%k].id);E.ready(list[(i-1+k)%k].id)})}).catch(()=>{});
   }
@@ -176,6 +186,13 @@ function sheet(title,...kids){
 const cell=(c,sub,list)=>{const b=el("button",{type:"button",className:"cell",style:`--k:${c.col}`,onclick:()=>open3D(c,list)},pic(c),el("span",{},c.n,sub?el("small",{},sub):null));return b};
 const collection=()=>{const m=new Map();for(const r of Stats.mine()){const c=byId(r.id);if(!c)continue;const o=m.get(c)||{n:0,p:0};o.n++;o.p=Math.max(o.p,r.p);m.set(c,o)}return m};
 // кнопка вверху: до теста зовёт пройти его, после ведёт к своей сущности
+// сущности открываются после первого теста: иначе можно выбрать понравившуюся и подогнать ответы
+const isOpen=()=>!!myLast()||Stats.mine().length>0;
+const HUSH=["Имя скажу после теста.","Этот пока прячется.","Может, это ты. Может, твой друг.","Подглядывать нечестно. Но приятно.","Он тоже хочет знать, кто ты."];
+let hushed=0;
+function wall(){
+  return el("div",{className:"wall"},CHARS.map((_,i)=>el("button",{type:"button","aria-label":"Скрытая сущность",style:`background-position:${i%8/7*100}% ${(i>>3)/4*100}%`,onclick:e=>{const b=e.currentTarget;if(!RM)b.animate([{transform:"none"},{transform:"translateY(-9px) scale(1.12,.96)"},{transform:"translateY(0) scale(.94,1.05)"},{transform:"none"}],{duration:380,easing:"ease-out"});toast(HUSH[hushed++%HUSH.length])}})));
+}
 const myLast=()=>{const l=Team.last();return l&&Array.isArray(l.z)&&byId(l.id)?l:null};
 function paintMe(){
   const b=$("meBtn"),l=myLast(),c=l&&byId(l.id);
@@ -216,10 +233,10 @@ function home(){
   const saved=Run.read(),going=saved&&!saved.done&&saved.got.length,gid=Team.latest();
   const banner=going?btn("bann",["Тест не закончен"],()=>{Run.resume(saved);quiz()}):null;if(banner)banner.append(el("span",{},`Продолжить с вопроса ${done(saved.got)+1}`));
   const mine=gid?btn("bann","Твоя компания",()=>openGroup(gid)):null;if(mine){const n=Team.cached(gid).length;mine.append(el("span",{},n?`${n} ${plural(n,"человек","человека","человек")} внутри. Открыть`:"Открыть"))}
-  const name=el("button",{type:"button",className:"link gname",onclick:()=>{const c=Scene.shown();if(c)open3D(c,CHARS)}});
+  const name=el("button",{type:"button",className:"link gname",onclick:()=>{if(!isOpen())return Scene.knock();const c=Scene.shown();if(c)open3D(c,CHARS)}});
   const grid=el("div",{className:"grid"}),filters=el("div",{className:"filters"});
   const fill=e=>{const list=e?CHARS.filter(c=>c.el===e):CHARS;grid.replaceChildren(...list.map(c=>cell(c,"",list)));[...filters.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.e===(e||"")))};
-  filters.append(...[["","Все","#d7ff3e"],...ELS].map(e=>el("button",{type:"button","data-e":e[0],style:`--e:${e[2]}`,onclick:()=>fill(e[0])},e[1])));fill("");
+  if(isOpen()){filters.append(...[["","Все","#d7ff3e"],...ELS].map(e=>el("button",{type:"button","data-e":e[0],style:`--e:${e[2]}`,onclick:()=>fill(e[0])},e[1])));fill("")}
   const rain=()=>Secrets.all()?btn("link",mem.get("nq_rain",0)?"Выключить дождь":"Включить дождь",e=>{const on=!mem.get("nq_rain",0);mem.set("nq_rain",on?1:0);Scene.setRain(on);e.target.textContent=on?"Выключить дождь":"Включить дождь"}):null;
   show("home",
     el("section",{className:"hero"},
@@ -231,10 +248,12 @@ function home(){
           el("li",{},el("h3",{},"Узнай свою"),el("p",{},`${LEN} вопросов, около четырёх минут. Если вопрос не про тебя, его можно заменить.`)),
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
           el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
-      panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.6"))));
+      isOpen()?el("div",{id:"all"},panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid))
+        :panel(el("h2",{},`${CHARS.length} сущностей. Одна из них твоя`),el("p",{},"Имена, характеры и 3D откроются после теста. Так никто не подгонит ответы под того, кто понравился."),wall(),el("div",{className:"row"},btn("btn main","Узнать свою",openMe))),
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.7"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
+function seeAll(){Run.clear();home();const p=$("all");if(p)p.scrollIntoView({block:"start"})}
 function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(null);session.want=true;toast("Сначала твоя сущность, потом ссылка для друзей.");startQuiz(true)}
 
 // ——— прохождение: переживает обновление страницы ———
@@ -422,7 +441,7 @@ function character(z,c,p,ranked){
 }
 function result(){
   const {ranked,z}=score(full(session.got)),{c,p}=ranked[0],res={id:c.id,p,z,t:false,v:2},s=session,out=el("p",{className:"ok mid","aria-live":"polite"});
-  if(!s.asNew)Team.setLast(res);
+  const first=!isOpen();if(!s.asNew)Team.setLast(res);
   if(!s.logged){s.logged=true;Stats.record(c,p);Run.save(true)}
   root.style.setProperty("--c",c.col);
   const st=stage(c,beads(z),900);st.classList.add("born");
@@ -435,7 +454,7 @@ function result(){
     el("div",{className:"sec",id:"joinsec"},join),
     s.asNew?null:el("div",{className:"row"},btn("btn",s.versus?"Отправить другу мою сущность":"Поделиться результатом",()=>shareMe(c,p,z,out)),btn("btn","Картинка для сторис",()=>openStory(c,p,z)),out),
     character(z,c,p,ranked),
-    el("div",{className:"sec"},el("h3",{},"Кто ещё на тебя похож"),el("div",{className:"kin"},ranked.slice(1,3).map(r=>el("button",{type:"button",className:"who",onclick:()=>open3D(r.c,[r.c,...ranked.slice(1,3).map(x=>x.c).filter(x=>x!==r.c)])},pic(r.c),el("span",{},r.c.n,el("small",{},r.p+"%")))))),
+    el("div",{className:"sec"},el("h3",{},"Кто ещё на тебя похож"),el("div",{className:"kin"},ranked.slice(1,3).map(r=>el("button",{type:"button",className:"who",onclick:()=>open3D(r.c,[r.c,...ranked.slice(1,3).map(x=>x.c).filter(x=>x!==r.c)])},pic(r.c),el("span",{},r.c.n,el("small",{},r.p+"%"))))),s.asNew?null:el("p",{className:"mid",style:"margin-top:14px"},first?"Теперь тебе открыты остальные. ":"",btn("link",`Все ${CHARS.length} сущностей`,seeAll))),
     el("div",{className:"foot",style:"margin-top:26px"},btn("link","Пройти ещё раз",()=>startQuiz()),btn("link","Как работает тест",openHow),btn("link","На главную",()=>{Run.clear();home()}))));
   show("page",pg);Scene.to(.04);
 }
@@ -450,7 +469,7 @@ function mineView(){
     el("p",{className:"mid note",style:"margin-top:12px"},"Друг откроет ссылку, пройдёт тест и увидит вас рядом."),out,
     el("p",{className:"mid river"},RIVER[c.el]),...about(c),beast(c),character(l.z,c,l.p,rankOf(l.z)),
     list.length?el("div",{className:"sec"},el("h3",{},"Кто проявлялся раньше"),el("div",{className:"grid"},list.map(x=>cell(x,old.get(x).p+"%",list)))):null,
-    el("div",{className:"foot",style:"margin-top:26px"},btn("link","Пройти ещё раз",()=>{setUrl();startQuiz()}),btn("link","На главную",home)))));
+    el("div",{className:"foot",style:"margin-top:26px"},btn("link",`Все ${CHARS.length} сущностей`,seeAll),btn("link","Пройти ещё раз",()=>{setUrl();startQuiz()}),btn("link","На главную",home)))));
   Scene.to(.12);
 }
 // страница по ссылке друга: слева его сущность, справа твоё яйцо. Кнопка всегда на первом экране
@@ -677,6 +696,7 @@ function openStats(){
   const row=(c,n,max,end)=>el("div",{className:"srow",style:`--k:${c.col}`},pic(c),el("span",{},c.n),el("i",{style:`--v:${max?Math.max(2,n/max*100):0}%`}),el("span",{},end));
   const draw=d=>{
     if(!d)return w.body.replaceChildren(el("p",{},"Считаем…"));
+    if(!isOpen())return w.body.replaceChildren(el("div",{className:"tiles"},el("div",{},el("b",{},nf(d.visits)),plural(d.visits||0,"визит","визита","визитов")),el("div",{},el("b",{},nf(d.done)),"прошли тест")),el("p",{style:"margin-top:20px"},"Кто выпадает чаще, а кто почти никогда, покажу после твоего теста."));
     const full=Object.keys(d.heroes||{}).length===CHARS.length,sum=Object.values(d.heroes||{}).reduce((a,b)=>a+b,0),s=CHARS.map(c=>[c,d.heroes[c.id]||0]).sort((a,b)=>b[1]-a[1]),max=s[0][1],line=([c,n])=>row(c,n,max,`${nf(n)}, ${Math.round(n/sum*100)}%`),mine=Stats.mine();
     w.body.replaceChildren(...[
       el("div",{className:"tiles"},el("div",{},el("b",{},nf(d.visits)),plural(d.visits||0,"визит","визита","визитов")),el("div",{},el("b",{},nf(d.done)),"прошли тест")),
