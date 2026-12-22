@@ -630,3 +630,10 @@ body[data-view=quiz] #top #teamsBtn,body[data-view=hatch] #top #teamsBtn{display
 @media (max-width:400px){.crew>.link{padding:0 11px;font-size:14px}.crew .go{padding-left:12px}}
 .faces{display:flex;margin-bottom:7px;padding-right:11px;min-width:0}.faces>span{flex:0 1 35px;min-width:0}.faces img{display:block;width:44px;max-width:none;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--raise);background:#0b0820}
 @media (hover:hover){.crew .go:hover{background:#251b4b}.hop button:not([aria-pressed=true]):hover{background:#241a4c}}
+
+/* ——— компания до десяти ——— */
+.crowd .yact{--s:clamp(60px,13vw,96px)}.crowd .yact.back{bottom:calc(44px + 17%);transition:bottom .3s}.crowd .yact.back.on{bottom:44px}.crowd .yact.back.held{bottom:44px;transition:none}
+.crowd .yact.sel{z-index:40!important}.crowd .yact b{opacity:0}.crowd .yact.on b{opacity:1;z-index:2;max-width:130px;background:#0c0922cc}.crowd .yact.on.sel b{background:var(--acid)}
+@media (max-width:600px){.yard.crowd{height:270px}}
+.net.big .node{width:21%;font-size:13.5px}.net.big .node small{display:none}.net.big .node .ring,.net.big .node .pic.free{width:min(66px,78%)}.net.big .node .ring .pic{width:100%}
+.net.big .node b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
