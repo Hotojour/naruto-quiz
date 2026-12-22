@@ -1,7 +1,5 @@
-// объёмные модели сущностей: свой движок на WebGL2
-const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ——— 3D-сущности: маленький собственный движок на WebGL2 ———
-// Один контекст рисует все модели и копирует кадр в обычные canvas, поэтому на экране может быть несколько сущностей сразу.
+// Один контекст и один холст: рисует ту сущность, которую сейчас рассматривают, и делает снимки для остальных.
 const E3=(()=>{
   const TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,PI=Math.PI;
   const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -126,19 +124,19 @@ else if(W<1.5){float e=smoothstep(I*.96,I*1.03,r);float n=fb(vec3(cos(a)*2.6,sin
 else{float n=pow(vn(vec3(cos(a)*9.,sin(a)*9.,T*.22)),3.);float g=pow(1.-r,1.5);c=mix(B,A,g)*(n*g*2.4+pow(1.-r,4.)*1.2)*X;}
 c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.r,max(c.g,c.b));c*=min(1.,al*2.5);C=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`;
 
-  let gl=null,cv=null,PR=null,failed=false,maxS=0;
+  let gl=null,cv=null,PR=null,failed=false;
   const cache=new Map(),TINT={};
   function init(){
     if(gl||failed)return!!gl;
     try{
-      cv=document.createElement("canvas");cv.width=cv.height=16;
+      cv=document.createElement("canvas");cv.width=cv.height=16;cv.setAttribute("role","img");
       gl=cv.getContext("webgl2",{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:"high-performance"});
       if(!gl)throw 0;
       const mk=(v,f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(h);console.error(e);throw new Error(e)}gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
         const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
       PR={m:mk(VS,FS),p:mk(PV,PF),h:mk(HV,HF)};
       const b=gl.createBuffer();PR.q=gl.createVertexArray();gl.bindVertexArray(PR.q);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,1,-1,0,-1,1,0,1,1,0]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-      cv.addEventListener("webglcontextlost",e=>{e.preventDefault();gl=null;cache.clear();maxS=0});
+      cv.addEventListener("webglcontextlost",e=>{e.preventDefault();gl=null;cache.clear();stop()});
       return true;
     }catch(e){failed=true;gl=null;return false}
   }
@@ -152,10 +150,12 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
     const key=id+(traits?traits.join():"");let m=cache.get(key);
     if(m){cache.delete(key);cache.set(key,m);return m}
     const d=MODELS[id](kit);
-    // кольцо характера: 12 бусин, размер каждой показывает силу черты
-    if(traits){const lo=-1.12,rr=d.ringR||1.42;
-      d.parts.push({g:join([[torus(rr,.012,96,6)],[torus(rr+.07,.005,96,5)]]),m:{k:0,a:"#b98a3c",b:"#ffe2a0",g:"#ffcf7a",f:3,x:1.2},p:[0,lo,0],ring:1},
-        {g:join(traits.map((v,i)=>{const a=i/12*TAU;return[sph(1,12),[cos(a)*rr,0,sin(a)*rr],[0,0,0],.018+v*.014]})),m:{k:4,a:d.bead||"#ffb45e",b:"#fff3d0",g:"#ffd99a",f:2,x:1.1},p:[0,lo,0],ring:1})}
+    // основание-проектор: 12 столбиков света, высота каждого показывает силу черты
+    if(traits){const lo=-1.16,rr=d.ringR||1.42,c=tint||"#8a7aff",at=(i,y)=>{const a=(i+.5)/12*TAU;return[cos(a)*rr,y,sin(a)*rr]},rot=i=>[0,-(i+.5)/12*TAU,0],h=v=>.05+v*.115;
+      d.parts.push({g:ring(.2,rr+.16,96),m:{k:12,a:c,o:.6,x:.2},p:[0,lo,0],ring:1,tr:1},
+        {g:join([[torus(rr+.16,.008,120,5)],[torus(rr-.15,.005,110,5)],[torus(rr*.55,.004,90,5)]]),m:{k:12,a:c,o:.9,x:1.1},p:[0,lo,0],ring:1,tr:1},
+        {g:join(traits.map((v,i)=>[box(.11,h(v),.07),at(i,h(v)/2),rot(i)])),m:{k:12,a:c,o:.8,x:1.15},p:[0,lo,0],ring:1,tr:1},
+        {g:join(traits.map((v,i)=>[box(.13,.022,.09),at(i,h(v)+.012),rot(i)])),m:{k:12,a:"#ffffff",o:1,x:1.7},p:[0,lo,0],ring:1,tr:1})}
     let core=null;
     if(AURA.has(id)){
       const a=AURA.shell(id),k=a.g.p.length/3,R=rng(17),c1=tint||"#8a7aff",c2="#fff6ff";core=a.core;d.halo=[...(d.halo||[]),{p:[0,.55,0],s:2.5,a:c1,b:c1,x:.3}];
@@ -166,16 +166,16 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
     }
     m={core,parts:d.parts.map(q=>({...q,geo:upload(q.g),g:null})),pts:(d.pts||[]).map(q=>({...q,geo:upload(q.g),g:null})),halo:d.halo||[],y:d.y||0,z:d.zoom||1,tilt:d.tilt==null?.2:d.tilt};
     cache.set(key,m);
-    if(cache.size>14){const [k,o]=cache.entries().next().value;cache.delete(k);for(const q of [...o.parts,...o.pts]){q.geo.bs.forEach(b=>gl.deleteBuffer(b));gl.deleteVertexArray(q.geo.v)}}
+    if(cache.size>4){const [k,o]=cache.entries().next().value;cache.delete(k);for(const q of [...o.parts,...o.pts]){q.geo.bs.forEach(b=>gl.deleteBuffer(b));gl.deleteVertexArray(q.geo.v)}}
     return m;
   }
   const C=new Map(),col=h=>{let v=C.get(h);if(!v)C.set(h,v=hex(h));return v};
   // рисует сущность в угол общего холста w×h
   function draw(id,traits,w,h,t,ry,rx,zoom,still){
     if(!init())return false;
-    const m=get(id,traits,TINT[id]),need=Math.max(w,h);
-    if(need>maxS){maxS=need;cv.width=cv.height=need}
-    gl.viewport(0,maxS-h,w,h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,maxS-h,w,h);
+    const m=get(id,traits,TINT[id]);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    gl.viewport(0,0,w,h);
     gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
     const dist=7.1/(zoom*m.z)*Math.max(1,h/w),fov=.52,f=1/Math.tan(fov/2),nr=.3,fa=40,asp=w/h;
     const px=rx+m.tilt,eye=[0,sin(px)*dist,cos(px)*dist];
@@ -208,49 +208,54 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
   const ball=(R,r0,r1)=>{const a=R()*TAU,z=R()*2-1,q=Math.sqrt(1-z*z),r=r0+(r1-r0)*R();return[cos(a)*q*r,z*r,sin(a)*q*r]};
   const kit={TAU,PI,sin,cos,rng,fbm,vn,surf,finish,sph,rock,lathe,tube,torus,ring,crys,box,land,trs,mul,join,pts,ball,norm3};
 
-  // ——— живые виды ———
-  const views=new Set();let raf=0,last=0,slow=0,q=1;
-  function loop(now){
-    raf=views.size?requestAnimationFrame(loop):0;
-    const dt=Math.min(.05,(now-last)/1000||0);
-    if(last&&now-last<400){slow=slow*.94+(now-last)*.06;if(slow>30&&q>.55){q-=.1;slow=18}} // слабое устройство: уменьшаем чёткость, а не плавность
-    last=now;
-    for(const v of views){if(!v.cv.isConnected){if(v.seen)views.delete(v);continue}v.seen=true;v.tick(now/1000,dt)}
-  }
-  const start=()=>{if(!raf){last=0;raf=requestAnimationFrame(loop)}};
-  // canvas c; o: {drag, zoomable, speed, ry, rx, traits}
-  function view(c,id,o={}){
-    const x=c.getContext("2d"),v={cv:c,id,traits:o.traits,ry:o.ry==null?-.5:o.ry,rx:o.rx||0,vy:0,vx:0,zoom:1,hold:0,seen:false,vis:true,t0:(o.phase||0)};
-    const pt=new Map();let gap=0,mx=0,my=0;
-    v.paint=t=>{
-      const r=c.getBoundingClientRect(),w0=c.clientWidth,h0=c.clientHeight;if(!w0||r.bottom<-40||r.top>innerHeight+40)return;
-      const d=Math.min(devicePixelRatio||1,2)*q,k=Math.min(1,900/Math.max(w0*d,h0*d)),w=Math.round(w0*d*k),h=Math.round(h0*d*k);
-      if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-      if(!draw(v.id,v.traits,w,h,t+v.t0,v.ry,v.rx,v.zoom))return;
-      x.clearRect(0,0,w,h);x.drawImage(cv,0,0,w,h,0,0,w,h);
-    };
-    v.tick=(t,dt)=>{
-      if(!pt.size){v.ry+=(v.vy+(o.speed==null?.32:o.speed)*Math.min(1,v.hold))*dt;v.rx=Math.max(-.75,Math.min(1.15,v.rx+v.vx*dt));v.vy*=Math.pow(.1,dt);v.vx*=Math.pow(.05,dt);v.hold+=dt*.6;if(v.hold>3)v.rx*=Math.pow(.6,dt)}
-      v.paint(t);
-    };
-    v.set=(n,tr)=>{v.id=n;v.traits=tr;v.zoom=1;v.rx=0;v.vy=RM?0:5;v.hold=0;if(RM)v.paint(3)};
-    v.turn=(a,b)=>{v.ry+=a;v.rx=Math.max(-.75,Math.min(1.15,v.rx+(b||0)));v.hold=-1;if(RM)v.paint(3)};
-    if(o.drag){
-      c.style.touchAction=o.zoomable?"none":"pan-y";c.style.cursor="grab";
-      c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);mx=e.clientX;my=e.clientY;v.vy=v.vx=0;gap=0;c.style.cursor="grabbing"});
-      c.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,[e.clientX,e.clientY]);
-        if(pt.size===2&&o.zoomable){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)v.zoom=Math.max(.7,Math.min(2,v.zoom*d/gap));gap=d;mx=e.clientX;my=e.clientY;if(RM)v.paint(3);return}
-        const dx=(e.clientX-mx)*.011,dy=(e.clientY-my)*.008;mx=e.clientX;my=e.clientY;v.ry+=dx;v.rx=Math.max(-.75,Math.min(1.15,v.rx+dy));v.vy=v.vy*.6+dx*24;v.vx=v.vx*.6+dy*24;v.hold=-1;if(o.onmove)o.onmove();if(RM)v.paint(3)});
-      const up=e=>{pt.delete(e.pointerId);gap=0;if(!pt.size)c.style.cursor="grab"};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
-      if(o.zoomable)c.addEventListener("wheel",e=>{e.preventDefault();v.zoom=Math.max(.7,Math.min(2,v.zoom*Math.exp(-e.deltaY*.0015)));if(RM)v.paint(3)},{passive:false});
+  // ——— живой вид ———
+  // Он всегда один: общий холст переезжает в нужный блок, остальные показывают готовый снимок.
+  // Покой: 30 кадров в секунду, через 25 секунд без касаний замирает. Палец или мышь: полный темп.
+  let V=null,raf=0;
+  const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function stop(){if(!V)return;cancelAnimationFrame(raf);raf=0;V.io.disconnect();V.ab.abort();V.host.classList.remove("live");if(cv)cv.remove();V=null}
+  function frame(now){
+    raf=0;const v=V;if(!v)return;
+    if(!v.host.isConnected)return stop();
+    if(!v.vis||document.hidden)return;
+    const busy=v.pt.size||Math.abs(v.vy)>.02||Math.abs(v.vx)>.02||now<v.fast;
+    if(!busy&&now-v.touch>25e3)return;
+    if(busy||now-v.last>=31){
+      const dt=Math.min(.05,(now-v.last)/1000||0);v.last=now;v.t+=dt;
+      if(!v.pt.size){v.ry+=v.vy*dt;v.rx=lim(v.rx+v.vx*dt,-.75,1.15);v.vy*=Math.pow(.08,dt);v.vx*=Math.pow(.04,dt)}
+      v.free=v.pt.size||busy?0:Math.min(1,v.free+dt*.5);v.sway+=dt*.45*v.free; // в покое чуть покачивается, а не крутится
+      paint();
+      v.cost=v.cost*.9+(performance.now()-now)*.1;if(v.cost>14&&v.q>.5){v.q-=.1;v.cost=6}
     }
-    if(!init())return null;
-    if(RM)requestAnimationFrame(()=>v.paint(3));else{views.add(v);start()}
-    return v;
+    raf=requestAnimationFrame(frame);
   }
-  return{view,draw,ok:init,tint:(id,c)=>{TINT[id]=c},get canvas(){return cv},kit};
+  const wake=()=>{if(V){V.touch=performance.now();if(!raf&&!RM){V.last=V.touch-16;raf=requestAnimationFrame(frame)}else if(RM)paint()}};
+  function paint(){
+    const v=V,w0=v.host.clientWidth,h0=v.host.clientHeight;if(!w0||!h0)return;
+    const d=Math.min(devicePixelRatio||1,2)*v.q,k=Math.min(1,760/Math.max(w0*d,h0*d));
+    if(draw(v.id,v.traits,Math.round(w0*d*k),Math.round(h0*d*k),v.t,v.ry+Math.sin(v.sway)*.28,v.rx,v.zoom))v.host.classList.add("live");
+  }
+  // host: блок с готовым снимком внутри; o: {id, traits, label, zoomable, onmove}
+  function mount(host,o){
+    stop();if(!init())return null;
+    const ab=new AbortController(),on=(t,f,p)=>cv.addEventListener(t,f,{signal:ab.signal,...p});
+    const v=V={host,id:o.id,traits:o.traits,ry:-.5,rx:0,vy:0,vx:0,zoom:1,sway:0,free:0,t:2.6,q:1,cost:4,last:0,fast:0,touch:performance.now(),vis:true,pt:new Map(),ab};
+    let gap=0,mx=0,my=0;
+    cv.setAttribute("aria-label",o.label||"");cv.style.touchAction=o.zoomable?"none":"pan-y";host.append(cv);
+    on("pointerdown",e=>{cv.setPointerCapture(e.pointerId);v.pt.set(e.pointerId,[e.clientX,e.clientY]);mx=e.clientX;my=e.clientY;v.vy=v.vx=0;gap=0;wake()});
+    on("pointermove",e=>{if(!v.pt.has(e.pointerId))return;v.pt.set(e.pointerId,[e.clientX,e.clientY]);
+      if(v.pt.size===2&&o.zoomable){const [a,b]=[...v.pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)v.zoom=lim(v.zoom*d/gap,.7,2);gap=d;mx=e.clientX;my=e.clientY;return wake()}
+      const dx=(e.clientX-mx)*.011,dy=(e.clientY-my)*.008;mx=e.clientX;my=e.clientY;v.ry+=dx;v.rx=lim(v.rx+dy,-.75,1.15);v.vy=v.vy*.6+dx*24;v.vx=v.vx*.6+dy*24;if(o.onmove)o.onmove();wake()});
+    const up=e=>{v.pt.delete(e.pointerId);gap=0;wake()};on("pointerup",up);on("pointercancel",up);
+    if(o.zoomable)on("wheel",e=>{e.preventDefault();v.zoom=lim(v.zoom*Math.exp(-e.deltaY*.0015),.7,2);v.fast=performance.now()+300;wake()},{passive:false});
+    document.addEventListener("visibilitychange",wake,{signal:ab.signal});
+    v.io=new IntersectionObserver(l=>{v.vis=l[l.length-1].isIntersecting;if(v.vis)wake()});v.io.observe(host);
+    paint();wake();
+    return{set(id,traits,label){if(V!==v)return;v.id=id;v.traits=traits;v.zoom=1;v.rx=0;v.ry=-.5;v.sway=0;v.vy=RM?0:3;cv.setAttribute("aria-label",label||"");paint();wake()},
+      turn(a,b){if(V!==v)return;v.ry+=a;v.rx=lim(v.rx+(b||0),-.75,1.15);v.fast=performance.now()+200;wake()},stop(){if(V===v)stop()}};
+  }
+  return{mount,stop,draw,ok:init,tint:(id,c)=>{TINT[id]=c},get canvas(){return cv},kit};
 })();
-
 // ——— 40 моделей сущностей. Всё построено формулами, без внешних файлов ———
 // материал k: 0 твёрдое, 1 лава, 2 вода и стекло, 3 лёд, 4 плазма, 5 облако, 6 вихрь-диск, 7 пламя, 8 рельеф, 9 луч, 10 полосы, 11 кратеры, 12 чистый свет
 const MODELS=(()=>{
@@ -532,7 +537,6 @@ const MODELS=(()=>{
     pts:[{g:K.pts(110,(i,R)=>K.ball(R,1.05,1.5)),w:0,a:"#e8e0ff",b:"#fff",z:.65,x:1.2}],halo:[{s:1.6,a:"#e8dcff",b:"#4a3ab0",x:.55}]})
   };
 })();
-
 // ——— аура: полупрозрачный силуэт, в котором угадывается зверь ———
 // Тело складывается из округлых «костей» и сливается в одну гладкую оболочку. Видны только её светящиеся края.
 const AURA=(()=>{
@@ -655,5 +659,3 @@ const AURA=(()=>{
   }
   return{shell,has:id=>!!R[id]};
 })();
-
-CHARS.forEach(c=>E3.tint(c.id,c.col));
