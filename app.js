@@ -255,18 +255,46 @@ function quiz(){
 function options(q){
   return el("div",{className:"opts"},q[1].map((o,i)=>el("button",{type:"button",className:"opt"+(was===i?" was":""),onclick:e=>answer(i,e.currentTarget)},o[0])));
 }
-// шкала: поймай уровень сигнала
+// шкала: ползунок едет за пальцем, а сигнал за ним растёт. Отпустишь — встанет на ближайший из пяти ответов
+const STOPS=["Совсем нет","Скорее нет","50 на 50","Скорее да","Точно да"];
 function signal(q){
-  const HUE=["#7d8cff","#5fb8ff","#c9c2ea","#ff9ac4","#d7ff3e"],out=el("output",{},"Веди по волне"),bars=[...Array(30)].map((_,i)=>el("i",{style:`--b:${(.16+.84*Math.pow(i/29,1.35)*(.86+.14*Math.sin(i*2.1))).toFixed(3)}`}));
-  const inp=el("input",{type:"range",min:0,max:4,step:1,value:was==null?2:was,"aria-label":q[0]}),go=btn("btn main","Дальше",()=>answer(+inp.value,go));go.disabled=true;
-  const wave=el("div",{className:"wave"},bars,inp);
-  const set=()=>{const v=+inp.value;go.disabled=false;out.textContent=q[1][v][0];inp.setAttribute("aria-valuetext",q[1][v][0]);out.style.setProperty("--h",HUE[v]);wave.style.setProperty("--h",HUE[v]);bars.forEach((b,i)=>b.classList.toggle("on",i<(v+1)*6))};
-  inp.addEventListener("input",set);
-  const at=e=>{const r=wave.getBoundingClientRect(),v=Math.max(0,Math.min(4,Math.floor((e.clientX-r.left)/r.width*5)));if(go.disabled||v!==+inp.value){inp.value=v;set()}};
-  wave.addEventListener("pointerdown",e=>{if(e.button)return;try{wave.setPointerCapture(e.pointerId)}catch(x){}inp.focus({preventScroll:true});at(e)});wave.addEventListener("pointermove",e=>{if(e.buttons)at(e)});
-  inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"||e.key===" "){e.preventDefault();if(go.disabled)set();else go.click()}});
-  if(was!=null)setTimeout(set);
-  return el("div",{className:"sig"},out,wave,el("div",{className:"ends"},el("span",{},"Не про меня"),el("span",{},"Это я")),el("div",{className:"row"},go));
+  const HUE=["#7d8cff","#5fb8ff","#c9c2ea","#ff9ac4","#d7ff3e"],NS="http://www.w3.org/2000/svg",sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const out=el("output",{},"Насколько это про тебя?"),line=sv("path",{class:"live"}),rest=sv("path",{class:"rest"}),svg=sv("svg",{viewBox:"0 0 300 100",preserveAspectRatio:"none","aria-hidden":"true"});svg.append(rest,line);
+  const knob=el("span",{className:"knob","aria-hidden":"true"}),inp=el("input",{type:"range",min:0,max:4,step:1,value:was==null?2:was,"aria-label":q[0]});
+  const go=btn("btn main","Дальше",()=>answer(+inp.value,go));go.disabled=true;
+  const wave=el("div",{className:"wave"},svg,[0,1,2,3,4].map(i=>el("s",{style:`left:${10+i*20}%`,"aria-hidden":"true"})),knob,inp);
+  const stops=el("div",{className:"stops","aria-hidden":"true"},STOPS.map((t,i)=>el("button",{type:"button",className:"stop",tabIndex:-1,onclick:()=>{pick(i);to(i);inp.focus({preventScroll:true})}},t)));
+  let x=+inp.value,aim=x,ph=0,raf=0,last=0,drag=null; // x и aim: место ползунка от 0 до 4
+  const paint=()=>{
+    const X=30+x*60,A=go.disabled?7:4+x*10,n=90;let d="";
+    for(let i=0;i<=n;i++){const u=i/n,px=u*X;d+=(i?"L":"M")+px.toFixed(1)+" "+(50+A*Math.pow(Math.sin(u*Math.PI),.7)*Math.sin(px*.21+ph)*(.72+.28*Math.sin(px*.067-ph*.6))).toFixed(1)}
+    line.setAttribute("d",d);rest.setAttribute("d",`M${X.toFixed(1)} 50L300 50`);knob.style.left=X/3+"%";
+  };
+  const tick=t=>{
+    const dt=Math.min(40,t-(last||t-16));last=t;const k=1-Math.exp(-dt/(drag?28:75));x+=(aim-x)*k;ph-=dt*.006;
+    if(!drag&&Math.abs(aim-x)<.004){x=aim;raf=0;last=0;return paint()}
+    paint();raf=wave.isConnected?requestAnimationFrame(tick):0;
+  };
+  const to=v=>{aim=v;if(RM){x=v;return paint()}if(!raf)raf=requestAnimationFrame(tick)};
+  const pick=v=>{
+    if(go.disabled||v!==+inp.value){if(drag&&drag.touch&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
+    inp.value=v;go.disabled=false;out.textContent=q[1][v][0];inp.setAttribute("aria-valuetext",q[1][v][0]);
+    sig.style.setProperty("--h",HUE[v]);sig.classList.add("set");[...stops.children].forEach((b,i)=>b.classList.toggle("on",i===v));
+  };
+  const at=e=>{const r=wave.getBoundingClientRect();return Math.max(0,Math.min(4,((e.clientX-r.left)/r.width*100-10)/20))};
+  const move=e=>{const v=Math.max(0,Math.min(4,at(e)-drag.off));pick(Math.round(v));to(v)};
+  wave.addEventListener("pointerdown",e=>{
+    if(e.button||drag)return;const on=e.target===knob,touch=e.pointerType==="touch";
+    drag={id:e.pointerId,off:on?at(e)-x:0,touch,moved:false};try{wave.setPointerCapture(e.pointerId)}catch(_){}
+    wave.classList.add("drag");if(on||!touch)move(e); // касание мимо ползунка может быть прокруткой: ждём, чем оно станет
+  });
+  wave.addEventListener("pointermove",e=>{if(drag&&e.pointerId===drag.id)move(e)});
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;if(e.type==="pointerup")move(e);drag=null;wave.classList.remove("drag");if(!go.disabled)to(+inp.value);if(e.type==="pointerup")inp.focus({preventScroll:true})};
+  wave.addEventListener("pointerup",end);wave.addEventListener("pointercancel",end);
+  inp.addEventListener("input",()=>{pick(+inp.value);to(+inp.value)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(go.disabled)pick(+inp.value);else go.click()}});
+  const sig=el("div",{className:"sig"},out,wave,stops,el("div",{className:"row"},go));
+  if(was!=null)pick(was);paint();return sig;
 }
 async function answer(i,node){
   if(busy)return;busy=true;const at=session;node.classList.add("picked");
@@ -278,7 +306,7 @@ function back(){if(busy)return;if(!session.answers.length){Run.clear();return ho
 addEventListener("keydown",e=>{
   if(document.body.dataset.view!=="quiz"||document.querySelector(".modal,.v3")||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==="Backspace"){e.preventDefault();return back()}
-  const o=document.querySelectorAll(".opt")[e.key-1];if(o){e.preventDefault();o.click()}
+  const o=document.querySelectorAll(".opt,.stop")[e.key-1];if(o){e.preventDefault();o.click()}
 });
 
 // ——— откуда берётся процент ———

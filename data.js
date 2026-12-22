@@ -388,7 +388,7 @@ const QTEXT=`
 function parseQ(src){
   const out={core:[],reserve:[]};let sec="core",cur=null;
   const W=t=>Object.fromEntries(t.split(",").map(x=>x.split(":").map(Number)));
-  const LAB=["Совсем не про меня","Скорее нет","Где-то посередине","Скорее да","Это точно я"],LV=[0,0,.4,.75,1];
+  const LAB=["Совсем не про меня","Скорее нет","Где-то посередине","Скорее да","Это точно я"],LV=[-.35,0,.4,.75,1];
   for(const raw of src.split("\n")){
     const l=raw.trim();if(!l)continue;
     if(l==="[core]"){sec="core";continue}
@@ -398,7 +398,7 @@ function parseQ(src){
     else if(l[0]==="-"){const [t,w]=l.slice(1).split("|");cur[1].push([t.trim(),W(w.trim())])}
     else if(l[0]==="~"){const [t,w]=l.slice(1).split("|"),base=W(w.trim());
       cur=[t.trim(),LAB.map((lab,i)=>[lab,Object.fromEntries(Object.entries(base).map(([k,v])=>[k,+(v*LV[i]).toFixed(2)]))])];
-      cur.sub="Поймай свой уровень сигнала.";cur.kind="scale";out[sec].push(cur)}
+      cur.sub="Потяни ползунок или нажми на ответ.";cur.kind="scale";out[sec].push(cur)}
   }
   return out;
 }
