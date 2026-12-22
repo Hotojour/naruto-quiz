@@ -313,6 +313,87 @@ details.all summary{cursor:pointer;font-weight:700;margin:14px 0 4px;color:var(-
   .moon{--m:clamp(54px,15vw,70px);top:74px;right:6vw}
   main{padding-top:84px}
 }
+
+/* ——— откуда процент ——— */
+.why{margin-top:18px;padding:2px 16px 16px;background:rgba(255,248,230,.72);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.why h3{margin-top:14px}
+.sumline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-start;justify-content:center;margin:14px 0 6px;font-weight:700;font-size:24px;line-height:1.1}
+.sumline span{display:grid;justify-items:center;color:var(--seal)}
+.sumline .b{color:var(--ink)}
+.sumline small{font:700 12.5px var(--body);color:var(--ink);opacity:.75;margin-top:3px}
+.trow{display:grid;grid-template-columns:132px 1fr 62px;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(43,29,20,.2);font-size:15px}
+.trow .tn{font-weight:700}
+.trow .tv{text-align:right;font-weight:700;color:var(--seal)}
+.trow .tv.ok{color:#2c6b3f;font-size:13px}
+.tl{position:relative;height:16px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:rgba(43,29,20,.22)}
+.tl .gap{position:absolute;top:5px;height:6px;background:rgba(168,47,36,.3)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
+.tl .dot{position:absolute;top:2px;margin-left:-6px}
+.dot.me{background:#f4791f}.dot.hm{background:#fff8e6}
+.tkey{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:4px 0 6px}
+.tkey .dot{margin-right:6px;vertical-align:-1px}
+.cap{margin-top:14px}
+.strip{position:relative;height:34px;margin:8px 0 0;border-bottom:2px solid var(--ink)}
+.strip i{position:absolute;bottom:0;width:3px;height:14px;margin-left:-1.5px;background:rgba(43,29,20,.34)}
+.strip .win{width:6px;height:32px;margin-left:-3px;background:var(--ember);outline:2px solid var(--ink)}
+.stripx{display:flex;justify-content:space-between;font-size:12.5px;opacity:.7}
+.fine.left{text-align:left}
+
+/* ——— команда ——— */
+.joinbox{margin-top:26px;padding:4px 18px 16px;background:linear-gradient(160deg,#241b4a,#15122f);color:var(--paper);box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--gold),0 14px 26px rgba(0,0,0,.35)}
+.joinbox h3{color:var(--gold);font-size:22px;margin-top:16px}
+.joinbox label{display:block;font-weight:700;font-size:14.5px;margin:14px 0 5px}
+.joinbox input{width:100%;font:inherit;font-size:18px;padding:12px 14px;margin-bottom:12px;background:#fff8e6;color:var(--ink);border:2px solid var(--gold);border-radius:0}
+.joinbox input:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.joinbox .fine{margin-top:10px}
+.big:disabled{filter:grayscale(.6);cursor:progress}
+.joinbox p[aria-live]:not(:empty){margin-top:12px}
+.triad{position:relative;width:min(440px,100%);aspect-ratio:100/92;margin:14px auto 52px}
+.triad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.triad line{stroke:rgba(43,29,20,.3);stroke-width:2px;stroke-dasharray:5 7;vector-effect:non-scaling-stroke}
+.triad line.on{stroke:var(--ember);stroke-width:var(--w);stroke-dasharray:14 5;animation:tieflow 1.6s linear infinite;filter:drop-shadow(0 0 4px rgba(244,121,31,.6))}
+@keyframes tieflow{to{stroke-dashoffset:-38}}
+.node{position:absolute;width:112px;margin:-44px 0 0 -56px;display:grid;justify-items:center;text-align:center;line-height:1.2;animation:nodein .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes nodein{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.node .ava{box-shadow:0 0 0 4px var(--tc),0 10px 18px rgba(0,0,0,.35)}
+.node b{margin-top:9px;font-size:16px;overflow-wrap:anywhere}
+.node small{font-size:13.5px;opacity:.75}
+.node.empty .q{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:38px;color:rgba(43,29,20,.55);background:var(--paper);border:3px dashed rgba(43,29,20,.45);animation:waitq 2.2s ease-in-out infinite}
+.node.empty b{font-weight:400;opacity:.7}
+@keyframes waitq{50%{transform:scale(1.06);border-color:var(--ember);color:var(--ember)}}
+.node.fresh .ava{animation:joined 1.3s cubic-bezier(.2,1.4,.4,1) .3s both}
+@keyframes joined{0%{transform:scale(.2) rotate(-90deg);box-shadow:0 0 0 0 var(--tc)}60%{transform:scale(1.14);box-shadow:0 0 0 4px var(--tc),0 0 0 26px color-mix(in srgb,var(--tc) 30%,transparent)}100%{transform:none;box-shadow:0 0 0 4px var(--tc),0 0 0 46px transparent}}
+.tie{position:absolute;transform:translate(-50%,-50%);background:var(--ink);color:#ffd9a0;font-family:var(--display);font-size:14px;padding:3px 8px;animation:fade .5s ease both}
+.pair{margin-top:12px;padding:12px 14px;background:#fff8e6;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.pair p{margin-top:7px;font-size:16px}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ph .ava+.ava{margin-left:-18px}
+.ph b{font-size:17px}
+.meter{display:grid;grid-template-columns:70px 1fr 46px;gap:10px;align-items:center;font-size:15px;padding:2px 0}
+.meter b{text-align:right}
+.squad{margin:10px 0 6px;font-size:clamp(22px,6vw,30px);color:var(--seal)}
+.gauge.big3{position:relative;right:auto;bottom:auto;width:140px;height:140px;margin:4px auto 8px;transform:none}
+.gauge.big3 .n{font-size:36px;align-content:center;gap:2px}.gauge.big3 .n small{font-size:16px}
+.part{margin-top:12px}
+.part .pt{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.part .pt span{font-weight:700;color:var(--seal);white-space:nowrap}
+.part .sbar{display:block}
+.part p{font-size:15.5px;margin-top:4px}
+.sumtxt{font-weight:700;font-size:21px;margin-top:12px}
+.role{display:flex;gap:14px;align-items:center;margin-top:10px}
+.cover{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cover div{padding:8px 12px;border:2px solid var(--ink);background:#fff8e6}
+.cover b,.cover span{display:block}
+.cover span{font-size:14.5px}
+.cover .lv2{background:#ffd9a0}
+.cover .lv0{border-style:dashed;background:none;opacity:.75}
+button.chip{color:var(--ink);text-align:left;width:100%}
+.loading{padding:60px 0;animation:fade .6s ease infinite alternate}
+.tbanner{display:flex;justify-content:space-between;gap:12px;width:100%;margin:0 0 16px;padding:13px 16px;background:rgba(14,15,34,.72);color:var(--paper);border:2px solid var(--gold)}
+.tbanner b{color:var(--gold)}
+.tbanner span{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:520px){.trow{grid-template-columns:118px 1fr 58px;font-size:14px}.why{padding:2px 12px 14px}.node{width:100px;margin-left:-50px}}
 </style>
 </head>
 <body>
@@ -821,6 +902,8 @@ function render(){
   app.replaceChildren();
   document.body.dataset.mode=state.mode||"";
   if(state.shared){inQuestion=false;return sharedView()}
+  if(state.team){inQuestion=false;const f=state.freshSlot;state.freshSlot=0;return teamView(f)}
+  if(state.form){inQuestion=false;document.body.classList.add("res");return formView(state.form.id)}
   if(!state.mode){inQuestion=false;document.body.classList.remove("res");return start()}
   if(!state.who){inQuestion=false;document.body.classList.remove("res");return genderStep()}
   const q=nextQuestion();
@@ -856,6 +939,7 @@ function modeBtn(mode,icon,title,meta,desc){
   return b;
 }
 function start(){
+  const tb=teamBanner();if(tb)app.append(tb);
   app.append(...intro(),
     el("div",{className:"scroll center rise",style:"animation-delay:360ms"},
       el("div",{className:"seal",ariaHidden:"true"},"忍"),
@@ -863,7 +947,7 @@ function start(){
       el("div",{className:"modes"},
         modeBtn("full","巻","Полный путь",`${Q.length} вопросов · около 5 минут`,"Максимум точности: жизненные ситуации, уточняющие свитки и радар твоих черт."),
         modeBtn("turbo","⚡","Турбо",`${TQ.length} вопросов · 30 секунд`,"Весёлые ситуации вместо серьёзных вопросов. Это быстрый набросок, а не портрет.")),
-      el("p",{className:"hint"},"Результат можно отправить друзьям одной ссылкой.")));
+      el("p",{className:"hint"},"После теста можно собрать команду из троих и узнать, как вы сработаетесь.")));
 }
 function genderStep(){
   app.append(...intro(),
@@ -1014,6 +1098,8 @@ function result(){
   const p=pctFor(top.sim,turbo);
   const {stage,gauge,num}=heroStage(c,p);
   const nameEl=nameLine(c);
+  const res={id:c.id,p,t:turbo,z};
+  if(!asNew)Team.setLast(res);
   if(!state.logged){state.logged=true;Stats.record(c,p,turbo)}
 
   const rest=[
@@ -1021,6 +1107,8 @@ function result(){
     turbo?el("p",{className:"center turbonote"},"Турбо-тест даёт набросок по пяти ситуациям. Чтобы получить точный портрет, пройди полный путь."):null,
     el("p",{style:"margin-top:14px"},c.d+(c.a?" "+c.a:"")),
     c.h?el("p",{style:"margin-top:8px"},el("b",{},"Увлечение: "),c.h+"."):null,
+    invite?joinBox(res,invite):null,
+    explain(z,c,p,ranked,turbo),
     shared.length?el("h3",{},"Что у вас общего"):null,
     shared.length?el("div",{className:"tags"},...shared.map(x=>el("span",{},TRAITS[x[1]][0]))):null,
     el("h3",{},"Твой характер рядом с ним"),
@@ -1031,6 +1119,7 @@ function result(){
     el("p",{},TRAITS[mine[0][1]][2]),
     el("h3",{},turbo?"Ещё это мог быть":"Кто ещё на тебя похож"),
     el("div",{className:"podium"},...ranked.slice(1,3).map(r=>el("div",{className:"chip"},avatar(r.c,48),el("span",{},r.c.n,el("small",{},`сходство ${pctFor(r.sim,turbo)}%`))))),
+    invite?null:joinBox(res,null),
     el("div",{className:"row"},
       btn("big share","Поделиться результатом",()=>shareResult(c,p,turbo,note)),
       turbo?btn("big full","Пройти полный путь",()=>{state=fresh("full");go()}):btn("big turbo","⚡ Турбо-тест за 30 секунд",()=>{state=fresh("turbo");go()}),
@@ -1089,12 +1178,12 @@ const Stats=(()=>{
       await wait(stamps[0]+10400-now+30);
     }
   }
-  async function call(path){
+  async function call(path,once){
     for(let a=0;a<3;a++){
       await slot();
       const r=await fetch(BASE+path,{cache:"no-store"});
       if(r.status===429){const ra=+r.headers.get("retry-after")||2500;await wait(Math.min(ra,12000)+60);continue}
-      if(r.status===404)return null;
+      if(r.status===404||(once&&r.status===409))return null;
       if(!r.ok)throw new Error("stats "+r.status);
       return r.json();
     }
@@ -1147,7 +1236,9 @@ const Stats=(()=>{
     emit();
     return d;
   }
-  return{visit,record,load,cached,mine:()=>rd("nq_mine",[])};
+  // true: ключ создан, false: такой уже есть
+  const create=async(k,v)=>!!(await call(`/create/${NS}/${k}?initializer=${v}`,true));
+  return{visit,record,load,cached,get,create,mine:()=>rd("nq_mine",[])};
 })();
 
 const nf=n=>n==null?"…":Number(n).toLocaleString("ru-RU");
@@ -1218,10 +1309,365 @@ function openStats(){
   Stats.load(d=>{if(!m.isConnected)return;live=true;draw(d)}).catch(()=>{if(!m.isConnected)return;body.append(el("p",{className:"fine"},"Счётчик сейчас не отвечает. Тест от этого не страдает."))});
 }
 
+// ——— откуда берётся процент ———
+// Процент = 100 минус потери. Потери делятся по 12 чертам ровно в той доле, в какой черта разводит два профиля.
+function splitLoss(z,c,p){
+  const u=norm(z),d=u.map((x,i)=>(x-c.z[i])**2),sum=d.reduce((a,b)=>a+b,0)||1,loss=100-p;
+  const ex=d.map(x=>x/sum*loss),out=ex.map(Math.floor);
+  let left=loss-out.reduce((a,b)=>a+b,0);
+  ex.map((x,i)=>[x-out[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(x=>out[x[1]]++);
+  return{u,loss:out};
+}
+function explain(z,c,p,ranked,turbo){
+  const {u,loss}=splitLoss(z,c,p);
+  const ord=[...Array(N).keys()].sort((a,b)=>loss[b]-loss[a]);
+  const top=ord.filter(i=>loss[i]>0).slice(0,3),rest=100-p-top.reduce((s,i)=>s+loss[i],0);
+  const sum=el("div",{className:"sumline"},el("span",{className:"b"},"100"));
+  top.forEach(i=>sum.append(el("span",{},`− ${loss[i]}`,el("small",{},TRAITS[i][0]))));
+  if(rest>0)sum.append(el("span",{},`− ${rest}`,el("small",{},"остальное")));
+  sum.append(el("span",{className:"b eq"},`= ${p}%`));
+  const pos=v=>Math.max(3,Math.min(97,50+v*78));
+  const rows=ord.map((i,k)=>{
+    const a=pos(u[i]),b=pos(c.z[i]);
+    const line=el("span",{className:"tl",ariaHidden:"true"},
+      el("i",{className:"gap",style:`left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%`}),
+      el("i",{className:"dot hm",style:`left:${b}%`}),el("i",{className:"dot me",style:`left:${a}%`}));
+    return el("div",{className:"trow",style:`animation-delay:${k*35}ms`},el("span",{className:"tn"},TRAITS[i][0]),line,
+      el("span",{className:"tv"+(loss[i]?"":" ok")},loss[i]?`−${loss[i]}`:"совпало"));
+  });
+  const all=ranked.map(r=>[r.c,pctFor(r.sim,turbo)]),avg=Math.round(all.reduce((s,x)=>s+x[1],0)/all.length);
+  const strip=el("div",{className:"strip",role:"img",ariaLabel:`Твоё сходство со всеми героями: в среднем ${avg}%, с героем ${c.n} ${p}%`},
+    ...all.slice(1).map(x=>el("i",{style:`left:${x[1]}%`,title:`${x[0].n} ${x[1]}%`})),
+    el("i",{className:"win",style:`left:${p}%`}));
+  const higher=all.slice(1).filter(x=>x[1]>p)[0];
+  return el("div",{className:"why"},
+    el("h3",{},`Откуда взялись ${p}%`),
+    el("p",{},`Каждый твой ответ двигал несколько из 12 черт характера. Получился профиль, и мы сравнили его с профилем героя ${c.n}. 100% значит полное совпадение, каждое расхождение отнимает проценты.`),
+    sum,
+    el("details",{className:"all"},el("summary",{},"Все 12 черт: где вы совпали, а где нет"),
+      el("div",{className:"tkey"},el("span",{},el("i",{className:"dot me"}),"ты"),el("span",{},el("i",{className:"dot hm"}),c.n),el("span",{},"правее: черта сильнее")),
+      ...rows),
+    el("p",{className:"cap"},`Много это или мало? Твоё сходство со всеми ${CHARS.length} героями в среднем ${avg}%:`),
+    strip,el("div",{className:"stripx",ariaHidden:"true"},el("span",{},"0%"),el("span",{},"50%"),el("span",{},"100%")),
+    higher?el("p",{className:"fine left"},`У героя ${higher[0].n} процент выше (${higher[1]}%), но при выборе учитывается ещё пол и то, как часто герой выпадает. Поэтому твой герой ${c.n}.`):null);
+}
+
+// ——— команда из трёх человек ———
+// Хранилище: тот же публичный счётчик. Место в команде занимает ключ, который можно создать только один раз,
+// поэтому двое не попадут на одно место. Человека отличает его собственный номер (uid), а не ссылка и не число отправок.
+const Team=(()=>{
+  const SIZE=3,ABC="абвгдеёжзийклмнопрстуфхцчшщъыьэюяіїєґabcdefghijklmnopqrstuvwxyz0123456789 -_.",B=ABC.length+1;
+  const mem={};
+  const rd=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):(k in mem?mem[k]:d)}catch(e){return k in mem?mem[k]:d}};
+  const wr=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const rnd=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return a};
+  const newId=()=>[...rnd(10)].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");
+  const okId=s=>/^[a-z0-9]{10}$/.test(s||"");
+  const newUid=()=>rnd(1)[0]%1073741823+1;
+  const clean=s=>[...String(s||"").toLowerCase().replace(/\s+/g," ").trim()].filter(ch=>ABC.includes(ch)).slice(0,14).join("").trim();
+  const cap=s=>s.replace(/(^|[ -])(\S)/g,(m,a,b)=>a+b.toUpperCase());
+  const packN=s=>{let v=0;for(let i=7;i>=0;i--)v=v*B+(i<s.length?ABC.indexOf(s[i])+1:0);return v};
+  const unpackN=v=>{let s="";for(let i=0;i<8;i++){const d=v%B;v=Math.floor(v/B);if(d)s+=ABC[d-1]}return s};
+  const packZ=z=>z.reduce((v,x)=>v*16+Math.max(0,Math.min(15,Math.round((x+3)/.4))),0);
+  const unpackZ=v=>{const a=[];for(let i=0;i<N;i++){a.unshift((v%16)*.4-3);v=Math.floor(v/16)}return a};
+  const packM=m=>(((m.uid*64+m.h)*128+m.p)*2+(m.t?1:0))*4+Math.ceil(m.name.length/8);
+  const unpackM=v=>{const np=v%4;v=Math.floor(v/4);const t=v%2;v=Math.floor(v/2);const p=v%128;v=Math.floor(v/128);const h=v%64;const uid=Math.floor(v/64);
+    return h<CHARS.length&&p>0&&p<100&&uid>0?{uid,h,p,t:!!t,np}:null};
+  const K=(id,x)=>`t_${id}_${x}`;
+  const safe=async f=>{try{return await f()}catch(e){await wait(900);return f()}};
+
+  const cacheKey=id=>"nq_team_"+id;
+  const cached=id=>rd(cacheKey(id),[]);
+  // Записанное место не меняется, поэтому уже прочитанных людей второй раз не спрашиваем.
+  async function read(id){
+    const have=cached(id),out=[...have];
+    const slots=[1,2,3].filter(s=>!have.some(m=>m.slot===s));
+    const got=await Promise.all(slots.map(s=>safe(()=>Stats.get(K(id,s))).then(v=>[s,v])));
+    await Promise.all(got.map(async([slot,v])=>{
+      const m=v?unpackM(v):null;if(!m)return;
+      const base=m.uid.toString(36);
+      const [z,a,b]=await Promise.all([safe(()=>Stats.get(K(id,base+"_p"))),m.np>0?safe(()=>Stats.get(K(id,base+"_a"))):0,m.np>1?safe(()=>Stats.get(K(id,base+"_b"))):0]);
+      out.push({slot,uid:m.uid,h:m.h,p:m.p,t:m.t,z:unpackZ(z),name:cap(unpackN(a)+unpackN(b))});
+    }));
+    out.sort((a,b)=>a.slot-b.slot);
+    if(out.length>have.length)wr(cacheKey(id),out);
+    return out;
+  }
+  const mineAll=()=>rd("nq_teams",{});
+  const me=id=>{const t=mineAll()[id];return t?t.cur:null};
+  const setMe=(id,uid)=>{const a=mineAll(),o=a[id]||{};a[id]={cur:uid,ts:Date.now()};wr("nq_teams",a)};
+  const latest=()=>{const a=Object.entries(mineAll()).sort((x,y)=>y[1].ts-x[1].ts);return a.length?a[0][0]:null};
+  // Занять место. Номер места или 0, если команда уже полная.
+  async function join(id,r,name,asNew){
+    const run=async()=>{
+      const now=await read(id),was=me(id);
+      if(!asNew&&was&&now.some(m=>m.uid===was))return now.find(m=>m.uid===was).slot;
+      if(now.length>=SIZE)return 0;
+      const nm=clean(name),m={uid:newUid(),h:CHARS.findIndex(c=>c.id===r.id),p:r.p,t:r.t,name:nm},base=m.uid.toString(36);
+      const put=[safe(()=>Stats.create(K(id,base+"_p"),packZ(r.z)))];
+      if(nm)put.push(safe(()=>Stats.create(K(id,base+"_a"),packN(nm.slice(0,8)))));
+      if(nm.length>8)put.push(safe(()=>Stats.create(K(id,base+"_b"),packN(nm.slice(8)))));
+      await Promise.all(put);
+      const v=packM(m);
+      for(let s=1;s<=SIZE;s++){
+        if(now.some(x=>x.slot===s))continue;
+        let ok=await safe(()=>Stats.create(K(id,s),v));
+        if(!ok)ok=(await safe(()=>Stats.get(K(id,s))))===v; // ответ мог потеряться: проверяем, не наше ли это место
+        if(ok){setMe(id,m.uid);return s}
+      }
+      return 0;
+    };
+    return navigator.locks?navigator.locks.request("nq_"+id,run):run();
+  }
+  const link=id=>(LIVE?SITE_URL:location.origin+location.pathname.replace(/[^/]*$/,""))+"t.html?t="+id;
+  return{SIZE,newId,okId,read,cached,join,me,setMe,latest,link,clean,
+    last:()=>rd("nq_last",null),setLast:v=>wr("nq_last",v),_:{packM,unpackM,packN,unpackN,packZ,unpackZ,cap}};
+})();
+
+// ——— совместимость ———
+const HEART=[1,2,7,8,11],WORK=[0,3,4,6,9,10];
+const ROLES=[
+  {n:"Искра",t:[0,3,9],d:"зажигает остальных и делает первый шаг"},
+  {n:"Стратег",t:[4,5,6],d:"держит план и видит, где он треснет"},
+  {n:"Опора",t:[1,2,8,11],d:"следит, чтобы всем внутри было нормально"}];
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+function pairFit(a,b,used){
+  const d=Math.sqrt(HEART.reduce((s,i)=>s+(a.z[i]-b.z[i])**2,0)/HEART.length);
+  const friend=Math.round(clampN(99-22*d,10,99));
+  const best=WORK.reduce((s,i)=>s+clampN((Math.max(a.z[i],b.z[i])+.8)/1.8,0,1),0)/WORK.length;
+  const both=a.z[5]>.7&&b.z[5]>.7;
+  const work=Math.round(clampN(best*99-(both?8:0),10,99));
+  const lo=[...Array(N).keys()].map(i=>[Math.min(a.z[i],b.z[i]),i]).sort((x,y)=>y[0]-x[0]).filter((x,k)=>!k||x[0]>.15);
+  const com=lo.find(x=>!used||!used.has(x[1]))||lo[0];if(used)used.add(com[1]); // у разных пар показываем разное общее, если оно есть
+  const df=[...Array(N).keys()].map(i=>[Math.abs(a.z[i]-b.z[i]),i]).sort((x,y)=>y[0]-x[0])[0];
+  return{a,b,friend,work,both,common:com[0]>.15?com[1]:null,diff:df[0]>.9?df[1]:null};
+}
+function teamFit(ms){
+  const used=new Set(),pairs=[[0,1],[1,2],[0,2]].filter(([i,j])=>ms[i]&&ms[j]).map(([i,j])=>({...pairFit(ms[i],ms[j],used),i,j}));
+  if(ms.length<3)return{pairs};
+  const bond=Math.round(pairs.reduce((s,p)=>s+p.friend,0)/3);
+  const cover=WORK.map(i=>{const m=[...ms].sort((x,y)=>y.z[i]-x.z[i])[0],v=m.z[i];return{i,m,lv:v>=.5?2:v>=0?1:0}});
+  const force=Math.round(cover.reduce((s,c)=>s+c.lv,0)/12*100);
+  let best=null;
+  for(const o of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
+    const f=o.map((r,k)=>ROLES[r].t.reduce((s,t)=>s+ms[k].z[t],0)/ROLES[r].t.length),s=f[0]+f[1]+f[2];
+    if(!best||s>best.s)best={o,f,s};
+  }
+  const roles=best.o.map((r,k)=>({r:ROLES[r],m:ms[k],v:Math.round(clampN(50+best.f[k]*35,5,99))}));
+  const role=Math.round(roles.reduce((s,x)=>s+x.v,0)/3);
+  const pts=[Math.round(bond*.4),Math.round(force*.4),Math.round(role*.2)];
+  const mean=[...Array(N).keys()].map(i=>[ms.reduce((s,m)=>s+m.z[i],0)/3,i]).sort((x,y)=>y[0]-x[0]);
+  return{pairs,bond,force,role,pts,total:pts[0]+pts[1]+pts[2],cover,roles,top:mean[0][1]};
+}
+const COMMON=["Оба загораетесь с полуслова: скучно не будет, тормозить будет некому.","Оба замечаете, когда другому плохо. Объяснять ничего не надо.","Оба не бросаете своих. На этом держится всё остальное.","Обоим нужно куда-то расти. Вы тянете друг друга вверх.","Оба сначала думаете. Глупостей сделаете мало.","Обоим нужно своё пространство, и никто на это не обижается.","Оба доводите до конца. Договорились, значит будет.","Смеётесь над одним и тем же, даже когда всё плохо.","Оба верите в людей. Мириться вам легче, чем другим.","Оба не боитесь решать. Долгих «ну не знаю» не будет.","Оба придумываете на ходу. Идей всегда больше, чем времени.","Оба чувствуете настроение без слов."];
+const DIFF=["Один уже бежит, другой ещё обувается. Договоритесь о темпе.","Один ждёт тепла, другой показывает его делом. Скажите об этом вслух.","Для одного слово «навсегда», для другого «пока удобно». Проверьте, что понимаете его одинаково.","Одному нужна вершина, другому хватает хорошего вида. Не меряйте друг друга своей целью.","Один строит план, другой его не читает. Зато план есть.","Одному нужно побыть отдельно, другой принимает это на свой счёт. Не принимайте.","Один приходит вовремя, другой «почти выехал». Главный источник споров.","Один шутит, когда другому не до шуток. Сначала спросите.","Один верит, другой проверяет. Вместе получается трезво.","Один режет сразу, другой взвешивает. Большие решения берите вдвоём.","Один изобретает, другому и старое годится. Делите: идея одному, выбор другому.","Один слышит то, чего другой не говорил. Уточняйте, прежде чем обижаться."];
+const SQUAD=[["Отряд «Спичка в сене»","Сорваться в поездку, решив это за час до выезда."],["Отряд «Тёплый плед»","Вытащить друга из худшей недели его жизни, просто приехав."],["Отряд «Спина к спине»","Переезд. Вы те трое, кто правда придёт таскать коробки."],["Отряд «Выше крыши»","Запустить общее дело и спорить не о том, стоит ли, а о том, когда."],["Отряд «Три хода вперёд»","Квест-комната. Выйдете первыми и найдёте ошибку в сценарии."],["Отряд «Сами разберёмся»","Поход, где каждый идёт своей тропой, а к костру приходят все."],["Отряд «Ровно в девять»","Ремонт в срок и в рамках бюджета. Про вас будут рассказывать легенды."],["Отряд «Кто это начал»","Застрять в аэропорту на ночь и вспоминать её как лучшую часть отпуска."],["Отряд «А вдруг получится»","Взяться за то, от чего отказались все остальные."],["Отряд «Решено»","Любая ситуация, где надо выбрать за минуту и не жалеть."],["Отряд «Из ничего»","Сделать праздник из скотча, гирлянды и того, что было в холодильнике."],["Отряд «Без слов»","Молча просидеть вечер втроём и разойтись счастливыми."]];
+const HOLE={0:"Некому поджечь. Начинать будете долго: назначьте того, кто говорит «поехали».",3:"Никто не тянет вверх. Уютно, но цель лучше записать на бумаге.",4:"Плана нет ни у кого. Перед важным делом потратьте десять минут на «а что, если».",6:"С дедлайнами беда. Ставьте срок на день раньше настоящего.",9:"Решать никто не рвётся. Введите правило: спорим пять минут, потом бросаем монетку.",10:"Новое придумывать некому. Зовите в гости людей с безумными идеями."};
+const bandF=v=>v>=80?"Понимаете друг друга с полуслова":v>=66?"Дружится легко":v>=50?"Дружба есть, но её надо объяснять":"Смотрите на мир с разных сторон";
+const bandW=v=>v>=82?"в деле почти без слабых мест":v>=68?"в деле хорошо дополняете друг друга":v>=52?"в деле есть слабые места":"для дела вам нужна помощь";
+const bandT=v=>v>=82?"Редкая сборка. Берегите её.":v>=72?"Сильная команда: есть и тепло, и толк.":v>=62?"Рабочая команда. Пара мест требует внимания.":v>=50?"Команда на характере: будет громко, но интересно.":"Вы очень разные. Тем ценнее, что вы вместе.";
+const TCOL=["#f4791f","#2a8cf0","#2f9e5b"];
+const mName=m=>m.name||`Участник ${m.slot}`;
+const people=n=>n===1?"1 человек":`${n} человека`;
+
+// ——— экраны команды ———
+let invite=null,asNew=false,pollT=0;
+function meter(label,v,col){
+  return el("div",{className:"meter"},el("span",{},label),el("span",{className:"sbar"},el("i",{style:`width:${v}%;--k:${col}`})),el("b",{},v+"%"));
+}
+// треугольник команды: три места, линии связи и проценты на них
+function triad(ms,fit,fresh){
+  const P=[[50,19],[16,72],[84,72]],box=el("div",{className:"triad"});
+  let s=`<svg viewBox="0 0 100 92" preserveAspectRatio="none" aria-hidden="true">`;
+  [[0,1],[1,2],[0,2]].forEach(([i,j])=>{const p=fit.pairs.find(x=>x.i===i&&x.j===j);
+    s+=`<line class="${p?"on":""}" x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}"${p?` style="--w:${(1.5+p.friend/22).toFixed(1)}px"`:""}/>`});
+  box.innerHTML=s+"</svg>";
+  P.forEach(([x,y],k)=>{
+    const m=ms[k],node=el("div",{className:"node"+(m?"":" empty")+(fresh&&m&&m.slot===fresh?" fresh":""),style:`left:${x}%;top:${y/92*100}%;--tc:${TCOL[k]};animation-delay:${200+k*220}ms`});
+    if(m){node.append(avatar(CHARS[m.h],84),el("b",{},mName(m)),el("small",{},CHARS[m.h].n))}
+    else node.append(el("span",{className:"q",ariaHidden:"true"},"?"),el("b",{},"Свободно"));
+    box.append(node);
+  });
+  fit.pairs.forEach((p,k)=>{const a=P[p.i],b=P[p.j];box.append(el("span",{className:"tie",style:`left:${(a[0]+b[0])/2}%;top:${(a[1]+b[1])/2/92*100}%;animation-delay:${900+k*160}ms`},p.friend+"%"))});
+  return box;
+}
+function pairCard(p){
+  return el("div",{className:"pair"},
+    el("div",{className:"ph"},avatar(CHARS[p.a.h],44),avatar(CHARS[p.b.h],44),el("b",{},`${mName(p.a)} и ${mName(p.b)}`)),
+    meter("Дружба",p.friend,"#d85d0c"),meter("Дело",p.work,"#1659c9"),
+    el("p",{},`${bandF(p.friend)}, ${bandW(p.work)}.`),
+    p.common!=null?el("p",{},el("b",{},`Общее: ${TRAITS[p.common][0]}. `),COMMON[p.common]):null,
+    p.diff!=null?el("p",{},el("b",{},`Разница: ${TRAITS[p.diff][0]}. `),DIFF[p.diff]):null,
+    p.both?el("p",{},"Оба привыкли решать сами, поэтому в общем деле сняли 8% за спор о том, кто главный."):null);
+}
+function triRadar(ms){
+  const R=100,val=z=>clampN(.5+z*.17,.06,1);
+  let s=`<svg class="radar" viewBox="-240 -150 480 300" role="img" aria-label="Черты троих участников на одном круге">`;
+  for(const f of [.25,.5,.75,1])s+=`<polygon class="web" points="${[...Array(N)].map((_,i)=>polar(i,R*f).map(n=>n.toFixed(1)).join(",")).join(" ")}"/>`;
+  for(let i=0;i<N;i++){const [x,y]=polar(i,R),[lx,ly]=polar(i,R+14),a=Math.cos(-Math.PI/2+i*2*Math.PI/N);
+    s+=`<line class="ax" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="lab" x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${Math.abs(a)<.2?"middle":a>0?"start":"end"}">${TRAITS[i][0]}</text>`}
+  ms.forEach((m,k)=>{s+=`<polygon class="me" style="fill:${TCOL[k]}33;stroke:${TCOL[k]};animation-delay:${.3+k*.25}s" points="${m.z.map((z,i)=>polar(i,R*val(z)).map(n=>n.toFixed(1)).join(",")).join(" ")}"/>`});
+  const w=el("div");w.innerHTML=s+"</svg>";
+  w.append(el("div",{className:"legend"},...ms.map((m,k)=>el("span",{},el("i",{style:`background:${TCOL[k]}44;border-color:${TCOL[k]}`}),mName(m)))));
+  return w;
+}
+function report(ms,fit){
+  const num=el("span",{},"0"),g=el("div",{className:"gauge big3"});
+  g.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="42"/><circle class="v" cx="50" cy="50" r="42" style="--p:${fit.total/100}"/></svg>`;
+  g.append(el("div",{className:"n"},num,el("small",{},"%")));
+  const part=(t,v,pt,w,txt)=>el("div",{className:"part"},el("div",{className:"pt"},el("b",{},t),el("span",{},`${v}% × ${w} = ${pt}`)),el("span",{className:"sbar"},el("i",{style:`width:${v}%;--k:var(--seal)`})),el("p",{},txt));
+  const best=[...fit.pairs].sort((a,b)=>b.friend-a.friend)[0],strong=fit.cover.filter(c=>c.lv===2).length,half=fit.cover.filter(c=>c.lv===1).length,holes=fit.cover.filter(c=>c.lv===0);
+  const weak=[...fit.pairs].sort((a,b)=>a.friend-b.friend)[0];
+  const nodes=[
+    el("h2",{className:"center squad"},SQUAD[fit.top][0]),g,
+    el("p",{className:"center match"},`Совместимость команды ${ms.some(m=>m.t)?"≈":""}${fit.total}%`),
+    el("p",{className:"center"},bandT(fit.total)),
+    el("h3",{},`Откуда взялись ${fit.total}%`),
+    part("Понимание",fit.bond,fit.pts[0],"0,4",`Насколько близки ваши Теплота, Верность, Лёгкость, Вера и Чуткость. Ближе всех: ${mName(best.a)} и ${mName(best.b)}.`),
+    part("Сильные стороны",fit.force,fit.pts[1],"0,4",`Для дела нужны 6 черт. Сильных у вас ${strong}, средних ${half}, пустых ${holes.length}. Средняя идёт за половину.`),
+    part("Роли",fit.role,fit.pts[2],"0,2","Насколько естественно три разные роли ложатся на вас троих."),
+    el("p",{className:"center sumtxt"},`${fit.pts[0]} + ${fit.pts[1]} + ${fit.pts[2]} = ${fit.total}`),
+    el("h3",{},"Кто есть кто"),
+    ...fit.roles.map(x=>el("div",{className:"role"},avatar(CHARS[x.m.h],48),el("div",{},el("b",{},`${mName(x.m)}: ${x.r.n}`),el("p",{},x.r.d+".")))),
+    el("h3",{},"Кто что закрывает в деле"),
+    el("div",{className:"cover"},...fit.cover.map(c=>el("div",{className:"lv"+c.lv},el("b",{},TRAITS[c.i][0]),el("span",{},c.lv===2?mName(c.m):c.lv===1?`${mName(c.m)}, вполсилы`:"никто")))),
+    el("h3",{},"Как вы дружите и работаете"),
+    ...fit.pairs.map(pairCard),
+    el("h3",{},"Где может искрить"),
+    el("p",{},holes.length?HOLE[holes[0].i]:`Дыр в деле нет. Беречь стоит связь, которой труднее всего: ${mName(weak.a)} и ${mName(weak.b)}, ${weak.friend}%.`),
+    el("h3",{},"Идеальная миссия для вас"),
+    el("p",{},SQUAD[fit.top][1]),
+    el("h3",{},"Ваши характеры на одном круге"),
+    triRadar(ms),
+    ms.some(m=>m.t)?el("p",{className:"fine"},"Кто-то проходил турбо из 5 вопросов, поэтому цифры примерные."):null
+  ].filter(Boolean);
+  setTimeout(()=>animateGauge(g,num,fit.total),0);
+  return nodes;
+}
+async function shareTeam(id,ms,note,copyOnly){
+  const url=Team.link(id),me=ms.find(m=>m.uid===Team.me(id)),left=Team.SIZE-ms.length;
+  const text=left>0?`${me?`Мой герой ${CHARS[me.h].n}. `:""}Собираем команду, нас ${ms.length} из ${Team.SIZE}. Пройди тест и займи место:`:`Наша команда в сборе: ${ms.map(m=>CHARS[m.h].n).join(", ")}. Совместимость ${teamFit(ms).total}%.`;
+  if(!copyOnly&&navigator.share){
+    try{await navigator.share({title:"Команда из трёх",text,url});return}catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(copyOnly?url:`${text}\n${url}`);note.textContent="Скопировано. Отправь другу."}
+  catch(e){note.textContent=url}
+}
+function openTeam(id){state=fresh("");state.team=id;try{history.replaceState(null,"","?t="+id)}catch(e){}go()}
+function setInvite(id,isNew){invite=id;asNew=!!isNew}
+function teamView(seen){
+  clearTimeout(pollT);
+  const id=state.team,host=el("div",{className:"scroll"});
+  document.body.classList.add("res");
+  document.documentElement.style.setProperty("--c","#f4791f");
+  app.append(host);
+  const alive=()=>host.isConnected&&state.team===id;
+  const start=mode=>()=>{setInvite(id,state.asNew);state=fresh(mode);go()};
+  const fail=()=>{host.replaceChildren(el("p",{className:"center kicker",style:"color:var(--seal)"},"Команда"),
+    el("p",{className:"center"},"Не получилось загрузить команду. Похоже, связь или счётчик подвели."),
+    el("div",{className:"row"},btn("big","Попробовать ещё раз",go),btn("ghost","Пройти тест пока так",start("full"))))};
+  const draw=(ms,freshSlot)=>{
+    const fit=teamFit(ms),mine=!state.asNew&&ms.find(m=>m.uid===Team.me(id)),left=Team.SIZE-ms.length;
+    const note=el("p",{className:"center",style:"margin-top:8px",ariaLive:"polite"}),kids=[];
+    const kick=t=>el("p",{className:"center kicker",style:"color:var(--seal)"},t);
+    if(!ms.length){
+      kids.push(kick("Команда"),el("h2",{className:"center"},"Такой команды нет"),el("p",{className:"center"},"Ссылка могла обрезаться при пересылке. Попроси отправить её ещё раз или собери свою команду."),
+        el("div",{className:"row"},btn("big","Пройти тест",()=>{setInvite(null);restart()})));
+    }else if(mine||left===0){
+      kids.push(kick(mine?"Твоя команда":"Команда в сборе"));
+      if(left)kids.push(el("h2",{className:"center"},left===2?"Ты здесь. Нужны ещё двое":"Остался один человек"));
+      kids.push(triad(ms,fit,freshSlot));
+      if(left){
+        kids.push(el("div",{className:"row"},btn("big share","Позвать друга",()=>shareTeam(id,ms,note)),el("div",{className:"duo"},btn("ghost","Скопировать ссылку",()=>shareTeam(id,ms,note,true)))),note,
+          el("p",{className:"hint"},"Ссылка одна на всех. Отправляй её скольким угодно людям и сколько угодно раз: место занимает тот, кто прошёл тест, а не отправка."));
+        if(fit.pairs.length)kids.push(el("h3",{},"Как вам вдвоём"),...fit.pairs.map(pairCard),el("p",{className:"hint"},"Когда придёт третий, посчитаем совместимость всей команды."));
+        kids.push(el("div",{className:"duo"},btn("ghost","Друг пройдёт на этом устройстве",()=>{state.asNew=true;go()})));
+      }else{
+        kids.push(...report(ms,fit),
+          el("div",{className:"row"},btn("big share","Поделиться командой",()=>shareTeam(id,ms,note)),
+            mine?null:el("p",{className:"hint"},"Все три места заняты. Но можно собрать свою команду."),
+            btn("big turbo",mine?"Собрать ещё одну команду":"Собрать свою команду",()=>{setInvite(null);const l=Team.last();if(l)newTeamForm();else restart()})),note);
+        if(freshSlot===3&&window.burst)window.burst("#f4791f");
+      }
+    }else{
+      const last=!state.asNew&&Team.last(),lc=last&&byId(last.id);
+      kids.push(kick(state.asNew?"Место для друга":"Тебя зовут в команду"),
+        el("h2",{className:"center"},`В команде уже ${ms.length} из ${Team.SIZE}`),
+        triad(ms,fit),
+        el("p",{className:"center"},`${ms.map(m=>`${mName(m)}: ${CHARS[m.h].n}, ${m.p}%`).join(". ")}. ${left===1?"Последнее место твоё.":"Одно из двух мест твоё."} Пройди тест, узнай своего героя и посмотри, как вы сработаетесь.`),
+        el("div",{className:"row"},
+          lc?btn("big","Вступить с моим героем: "+lc.n,()=>joinForm(id)):null,
+          btn("big"+(lc?" full":""),lc?"Пройти тест заново":`Пройти тест: ${Q.length} вопросов`,start("full")),
+          btn("big turbo","⚡ Турбо за 30 секунд",start("turbo"))));
+      if(state.asNew)kids.push(el("div",{className:"duo"},btn("ghost","Назад к команде",()=>{state.asNew=false;go()})));
+      else{
+        const who=el("details",{className:"all"},el("summary",{},"Я уже в этой команде"),el("p",{},"Так бывает, если открыть ссылку в другом браузере. Выбери себя, второе место не займётся:"),
+          el("div",{className:"row"},...ms.map(m=>{const b=el("button",{type:"button",className:"chip"},avatar(CHARS[m.h],48),el("span",{},mName(m),el("small",{},CHARS[m.h].n)));b.onclick=()=>{Team.setMe(id,m.uid);go()};return b})));
+        kids.push(who);
+      }
+    }
+    host.replaceChildren(...kids.filter(Boolean));
+    setupSpot();
+    if(mine&&left)poll(ms.length);
+  };
+  const poll=n=>{clearTimeout(pollT);pollT=setTimeout(async()=>{
+    if(!alive())return;
+    if(document.hidden)return poll(n);
+    let ms=null;try{ms=await Team.read(id)}catch(e){}
+    if(!alive())return;
+    if(ms&&ms.length>n)draw(ms,ms[ms.length-1].slot);else poll(n);
+  },12000)};
+  const c=Team.cached(id);
+  if(c.length===Team.SIZE){draw(c,seen);return}
+  host.append(el("p",{className:"center loading"},"Разворачиваем свиток команды…"));
+  Team.read(id).then(ms=>{if(alive())draw(ms,seen)}).catch(()=>{if(alive())fail()});
+}
+// имя и кнопка: вступить в команду друга или собрать новую
+function joinBox(r,id){
+  const isNew=!id,note=el("p",{className:"center",ariaLive:"polite"});
+  const inp=el("input",{type:"text",maxLength:14,placeholder:"Имя или ник",autocomplete:"off",id:"nick"});
+  if(!asNew){try{inp.value=localStorage.getItem("nq_nick")||""}catch(e){}}
+  const b=btn("big team",isNew?"Собрать команду":"Занять место в команде",async()=>{
+    if(b.disabled)return;
+    if(inp.value.trim()&&!Team.clean(inp.value)){note.textContent="В имени можно буквы, цифры, пробел и дефис.";return}
+    b.disabled=true;note.textContent="Записываем в свиток…";
+    const tid=id||Team.newId();
+    try{
+      const s=await Team.join(tid,r,inp.value,asNew);
+      if(!s){note.textContent="Пока шёл тест, все три места заняли. Можно собрать свою команду.";b.disabled=false;id=null;invite=null;b.textContent="Собрать свою команду";return}
+      if(!asNew){try{localStorage.setItem("nq_nick",Team.clean(inp.value))}catch(e){}}
+      invite=null;asNew=false;state=fresh("");state.team=tid;state.freshSlot=s;
+      try{history.replaceState(null,"","?t="+tid)}catch(e){}
+      go();
+    }catch(e){b.disabled=false;note.textContent="Счётчик не ответил. Результат цел, нажми ещё раз через несколько секунд."}
+  });
+  inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")b.click()});
+  return el("div",{className:"joinbox"},
+    el("h3",{},isNew?"Собери команду из троих":"Тебя ждут в команде"),
+    el("p",{},isNew?"Позови двух друзей. Каждый пройдёт тест, и свиток покажет, как вы дружите и как сработаетесь втроём.":"Впиши имя, чтобы друзья тебя узнали, и займи место."),
+    el("label",{htmlFor:"nick"},"Как тебя подписать"),inp,b,note,
+    el("p",{className:"fine"},"Имя, героя и профиль черт увидит любой, у кого есть ссылка на команду. Можно вписать ник."));
+}
+function formView(id){
+  const r=Team.last(),c=r&&byId(r.id);if(!c)return restart();
+  app.append(el("div",{className:"scroll rise"},el("p",{className:"center kicker",style:"color:var(--seal)"},"Твой герой"),
+    el("div",{className:"center"},avatar(c,120)),el("h2",{className:"center"},`${c.n}, ${r.p}%`),joinBox(r,id),
+    btn("ghost","Назад",()=>{if(id)openTeam(id);else restart()})));
+}
+function joinForm(id){state=fresh("");state.form={id};asNew=false;go()}
+function newTeamForm(){state=fresh("");state.form={id:null};asNew=false;go()}
+function teamBanner(){
+  const id=invite||Team.latest();if(!id)return null;
+  const n=Team.cached(id).length;
+  const b=el("button",{type:"button",className:"tbanner rise"},el("b",{},invite?"Тебя ждут в команде":"Твоя команда"),el("span",{},`${n?`${n} из ${Team.SIZE}. `:""}Открыть`));
+  b.onclick=()=>openTeam(id);return b;
+}
+
 // ——— запуск ———
 (()=>{
   const q=new URLSearchParams(location.search),r=q.get("r"),c=r&&byId(r);
   if(c){const p=parseInt(q.get("p"),10);state=fresh("");state.shared={c,p:p>=1&&p<=99?p:null}}
+  else if(Team.okId(q.get("t"))){state=fresh("");state.team=q.get("t")}
   else if(q.get("mode")==="turbo")state=fresh("turbo");
   else if(q.get("mode")==="full")state=fresh("full");
 })();
