@@ -60,8 +60,12 @@ body:not([data-view=home]) #gate{opacity:0;visibility:hidden}
 #top nav{display:flex;gap:6px}
 @media (max-width:400px){#top button{padding:0 11px}}
 @media (max-width:350px){#top{padding-inline:8px;gap:4px}#top nav{gap:4px}#top button{padding:0 8px;font-size:13px}#top #brand{font-size:15px}}
-#top b{color:var(--acid)}
-@media (hover:hover){#top button:hover{background:#241a4c}}
+#top #meBtn{display:flex;align-items:center;gap:8px;background:var(--acid);color:#0c0922;font-weight:700}
+#meBtn img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+body[data-view=quiz] #top #meBtn,body[data-view=hatch] #top #meBtn{display:none}
+@media (max-width:480px){#meBtn img{display:none}}
+@media (max-width:384px){#top #statsBtn{display:none}}
+@media (hover:hover){#top button:hover{background:#241a4c}#top #meBtn:hover{background:#e6ff80}}
 
 /* ——— срезанные панели и кнопки ——— */
 .panel{position:relative;isolation:isolate;padding:clamp(20px,4vw,34px);width:min(720px,100%);margin-inline:auto}
