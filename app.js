@@ -107,11 +107,11 @@ const Secrets=(()=>{
 
 // ——— 3D: код моделей грузится только когда он понадобился ———
 let e3=null,underStage=null;
-const load3D=()=>e3||(e3=new Promise((ok,no)=>{const s=el("script",{src:"e3.js?v="+VER,onload:()=>{CHARS.forEach(c=>E3.tint(c.id,c.col,ELS.findIndex(e=>e[0]===c.el),Math.max(0,Math.min(1,(c.s[1]+c.s[8]+c.s[7]*.5+1)/6))));ok(E3)},onerror:()=>{e3=null;no()}});document.head.append(s)}));
+const load3D=()=>e3||(e3=new Promise((ok,no)=>{const s=el("script",{src:"e3.js?v="+VER,onload:()=>{E3.tintAll(CHARS,ELS);ok(E3)},onerror:()=>{e3=null;no()}});document.head.append(s)}));
 const beads=z=>z.map(v=>Math.round(Math.max(0,Math.min(5,2.5+v*.9))*10)/10); // черты человека в шкале 0–5
 function stage(c,traits,delay=700){
   const s=el("div",{className:"stage",style:`--k:${c.col}`},el("img",{src:`ents/big/${c.id}.webp`,alt:`Сущность ${c.n}`}));
-  const run=()=>load3D().then(E=>{if(s.isConnected&&!document.querySelector(".v3"))E.mount(s,{id:c.id,traits,label:`${c.n}: объёмная модель, её можно вращать`})}).catch(()=>{});
+  const run=()=>load3D().then(E=>{if(s.isConnected&&!document.querySelector(".v3"))E.mount(s,{id:c.id,traits,label:`${c.n}: объёмная модель, её можно вращать`,ontap:e=>sparks(s,e)})}).catch(()=>{});
   underStage=()=>s.isConnected&&run();
   setTimeout(()=>s.isConnected&&run(),delay);
   return s;
@@ -122,7 +122,7 @@ function open3D(c,list){
   if(document.querySelector(".v3"))return;
   list=list&&list.length>1?list:[c];
   const prev=document.activeElement,locked=document.body.classList.contains("lock");
-  const im=el("img",{alt:""}),st=el("div",{className:"stage"},im),info=el("div",{className:"info"}),num=el("span",{"aria-live":"polite"}),tip=el("p",{className:"tip"},"Вращай и приближай");
+  const im=el("img",{alt:""}),st=el("div",{className:"stage"},im),info=el("div",{className:"info"}),num=el("span",{"aria-live":"polite"}),tip=el("p",{className:"tip"},"Вращай, приближай, нажми, чтобы подпрыгнула");
   const x=el("button",{type:"button",className:"x","aria-label":"Закрыть",onclick:()=>close()});
   const side=(l,d)=>el("button",{type:"button","aria-label":l,onclick:()=>step(d)});
   const w=el("div",{className:"v3",role:"dialog","aria-modal":"true","aria-label":"Сущность в 3D"},el("div",{style:"position:relative;min-height:0"},st,tip,list.length>1?el("div",{className:"nav"},side("Предыдущая",-1),num,side("Следующая",1)):null),info,x);
@@ -144,7 +144,7 @@ function open3D(c,list){
   }
   function close(){if(v)v.stop();w.remove();removeEventListener("keydown",keys,true);if(!locked)document.body.classList.remove("lock");if(prev&&prev.focus)prev.focus({preventScroll:true});if(underStage)underStage()}
   addEventListener("keydown",keys,true);build();document.body.append(w);document.body.classList.add("lock");x.focus({preventScroll:true});
-  load3D().then(E=>{if(w.isConnected)v=E.mount(st,{id:c.id,traits:c.ring,label:c.n,zoomable:true,onmove:()=>{if(++n>12)tip.classList.add("off")}});if(!v)tip.remove()}).catch(()=>tip.remove());
+  load3D().then(E=>{if(w.isConnected)v=E.mount(st,{id:c.id,traits:c.ring,label:c.n,zoomable:true,ontap:e=>sparks(st,e),onmove:()=>{if(++n>12)tip.classList.add("off")}});if(!v)tip.remove()}).catch(()=>tip.remove());
 }
 
 // ——— окна ———
@@ -210,7 +210,7 @@ function home(){
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
           el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
       panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.1"))));
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.2"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(null);session.want=true;toast("Сначала твоя сущность, потом ссылка для друзей.");startQuiz(true)}
@@ -220,7 +220,7 @@ function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(nul
 let session={got:[]};
 const qById=id=>POOL.find(q=>q.id===id),full=g=>g.map(([id,a])=>({q:qById(id),a})),done=g=>g.filter(x=>x[1]>=0).length;
 const Run=(()=>{
-  const K="nq_run",ver="31."+POOL.length;
+  const K="nq_run",ver="32."+POOL.length;
   const ss=(v)=>{try{if(v===undefined)return sessionStorage.getItem(K);v===null?sessionStorage.removeItem(K):sessionStorage.setItem(K,v)}catch(e){return null}};
   return{
     save(end){mem.set(K,{...session,v:ver,done:!!end,ts:Date.now()});ss(location.search||"-")},
@@ -234,29 +234,22 @@ function nextQ(){
   const q=pickNext(full(session.got));session.cur=q?q.id:null;return q;
 }
 const LAYERS=["Улица","Крыша","Высота","Орбита","Тишина"],STEP=LEN/5;
-let busy=false,was=null,echo="";
-// Силуэт того, кто проступает. Меняется раз в четыре вопроса, с каждым разом чётче.
-function shade(box,n){
-  const lay=Math.floor(n/STEP);if(+box.dataset.l===lay)return;box.dataset.l=lay;
-  if(!lay)return box.replaceChildren();
-  const c=score(full(session.got)).ranked[0].c,im=el("img",{alt:"",src:`ents/big/${c.id}.webp`});
-  box.style.setProperty("--b",Math.max(0,5-lay)*.55+"px");im.onload=()=>{if(+box.dataset.l===lay)box.replaceChildren(im)};
-}
+let busy=false,was=null,echo="",askedAt=0;
 function quiz(){
-  const q=nextQ();if(!q){Run.save(true);return result()}
+  const q=nextQ();if(!q){Run.save(true);return session.logged?result():hatch(result)}
   Run.save(false);busy=false;
   const n=done(session.got),extra=n>=LEN,lay=Math.min(4,Math.floor(n/STEP));
   let hud=document.querySelector(".hud"),box;
   if(document.body.dataset.view!=="quiz"||!hud){
     root.style.setProperty("--c","#d7ff3e");
-    hud=el("div",{className:"hud"},el("div",{className:"names"},el("span"),el("span")),el("div",{className:"rise"},el("div",{className:"climb","aria-hidden":"true"},LAYERS.map(()=>el("i"))),el("div",{className:"who-is","aria-hidden":"true"})),el("p",{className:"echo","aria-live":"polite"}));
-    box=el("div");show("quiz",el("div",{className:"page"},el("div",{},hud,box)));
+    hud=el("div",{className:"hud"},el("div",{className:"names"},el("span"),el("span")),el("div",{className:"rise"},el("div",{className:"climb","aria-hidden":"true"},LAYERS.map(()=>el("i"))),el("div",{className:"who-is"})),el("p",{className:"echo","aria-live":"polite"}));
+    box=el("div");show("quiz",el("div",{className:"page"},el("div",{},hud,box)));Egg.make(hud.querySelector(".who-is"));
   }else box=hud.nextSibling;
   const [a,b]=hud.querySelectorAll(".names>span");
   a.replaceChildren(el("b",{},extra?"Проверка":LAYERS[lay]),extra?`уточняющий вопрос ${n-LEN+1}`:`${n+1} из ${LEN}`);
-  b.replaceChildren(btn("link",session.got.length?"Назад":"Выйти",back));
+  b.replaceChildren(sndBtn(),btn("link",session.got.length?"Назад":"Выйти",back));
   requestAnimationFrame(()=>hud.querySelectorAll(".climb i").forEach((s,i)=>s.style.setProperty("--p",Math.max(0,Math.min(1,(n-i*STEP)/STEP)))));
-  shade(hud.querySelector(".who-is"),n);
+  Egg.set(n,n?score(full(session.got)).ranked[0].c:null);
   const say=hud.querySelector(".echo");say.replaceChildren(...(echo?[el("span",{},echo)]:[]));echo="";
   Scene.to(1-Math.min(1,n/LEN)*.94);
   const left=POOL.length-session.got.length,body=q.kind==="slide"?signal(q):q.kind==="duel"?duelist(q):q.kind==="pic"?pictures(q):options(q);
@@ -264,7 +257,8 @@ function quiz(){
   box.replaceChildren(p);if(scrollY>10)scrollTo(0,0);setTop();
   if(n&&!matchMedia("(pointer:coarse)").matches)p.querySelector("h2").focus({preventScroll:true});
   was=null;if(!session.cats)session.cats=[4+Math.floor(Math.random()*4),12+Math.floor(Math.random()*4)];
-  if(session.cats.includes(n)&&!extra&&!RM)cat(p);
+  if(session.cats.includes(n)&&!extra&&!RM)(session.cats[0]===n?cat:crane)(p);
+  askedAt=performance.now();
 }
 const optBtn=(cls,i,...kids)=>el("button",{type:"button",className:cls+(was===i?" was":""),onclick:e=>answer(i,e.currentTarget,e)},...kids);
 const options=q=>el("div",{className:q.kind==="fast"?"opts tiles4":"opts"},q.opts.map((o,i)=>optBtn("opt",i,o.t)));
@@ -330,13 +324,14 @@ async function leave(at,ms){
   await wait(RM?0:150);return session===at&&document.body.dataset.view==="quiz";
 }
 async function answer(i,node,e){
-  if(busy)return;busy=true;const at=session,q=qById(session.cur);node.classList.add("picked");sparks(node,e);
+  if(busy)return;busy=true;const at=session,q=qById(session.cur);node.classList.add("picked");sparks(node,e);feed(node,e,q.opts[i].w);Snd.pluck(done(session.got)%5+Math.floor(done(session.got)/4));
   if(e&&e.isTrusted&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
-  if(!await leave(at,210))return;
+  const quick=q.kind==="fast"&&performance.now()-askedAt<2600;if(!await leave(at,430))return;
   session.got.push([q.id,i]);session.cur=null;echo=q.opts[i].say;
   const n=done(session.got);
-  if(n===STEP*2){const c=score(full(session.got)).ranked[0].c;echo=`Проступает стихия: похоже на «${elOf(c)[1]}». Проверим.`}
-  else if(n===STEP*4)echo="Силуэт почти ясен. Осталось немного.";
+  if(quick)echo="Быстрее мысли. Засчитано.";
+  if(n<LEN&&n%STEP===0){const c=score(full(session.got)).ranked[0].c;slam(LAYERS[n/STEP]);Snd.level(n/STEP);setTimeout(()=>Egg.shake(1.6),500);
+    echo=["По скорлупе побежала первая трещина.",FEEL[c.el],"Внутри кто-то есть. Видишь силуэт?","Оно уже скребётся. Осталось четыре вопроса."][n/STEP-1]}
   quiz();
 }
 async function skip(){
@@ -386,7 +381,7 @@ function result(){
   if(!s.asNew)Team.setLast(res);
   if(!s.logged){s.logged=true;Stats.record(c,p);Run.save(true)}
   paintCol();root.style.setProperty("--c",c.col);
-  const st=stage(c,beads(z),1700);st.append(el("div",{className:"scan"}));
+  const st=stage(c,beads(z),900);st.classList.add("born");
   const o=strong(z),side=i=>z[i]>0?[TRAITS[i][2],TRAITS[i][3],TRAITS[i][4]]:[TRAITS[i][1],TRAITS[i][5],TRAITS[i][6]],join=joinBox(res,s.invite);
   const pg=el("div",{className:"page"},panel(
     st,el("h1",{className:"name"},c.n),el("p",{className:"mid"},tag(c)),el("p",{className:"pct"},el("b",{},p+"%"),"совпадение"),
@@ -417,6 +412,99 @@ function duel(my,vs){
   show("page",el("div",{className:"page"},panel(el("h2",{className:"mid"},"Ты и друг"),pairView({z:my.z,h:CHARS.indexOf(c),name:"Ты"},{z:vs.z,h:CHARS.indexOf(byId(vs.id)),name:"Друг"}),
     el("div",{className:"row"},btn("btn main","Отправить другу мою сущность",()=>shareMe(c,my.p,my.z,out)),btn("btn","Собрать компанию",()=>form(null)),out,el("div",{className:"mid"},btn("link","На главную",home))))));Scene.to(.2);
 }
+// ——— яйцо: реагирует на каждый ответ, трескается по дороге и вылупляется в конце ———
+const SHELL="M50 6C73 6 88 42 88 66c0 24-17 38-38 38S12 90 12 66C12 42 27 6 50 6z";
+const CRACKS=["M50 6l-5 13 8 7-5 11","M88 58l-13 3-5-8-11 5","M14 58l12 5 4-8 10 7-3 9","M48 37l9 8-7 9 10 8-5 10","M40 104l4-13-8-6 8-9M70 97l-6-10 7-7"];
+function eggSvg(){
+  const d=document.createElement("div");d.className="egg";
+  d.innerHTML=`<svg viewBox="0 0 100 110" aria-hidden="true"><defs><clipPath id="eggc"><path d="${SHELL}"/></clipPath></defs><path class="aura" d="${SHELL}"/><g clip-path="url(#eggc)"><path class="b" d="${SHELL}"/><path class="s" d="M8 72q11-9 21 0t21 0 21 0 21 0v40H8z"/><circle class="d" cx="32" cy="50" r="7"/><circle class="d" cx="68" cy="36" r="5"/><circle class="d" cx="60" cy="60" r="9"/><path class="sh" d="M88 40c4 40-14 58-52 62 40 12 66-6 60-50z"/></g><path class="hl" d="M31 33c3-8 7-13 12-16"/>${CRACKS.map(c=>`<path class="k" d="${c}"/>`).join("")}<path class="o" d="${SHELL}"/></svg>`;
+  return d;
+}
+const KNOCK=["Тук-тук. Внутри притихли.","Оттуда постучали в ответ.","Оно перевернулось на другой бок.","Кажется, там хихикают.","Оно тёплое. Не урони.","Там кто-то зевнул.","Ещё рано. Но ему приятно."];
+const FEEL={fire:"Оно горячее, как чашка чая.",storm:"Оно искрит. Волосы встают дыбом.",light:"Оно светится, если накрыть ладонями.",water:"Внутри шумит прибой.",stone:"Оно тяжёлое, как валун.",ice:"На скорлупе проступил иней.",wind:"Оно почти ничего не весит.",void:"В скорлупе отражаются звёзды, которых здесь нет."};
+// что ответ добавил характеру: коротко и без оценки
+const ADD={T:["без спешки","скорость"],W:["колючки","тепло"],B:["свобода","свои люди"],A:["дзен","высота"],R:["чутьё","холодный ум"],S:["толпа","тишина"],O:["хаос","порядок"],H:["всерьёз","шутка"],M:["сумерки","свет"],C:["мурашки","спокойствие"],I:["земля","фантазия"],F:["броня","чуткость"]};
+const added=w=>{let b=0;w.forEach((v,i)=>{if(Math.abs(v)>Math.abs(w[b]))b=i});return w[b]?ADD[LET[b]][w[b]>0?1:0]:""};
+const Egg=(()=>{
+  let box=null,egg=null;
+  const play=(n,k,o)=>{if(!RM&&n&&n.animate)n.animate(k,o)};
+  const shake=(p=1)=>play(egg,[{transform:"none"},{transform:`rotate(${-9*p}deg) translateY(-2px)`},{transform:`rotate(${8*p}deg)`},{transform:`rotate(${-5*p}deg) translateY(-1px)`},{transform:"none"}],{duration:460,easing:"ease-out"});
+  const gulp=()=>play(egg,[{transform:"none"},{transform:"scale(1.2,.84)"},{transform:"scale(.9,1.14) translateY(-4px)"},{transform:"none"}],{duration:420,easing:"ease-out"});
+  return{
+    make(host){box=host;egg=eggSvg();egg.append(el("div",{className:"in-egg"}));const b=el("button",{type:"button",className:"eggbtn",tabIndex:-1,"aria-hidden":"true",onclick:()=>{shake(1.3);Snd.knock();echoNow(KNOCK[Math.random()*KNOCK.length|0])}},egg);host.append(b)},
+    // n — ответов дано; leader — кто сейчас впереди
+    set(n,leader){
+      if(!egg||!egg.isConnected)return;const lay=Math.min(5,Math.floor(n/STEP));egg.dataset.l=lay;
+      egg.querySelectorAll(".k").forEach((p,i)=>p.classList.toggle("on",i<lay));
+      if(leader&&n>=STEP*2){const e=elOf(leader);egg.style.setProperty("--g",e[2])}else egg.style.removeProperty("--g");
+      const s=egg.querySelector(".in-egg");if(lay<3)return s.replaceChildren();
+      if(s.dataset.id!==leader.id||!s.firstChild){s.dataset.id=leader.id;s.replaceChildren(el("img",{alt:"",src:`ents/big/${leader.id}.webp`}))}
+    },
+    shake,gulp,at(){const r=egg&&egg.isConnected&&egg.getBoundingClientRect();return r&&r.width&&r.bottom>0?[r.left+r.width/2,r.top+r.height/2]:null}
+  };
+})();
+// ответ летит в яйцо
+function feed(node,e,w){
+  const to=Egg.at(),r=node.getBoundingClientRect(),x=e&&e.clientX?e.clientX:r.left+r.width/2,y=e&&e.clientY?e.clientY:r.top+r.height/2,t=added(w);
+  if(RM||!to)return;
+  const go=(n,d,dl,arc)=>{n.style.left=x+"px";n.style.top=y+"px";document.body.append(n);const dx=to[0]-x,dy=to[1]-y;
+    n.animate([{transform:"translate(-50%,-50%) scale(.4)",opacity:0},{transform:`translate(calc(-50% + ${dx*.12+arc}px),calc(-50% + ${dy*.12-26}px)) scale(1.1)`,opacity:1,offset:.28},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.25)`,opacity:.9}],{duration:d,delay:dl,easing:"cubic-bezier(.5,.05,.6,1)",fill:"both"}).onfinish=()=>n.remove()};
+  if(t)go(el("span",{className:"chip","aria-hidden":"true"},"+ "+t),620,0,0);
+  for(let i=0;i<3;i++)go(el("i",{className:"orb",style:`background:${["#d7ff3e","#ff4c9a","#56e4ff"][i]}`}),500+i*70,40*i,(i-1)*46);
+  setTimeout(Egg.gulp,560);
+}
+// новый уровень: слово пролетает поперёк экрана
+function slam(word){
+  if(RM)return;const s=el("div",{className:"slam","aria-hidden":"true"},el("b",{},word));document.body.append(s);setTimeout(()=>s.remove(),1150);
+}
+// конфетти цвета сущности
+function confetti(cols,n=70){
+  if(RM)return;const b=el("div",{className:"conf","aria-hidden":"true"}),W=innerWidth,H=innerHeight;
+  for(let i=0;i<n;i++){const s=el("i",{style:`background:${cols[i%cols.length]};left:${W/2}px;top:${H*.36}px;width:${5+Math.random()*7}px;height:${8+Math.random()*9}px`}),a=Math.random()*6.283,d=(.25+Math.random()*.75)*Math.min(W,760)*.6,x=Math.cos(a)*d,y=Math.sin(a)*d*.7-H*.12;b.append(s);
+    s.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${x}px,${y}px) rotate(${300*Math.random()}deg)`,opacity:1,offset:.35,easing:"cubic-bezier(.3,0,.8,.6)"},{transform:`translate(${x*1.15}px,${y+H*.75}px) rotate(${900*Math.random()}deg)`,opacity:.2}],{duration:1500+Math.random()*1000,easing:"cubic-bezier(.05,.8,.3,1)",fill:"forwards"})}
+  document.body.append(b);setTimeout(()=>b.remove(),2700);
+}
+// ——— финал: яйцо надо раскрыть самому, три удара ———
+function hatch(done){
+  const c=score(full(session.got)).ranked[0].c;let n=0,over=false,t=0;
+  if(RM)return done();
+  root.style.setProperty("--c",c.col);
+  const egg=eggSvg(),say=el("p",{className:"hsay","aria-live":"polite"},"Оно готово. Постучи"),b=el("button",{type:"button",className:"hegg","aria-label":"Постучать по яйцу"},egg),dots=el("div",{className:"hdots","aria-hidden":"true"},el("i"),el("i"),el("i"));
+  egg.style.setProperty("--g",elOf(c)[2]);egg.dataset.l=5;egg.querySelectorAll(".k").forEach((p,i)=>p.classList.toggle("on",i<2));
+  show("hatch",el("div",{className:"hatch"},say,b,dots));Scene.to(.05);b.focus({preventScroll:true});new Image().src=`ents/big/${c.id}.webp`;
+  const at=session,mine=()=>session===at&&document.body.dataset.view==="hatch";
+  const hit=()=>{
+    if(over||!mine())return;n++;clearTimeout(t);dots.children[n-1].className="on";sparks(b,null);Snd.crack(n);if(navigator.vibrate)try{navigator.vibrate(12*n)}catch(e){}
+    egg.querySelectorAll(".k").forEach((p,i)=>p.classList.toggle("on",i<2+n));egg.style.setProperty("--heat",n/3);
+    egg.animate([{transform:"none"},{transform:`rotate(${-7*n}deg) scale(1.05)`},{transform:`rotate(${7*n}deg)`},{transform:`rotate(${-4*n}deg)`},{transform:"none"}],{duration:420});
+    if(n<3){say.textContent=n===1?"Ещё!":"И ещё разок";t=setTimeout(hit,4500);return}
+    over=true;say.textContent="";b.classList.add("burst");Snd.fanfare();
+    setTimeout(()=>{if(!mine())return;const f=el("div",{className:"flash"});document.body.append(f);setTimeout(()=>f.remove(),800);done();confetti([c.col,elOf(c)[2],"#ffffff","#d7ff3e"])},430);
+  };
+  b.onclick=hit;t=setTimeout(hit,7000); // не постучали — раскроется само
+}
+// ——— гость: бумажный журавлик с предсказанием ———
+const LUCK=["Сегодня тебе простят одну глупость. Выбери хорошую.","Кто-то прямо сейчас пересказывает твою шутку.","Носок найдётся. Не тот, но найдётся.","Ответ, который ты ищешь, уже в черновиках.","Скоро тебя похвалят, и ты не будешь знать, куда деть руки.","Звёзды советуют выпить воды.","Впереди день, когда всё получится с первого раза. Почти всё.","Тебя вспоминают чаще, чем ты думаешь.","Сегодня можно не быть полезным.","Кот из соседнего дома на твоей стороне."];
+function crane(p){
+  const b=el("button",{type:"button",className:"crane",tabIndex:-1,"aria-hidden":"true",onclick:e=>{sparks(b,e);Snd.pluck(9);echoNow("Предсказание: "+low(LUCK[Math.random()*LUCK.length|0]));b.remove()}});
+  b.innerHTML='<svg viewBox="0 0 70 50"><path d="M4 20l22 6 10-24 6 24 24-10-18 18-10 12-10-8z"/><path class="f" d="M26 26l16 0-4 20M36 2l-10 24 12 8M42 26l6 8"/></svg>';
+  p.append(b);b.addEventListener("animationend",e=>{if(e.target===b)b.remove()});
+}
+// ——— звук: по умолчанию выключен. Каждый ответ берёт следующую ноту ———
+const Snd=(()=>{
+  let ax=null,on=!!mem.get("nq_snd",0);const N5=[0,3,5,7,10];
+  const hz=i=>220*Math.pow(2,(N5[i%5]+12*Math.floor(i/5))/12);
+  const ctx=()=>{if(!on)return null;try{ax=ax||new (window.AudioContext||window.webkitAudioContext)();if(ax.state==="suspended")ax.resume();return ax}catch(e){return null}};
+  const tone=(f,at=0,len=.5,v=.12,type="triangle")=>{const c=ctx();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g).connect(c.destination);o.start(t);o.stop(t+len+.02)};
+  return{on:()=>on,toggle(){on=!on;mem.set("nq_snd",on?1:0);if(on){tone(hz(5));tone(hz(8),.09)}return on},
+    pluck:i=>{tone(hz(i));tone(hz(i)*2,.02,.3,.04,"sine")},level:i=>[0,2,4,5].forEach((k,j)=>tone(hz(i+k),j*.07,.6)),
+    knock:()=>{tone(150,0,.09,.2,"sine");tone(130,.11,.09,.16,"sine")},crack:n=>{tone(90+n*30,0,.12,.25,"square");tone(hz(4+n*2),.04,.5)},fanfare:()=>[0,2,3,5,7,10].forEach((k,j)=>tone(hz(5+k),j*.075,.9,.11))};
+})();
+const sndBtn=()=>{
+  const b=el("button",{type:"button",className:"snd",onclick:()=>{Snd.toggle();paint()}}),paint=()=>{const on=Snd.on();b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Выключить звук":"Включить звук");b.title=on?"Выключить звук":"Включить звук";
+    b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="${on?"M15 9a4.500 4.500 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11":"M15.500 9.500l5 5M20.500 9.500l-5 5"}"/></svg>`};
+  paint();return b;
+};
 // ——— рисунки для вопросов с картинками ———
 const ART={
  weather:[
