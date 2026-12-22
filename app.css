@@ -574,3 +574,32 @@ details>div{padding:2px 16px 18px}
 @media (max-width:520px){.qpair{grid-template-columns:1fr}.qpair>div+div{border-left:0;border-top:1.5px solid var(--line)}.tl li{grid-template-columns:1fr;gap:2px}.need{grid-template-columns:92px 1fr}}
 .yact{--s:clamp(84px,18vw,116px);width:var(--s);margin-left:calc(var(--s)/-2)}.few .yact{--s:clamp(108px,24vw,138px)}
 @media (max-width:600px){.yard{height:250px}.many .yact b{opacity:0}.many .yact.on b{opacity:1;z-index:2;background:#0c0922cc;max-width:120px}.many .yact.on.sel b{background:var(--acid)}}
+
+/* ——— двор 2: наша улица, вещи, погода ——— */
+.yard{height:clamp(300px,46vw,370px);background:#1b1246}
+.ysky{position:absolute;inset:0;background:radial-gradient(circle at 24% 16%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 63% 9%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 84% 24%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 44% 28%,#cfc4ff 0 1px,transparent 1.6px),linear-gradient(#160e3c,#40226f 60%,#7a3480)}
+.ycity{position:absolute;left:50%;width:118%;max-width:none;transform:translateX(-50%);bottom:0;margin-bottom:-6.5%;pointer-events:none;-webkit-user-drag:none}
+.ylights{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 20% 78%,#ff4c9a88,transparent 34%),radial-gradient(circle at 80% 78%,#56e4ff88,transparent 34%),radial-gradient(circle at 50% 30%,#d7ff3e55,transparent 40%)}
+.disco .ylights{animation:disco .8s steps(2,jump-none) infinite alternate}@keyframes disco{from{opacity:.25;transform:scaleX(1)}to{opacity:1;transform:scaleX(-1)}}
+.petal{position:absolute;left:12%;top:-12px;width:9px;height:7px;border-radius:70% 10% 70% 10%;background:#ff9ac6;opacity:.9;pointer-events:none;animation:petal 9s linear infinite}
+.petal:nth-of-type(2){left:34%;animation-duration:12s;animation-delay:-4s}.petal:nth-of-type(3){left:58%;animation-duration:10s;animation-delay:-7s}.petal:nth-of-type(4){left:77%;animation-duration:13s;animation-delay:-2s}.petal:nth-of-type(5){left:90%;animation-duration:11s;animation-delay:-9s}
+@keyframes petal{to{transform:translate3d(-90px,400px,0) rotate(560deg)}}
+.yrain{position:absolute;inset:-60px 0 0;z-index:90;opacity:0;pointer-events:none;background:repeating-linear-gradient(98deg,transparent 0 13px,#a9d8ff66 13px 14.5px,transparent 14.5px 29px);-webkit-mask:repeating-linear-gradient(#000 0 16px,transparent 16px 30px);mask:repeating-linear-gradient(#000 0 16px,transparent 16px 30px);transition:opacity .3s}
+.rainy .yrain{opacity:1;animation:yrain .22s linear infinite}@keyframes yrain{to{transform:translate3d(-8px,60px,0)}}
+.rainy .ysky,.rainy .ycity{filter:brightness(.72)}
+.yact{bottom:44px;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}.yact.held{cursor:grabbing}
+.ytap{animation:breath 3.2s ease-in-out infinite}@keyframes breath{50%{transform:scale(1.015,.975)}}
+.yact b{text-shadow:0 1px 4px #0c0922,0 0 3px #0c0922}
+.ything{position:absolute;left:0;bottom:44px;z-index:14;pointer-events:none;will-change:transform}.ything svg,.ywear svg{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.ywear{position:absolute;left:-22%;bottom:62%;width:144%;pointer-events:none;animation:ybub .25s ease-out}
+.ycomet{position:absolute;right:8%;top:8%;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fff,#fff0);pointer-events:none;animation:comet 1.3s ease-in forwards}@keyframes comet{0%{opacity:0;transform:rotate(-24deg) translateX(60px)}20%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(-420px)}}
+.toys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.toy{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:66px;padding:7px 2px 6px;background:var(--raise);font-size:13.5px;font-weight:600;line-height:1.1;text-align:center;color:var(--dim)}
+.toy svg{width:30px;height:28px;flex:none}.toy:active{background:#3a2d78}
+@media (hover:hover){.toy:hover{background:#251b4b;color:var(--ink)}}
+@media (max-width:600px){.yard{height:310px}.ycity{width:150%;margin-bottom:-36%}}
+@media (max-width:400px){.toy{font-size:12px}}
+.yfoot{min-height:78px;align-items:flex-start}
+.yside{flex:none;display:grid;justify-items:end;gap:2px;max-width:44%;text-align:right}.ycount{font-size:13px;color:var(--dim);line-height:1.25}
+.rainy .yact:not(.on) b{opacity:0}
+.yard,.toys{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
