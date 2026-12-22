@@ -247,10 +247,10 @@ function home(){
         el("ol",{className:"steps"},
           el("li",{},el("h3",{},"Узнай свою"),el("p",{},`${LEN} вопросов, около четырёх минут. Если вопрос не про тебя, его можно заменить.`)),
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
-          el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
+          el("li",{},el("h3",{},"Смотрите, что будет"),el("p",{},"Кто проспит, кто всех разбудит, как вы переживёте поход и зомби, и что устроят ваши сущности во дворе.")))),
       isOpen()?el("div",{id:"all"},panel(el("h2",{},`${CHARS.length} сущности, 9 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid))
         :panel(el("h2",{},`${CHARS.length} сущности. Одна из них твоя`),el("p",{},"Имена, характеры и 3D откроются после теста. Так никто не подгонит ответы под того, кто понравился."),wall(),el("div",{className:"row"},btn("btn main","Узнать свою",openMe))),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.8"))));
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.9"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function seeAll(){Run.clear();home();const p=$("all");if(p)p.scrollIntoView({block:"start"})}
@@ -261,7 +261,7 @@ function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(nul
 let session={got:[]};
 const qById=findQ,full=g=>g.map(([id,a])=>({q:qById(id),a})),done=g=>g.filter(x=>x[1]>=0).length;
 const Run=(()=>{
-  const K="nq_run",ver="34."+POOL.length;
+  const K="nq_run",ver="39."+POOL.length;
   const ss=(v)=>{try{if(v===undefined)return sessionStorage.getItem(K);v===null?sessionStorage.removeItem(K):sessionStorage.setItem(K,v)}catch(e){return null}};
   return{
     save(end){mem.set(K,{...session,v:ver,done:!!end,ts:Date.now()});ss(location.search||"-")},
@@ -302,7 +302,7 @@ function quiz(){
   askedAt=performance.now();
   // 3D готовим заранее, пока человек читает последние вопросы: иначе телефон замирает, когда сущность появляется
   if(!RM&&n>=LEN-5)load3D().catch(()=>{});
-  if(!RM&&n>=LEN-2)setTimeout(()=>{if(!busy&&document.body.dataset.view==="quiz")load3D().then(E=>{if(!E.ok())return;const L=score(full(session.got)).ranked;for(const r of L.slice(0,q.kind==="trace"?3:2))E.ready(r.c.id)}).catch(()=>{})},900);
+  if(!RM&&n>=LEN-2)setTimeout(()=>{if(!busy&&document.body.dataset.view==="quiz")load3D().then(async E=>{if(!await E.warm())return;const L=score(full(session.got)).ranked;for(const r of L.slice(0,q.kind==="trace"?3:2))E.ready(r.c.id)}).catch(()=>{})},900);
 }
 const optBtn=(cls,i,...kids)=>el("button",{type:"button",className:cls+(was===i?" was":""),onclick:e=>answer(i,e.currentTarget,e)},...kids);
 const options=q=>el("div",{className:q.kind==="fast"?"opts tiles4":"opts"},q.opts.map((o,i)=>optBtn("opt",i,o.t)));
@@ -324,15 +324,15 @@ const echoNow=t=>{const e=document.querySelector(".echo");if(e)e.replaceChildren
 function signal(q){
   const HUE=["#7d8cff","#5fb8ff","#c9c2ea","#ff9ac4","#d7ff3e"],NS="http://www.w3.org/2000/svg",sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
   const E=q.ends,NAME=E?q.opts.map(o=>o.t):LAB;
-  const out=el("output",{},E?"Подвинь туда, где ты":"Насколько это про тебя?"),line=sv("path",{class:"live"}),rest=sv("path",{class:"rest"}),svg=sv("svg",{viewBox:"0 0 300 100",preserveAspectRatio:"none","aria-hidden":"true"});svg.append(rest,line);
+  const out=el("output",{},E?"Что ты чувствуешь? Двигай":"Насколько это про тебя?"),line=sv("path",{class:"live"}),rest=sv("path",{class:"rest"}),svg=sv("svg",{viewBox:"0 0 300 100",preserveAspectRatio:"none","aria-hidden":"true"});svg.append(rest,line);
   const knob=el("span",{className:"knob","aria-hidden":"true"}),inp=el("input",{type:"range",min:0,max:4,step:1,value:was==null?2:was,"aria-label":E?`${E[0]} или ${E[1]}`:q.text});
-  const go=btn("btn main","Дальше",()=>answer(+inp.value,go));go.disabled=true;
+  const go=btn("btn main","Дальше",()=>set?answer(+inp.value,go):pick(+inp.value));let set=false;go.setAttribute("aria-disabled","true"); // нажали, не двигая: сначала показываем, что значит середина
   const wave=el("div",{className:"wave"},svg,[0,1,2,3,4].map(i=>el("s",{style:`left:${10+i*20}%`,"aria-hidden":"true"})),knob,inp);
   const jump=i=>()=>{pick(i);to(i);inp.focus({preventScroll:true})},stops=E?el("div",{className:"ends","aria-hidden":"true"},E.map((t,i)=>el("button",{type:"button",className:"end",tabIndex:-1,onclick:jump(i*4)},t)))
     :el("div",{className:"stops","aria-hidden":"true"},LAB.map((t,i)=>el("button",{type:"button",className:"stop",tabIndex:-1,onclick:jump(i)},t)));
   let x=+inp.value,aim=x,ph=0,raf=0,last=0,drag=null; // x и aim: место ползунка от 0 до 4
   const paint=()=>{
-    const X=30+x*60,A=go.disabled?7:4+x*10,n=90;let d="";
+    const X=30+x*60,A=!set?7:4+x*10,n=90;let d="";
     for(let i=0;i<=n;i++){const u=i/n,px=u*X;d+=(i?"L":"M")+px.toFixed(1)+" "+(50+A*Math.pow(Math.sin(u*Math.PI),.7)*Math.sin(px*.21+ph)*(.72+.28*Math.sin(px*.067-ph*.6))).toFixed(1)}
     line.setAttribute("d",d);rest.setAttribute("d",`M${X.toFixed(1)} 50L300 50`);knob.style.left=X/3+"%";
   };
@@ -343,8 +343,8 @@ function signal(q){
   };
   const to=v=>{aim=v;if(RM){x=v;return paint()}if(!raf)raf=requestAnimationFrame(tick)};
   const pick=v=>{
-    if(go.disabled||v!==+inp.value){if(drag&&drag.touch&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
-    inp.value=v;go.disabled=false;out.textContent=NAME[v];inp.setAttribute("aria-valuetext",NAME[v]);
+    if(!set||v!==+inp.value){if(drag&&drag.touch&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
+    inp.value=v;set=true;go.removeAttribute("aria-disabled");out.textContent=NAME[v];inp.setAttribute("aria-valuetext",NAME[v]);
     sig.style.setProperty("--h",HUE[v]);sig.classList.add("set");[...stops.children].forEach((b,i)=>b.classList.toggle("on",E?(i?v>2:v<2):i===v));
   };
   const at=e=>{const r=wave.getBoundingClientRect();return Math.max(0,Math.min(4,((e.clientX-r.left)/r.width*100-10)/20))};
@@ -355,10 +355,10 @@ function signal(q){
     wave.classList.add("drag");if(on||!touch)move(e); // касание мимо ползунка может быть прокруткой: ждём, чем оно станет
   });
   wave.addEventListener("pointermove",e=>{if(drag&&e.pointerId===drag.id)move(e)});
-  const end=e=>{if(!drag||e.pointerId!==drag.id)return;if(e.type==="pointerup")move(e);drag=null;wave.classList.remove("drag");if(!go.disabled)to(+inp.value);if(e.type==="pointerup")inp.focus({preventScroll:true})};
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;if(e.type==="pointerup")move(e);drag=null;wave.classList.remove("drag");if(set)to(+inp.value);if(e.type==="pointerup")inp.focus({preventScroll:true})};
   wave.addEventListener("pointerup",end);wave.addEventListener("pointercancel",end);
   inp.addEventListener("input",()=>{pick(+inp.value);to(+inp.value)});
-  inp.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(go.disabled)pick(+inp.value);else go.click()}});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(!set)pick(+inp.value);else go.click()}});
   const sig=el("div",{className:"sig"},...(E?[stops,wave,out]:[out,wave,stops]),el("div",{className:"row"},go));
   if(was!=null)pick(was);paint();return sig;
 }
@@ -373,14 +373,15 @@ async function leave(at,ms){
   await wait(RM?0:150);return session===at&&document.body.dataset.view==="quiz";
 }
 async function answer(i,node,e){
-  if(busy)return;busy=true;const at=session,q=qById(session.cur);node.classList.add("picked");sparks(node,e);feed(node,e,q.opts[i].w);Snd.pluck(done(session.got)%5+Math.floor(done(session.got)/4));
+  if(busy)return;busy=true;const at=session,q=qById(session.cur);node.classList.add("picked");try{sparks(node,e);feed(node,e,q.opts[i].w);Snd.pluck(done(session.got)%5+Math.floor(done(session.got)/4))}catch(_){} // украшения не должны останавливать тест
+ 
   if(e&&e.isTrusted&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
   const quick=q.kind==="fast"&&performance.now()-askedAt<2600;if(!await leave(at,430))return;
   session.got.push([q.id,i]);session.cur=null;echo=q.opts[i].say;
   const n=done(session.got);
   if(quick)echo="Быстрее мысли. Засчитано.";
-  if(n<LEN&&n%STEP===0){const c=score(full(session.got)).ranked[0].c;slam(LAYERS[n/STEP]);Snd.level(n/STEP);setTimeout(()=>Egg.shake(1.6),500);
-    echo=["По скорлупе побежала первая трещина.",FEEL[c.el],"Внутри кто-то есть. Видишь силуэт?","Оно уже скребётся. Осталось четыре вопроса."][n/STEP-1]}
+  if(n<LEN&&n%STEP===0)try{const c=score(full(session.got)).ranked[0].c;slam(LAYERS[n/STEP]);Snd.level(n/STEP);setTimeout(()=>Egg.shake(1.6),500);
+    echo=["По скорлупе побежала первая трещина.",FEEL[c.el],"Внутри кто-то есть. Видишь силуэт?","Оно уже скребётся. Осталось четыре вопроса."][n/STEP-1]}catch(_){}
   quiz();
 }
 async function skip(){
@@ -559,7 +560,7 @@ function hatch(done){
   const egg=eggSvg(),say=el("p",{className:"hsay","aria-live":"polite"},"Оно готово. Постучи"),b=el("button",{type:"button",className:"hegg","aria-label":"Постучать по яйцу"},egg),dots=el("div",{className:"hdots","aria-hidden":"true"},el("i"),el("i"),el("i"));
   egg.style.setProperty("--g",elOf(c)[2]);egg.dataset.l=5;egg.querySelectorAll(".k").forEach((p,i)=>p.classList.toggle("on",i<2));
   show("hatch",el("div",{className:"hatch"},say,b,dots));Scene.to(.05);b.focus({preventScroll:true});new Image().src=`ents/big/${c.id}.webp`;
-  setTimeout(()=>load3D().then(E=>{if(E.ok())return E.ready(c.id).then(()=>{if(mine()&&!over)E.draw(c.id,beads(R.z),96,96,0,-.5,0,1)})}).catch(()=>{}),350); // собираем модель, пока яйцо дышит
+  setTimeout(()=>load3D().then(async E=>{if(await E.warm())return E.ready(c.id).then(()=>{if(mine()&&!over)E.draw(c.id,beads(R.z),96,96,0,-.5,0,1)})}).catch(()=>{}),350); // собираем модель, пока яйцо дышит
   const at=session,mine=()=>session===at&&document.body.dataset.view==="hatch";
   const hit=()=>{
     if(over||!mine())return;n++;clearTimeout(t);dots.children[n-1].className="on";sparks(b,null);Snd.crack(n);if(navigator.vibrate)try{navigator.vibrate(12*n)}catch(e){}
@@ -856,23 +857,78 @@ function pairView(a,b,f=pairFit(a,b)){
 
 // ——— карта связей ———
 function netMap(ms,fit,o={}){
-  const n=ms.length,free=n<o.size&&!o.closed?1:0,k=n+free,box=el("div",{className:"net"}),P=[...Array(k)].map((_,i)=>{const a=-Math.PI/2+(k===2?Math.PI/2:0)+i/k*2*Math.PI;return[50+Math.cos(a)*37,48+Math.sin(a)*(k===2?0:37)]});
-  if(k!==3&&k!==4)box.style.aspectRatio=k<3?"2/1":"5/6";
-  const f=v=>v.toFixed(2);let s=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`;
-  if(free)ms.forEach((_,i)=>{s+=`<line x1="${f(P[i][0])}" y1="${f(P[i][1])}" x2="${f(P[n][0])}" y2="${f(P[n][1])}" stroke-dasharray="3 7" style="--l:#54459a;--w:1.5"/>`});
-  const hi=fit.pairs[0]?.total,lo=fit.pairs[fit.pairs.length-1]?.total;
-  fit.pairs.forEach((p,q)=>{const v=fit.pairs.length<3?.7:(p.total-lo)/(hi-lo||1);s+=`<line class="draw" data-k="${p.i}-${p.j}" x1="${f(P[p.i][0])}" y1="${f(P[p.i][1])}" x2="${f(P[p.j][0])}" y2="${f(P[p.j][1])}" style="--w:${f(1.5+v*5)};--l:color-mix(in srgb,#ff4c9a ${Math.round(10+v*90)}%,#54459a);--d:${f(.15+q*.07)}s"/>`});
-  box.innerHTML=s+"</svg>";
-  if(n<=4)fit.pairs.forEach(p=>{const cross=n===4&&!free&&(p.j-p.i)===2,t=cross?(p.i?.34:.34):.5,b=btn("tie",p.total+"%",()=>o.pick(p));b.dataset.k=`${p.i}-${p.j}`;b.setAttribute("aria-label",`${who(p.a)} и ${who(p.b)}: ${p.total}%`);b.style.left=P[p.i][0]+(P[p.j][0]-P[p.i][0])*t+"%";b.style.top=P[p.i][1]+(P[p.j][1]-P[p.i][1])*t+"%";box.append(b)});
-  ms.forEach((m,i)=>{const c=ent(m),b=el("button",{type:"button",className:"node"+(m.uid===o.me?" me":"")+(m.slot===o.fresh?" new":""),style:`left:${P[i][0]}%;top:${P[i][1]}%;--k:${c.col}`,onclick:()=>open3D(c,ms.map(ent).filter((x,q,a)=>a.indexOf(x)===q))},el("span",{className:"ring"},pic(c)),el("b",{},who(m)),el("small",{},c.n));box.append(b)});
+  const n=ms.length,free=n<o.size&&!o.closed?1:0,k=n+free,H=k<3?50:k<5?100:120,box=el("div",{className:"net"}),P=[...Array(k)].map((_,i)=>{const a=-Math.PI/2+(k===2?Math.PI/2:0)+i/k*2*Math.PI;return[50+Math.cos(a)*37,48+Math.sin(a)*(k===2?0:37)]});
+  if(H!==100)box.style.aspectRatio=100+"/"+H;
+  const f=v=>v.toFixed(2),X=i=>P[i][0],Y=i=>P[i][1]*H/100-(k<3?3:4),svg=el("div",{className:"wires"});box.append(svg);
+  const hi=fit.pairs[0]?.total,lo=fit.pairs[fit.pairs.length-1]?.total,ties=[];
+  if(n<=4)fit.pairs.forEach(p=>{const cross=n===4&&!free&&(p.j-p.i)===2,t=cross?(p.i?.34:.34):.5,b=btn("tie",p.total+"%",()=>o.pick(p));b.setAttribute("aria-label",`${who(p.a)} и ${who(p.b)}: ${p.total}%`);b.style.left=X(p.i)+(X(p.j)-X(p.i))*t+"%";b.style.top=(Y(p.i)+(Y(p.j)-Y(p.i))*t)*100/H+"%";box.append(b);ties.push(b)});
+  // виды связей: без списка рисуем проценты, со списком стрелки
+  box.wire=(L,list)=>{
+    const c=L.c;let s=`<svg viewBox="0 0 100 ${H}" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0l10 5-10 5 2.5-5z" fill="${c}"/></marker></defs>`;
+    if(free)ms.forEach((_,i)=>{s+=`<line x1="${f(X(i))}" y1="${f(Y(i))}" x2="${f(X(n))}" y2="${f(Y(n))}" stroke-dasharray="3 7" style="--l:#54459a;--w:1.5"/>`});
+    const hit=(d,q)=>`<path class="hit" data-q="${q}" d="${d}"/>`;
+    if(!list)fit.pairs.forEach((p,q)=>{const v=fit.pairs.length<3?.7:(p.total-lo)/(hi-lo||1),d=`M${f(X(p.i))} ${f(Y(p.i))}L${f(X(p.j))} ${f(Y(p.j))}`;s+=`<path class="draw" pathLength="1" d="${d}" style="--w:${f(1.5+v*5)};--l:color-mix(in srgb,#ff4c9a ${Math.round(10+v*90)}%,#54459a);--d:${f(q*.05)}s"/>`+hit(d,q)});
+    else list.forEach((r,q)=>{const i=ms.indexOf(r.a),j=ms.indexOf(r.b),dx=X(j)-X(i),dy=Y(j)-Y(i),D=Math.hypot(dx,dy)||1,ux=dx/D,uy=dy/D,R=k<3?12:k<5?14:13,w=L.both?0:Math.min(9,D*.14),mx=X(i)+dx/2-uy*w,my=Y(i)+dy/2+ux*w,d=`M${f(X(i)+ux*R-uy*w*.35)} ${f(Y(i)+uy*R+ux*w*.35)}Q${f(mx)} ${f(my)} ${f(X(j)-ux*(R+1)-uy*w*.35)} ${f(Y(j)-uy*(R+1)+ux*w*.35)}`;
+      s+=`<path class="draw arr" pathLength="1" d="${d}" style="--w:3;--l:${c};--d:${f(q*.07)}s"${L.both?"":' marker-end="url(#ar)"'}/>${L.both?`<path d="M${f(mx-1)} ${f(my-5)}l4 0-2 4 3 0-6 7 1.5-5-3 0z" fill="#ffd23e" stroke="#0c0922" stroke-width=".7"/>`:RM?"":`<circle r="1.3" fill="#fff"><animateMotion dur="${f(2.2+q*.17)}s" repeatCount="indefinite" path="${d}"/></circle>`}`+hit(d,q)});
+    svg.innerHTML=s+"</svg>";ties.forEach(t=>t.hidden=!!list);
+    svg.querySelectorAll(".hit").forEach(h=>h.addEventListener("click",()=>{const x=(list||fit.pairs)[+h.dataset.q];o.pick(x.p||x)}));
+  };
+  box.wire({c:"#ff4c9a"});
+  ms.forEach((m,i)=>{const c=ent(m),b=el("button",{type:"button",className:"node"+(m.uid===o.me?" me":"")+(m.slot===o.fresh?" new":""),style:`left:${P[i][0]}%;top:${P[i][1]}%;--k:${c.col}`,onclick:()=>o.person?o.person(m):open3D(c,ms.map(ent).filter((x,q,a)=>a.indexOf(x)===q))},el("span",{className:"ring"},pic(c)),el("b",{},who(m)),el("small",{},c.n));box.append(b)});
   if(free)box.append(el(o.call?"button":"div",{className:"node",type:"button",onclick:o.call,style:`left:${P[n][0]}%;top:${P[n][1]}%`},el("span",{className:"pic free"},"+"),el("b",{},o.call?"Позвать":"Твоё место")));
   return box;
 }
 const pn=p=>`${who(p.a)} и ${who(p.b)}, ${p.total}%`;
 let pollT=0;
+// всё, что можно узнать о компании: карта с видами связей и вкладки
+function inside({ms,fit,size,me,fresh,call}){
+  const n=ms.length,rs=SCENES.map(S=>scene(ms,S)).sort((a,b)=>b.p-a.p),best=rs[0],worst=rs[rs.length-1],W=whoCards(ms),D=duos(fit),L0=LINES.map(L=>L.id==="spark"?{...L,both:1}:L),lines=L0.map(L=>L.id==="bond"?null:arrows(ms,fit,L));
+  rs.sort((a,b)=>(b.S.id==="walk")-(a.S.id==="walk")||b.p-a.p); // прогулка всегда первая, дальше от лучшего к рискованному
+  const two=(a,b)=>el("span",{className:"twop"},pic(ent(a)),pic(ent(b)));
+  const pair=p=>{
+    const rows=L0.flatMap((L,i)=>lines[i]?lines[i].filter(r=>r.p===p).map(r=>el("div",{style:`--k:${L.c}`},el("b",{},`${L.n}: ${who(r.a)} ${L.both?"и":"→"} ${who(r.b)}`),el("p",{},r.x))):[]),aw=D.filter(d=>d.p===p);
+    sheet(`${who(p.a)} и ${who(p.b)}`,pairView(p.a,p.b,p),aw.length?el("div",{className:"sec"},el("h3",{},"Награды пары"),aw.map(d=>el("p",{},el("b",{},d.t+". "),d.x))):null,rows.length?el("div",{className:"sec"},el("h3",{},"Линии между вами"),el("div",{className:"facts"},rows)):null);
+  };
+  const person=m=>{
+    const c=ent(m),i=strong(m.z)[0],up=m.z[i]>0,mine=fit.pairs.filter(p=>p.a===m||p.b===m),ot=p=>p.a===m?p.b:p.a,rest=ms.filter(x=>x!==m),wins=W.flat().filter(q=>q.m===m).sort((a,b)=>b.gap-a.gap).slice(0,4),role=fit.roles.find(r=>r[1]===m);
+    const card=(k,t,x)=>el("div",{style:`--k:${k}`},el("b",{},t),el("p",{},x));let lose=null;
+    if(rest.length>1){const d=rs.map(r=>[r.p-scene(rest,r.S).p,r]).sort((a,b)=>b[0]-a[0])[0];if(d[0]>3)lose=card("#ff8a3c","Без этого человека",`«${d[1].S.n}» упадёт с ${d[1].p} до ${d[1].p-d[0]}%.`)}
+    const s=sheet(who(m),el("div",{className:"vs one"},el("img",{src:`ents/big/${c.id}.webp`,alt:""})),el("p",{className:"mid"},el("b",{},c.n),role?`. Роль: ${low(role[0][0])}, ${role[0][2]}`:""),
+      el("div",{className:"facts"},card("var(--acid)","Суперсила",ABOUT[i][up?1:0]),card("var(--pink)","Обратная сторона",ABOUT[i][up?3:2]),mine[0]?card("var(--cyan)","Ближе всех",`${who(ot(mine[0]))}, ${mine[0].total}%. ${bond(mine[0].total)}.`):null,mine.length>1?card("#ff5a4a","Искрит чаще всего",`${who(ot(mine[mine.length-1]))}, ${mine[mine.length-1].total}%.`):null,lose),
+      wins.length?el("div",{className:"sec"},el("h3",{},"В этой компании первое место за"),el("ul",{className:"wins"},wins.map(q=>el("li",{},q.q)))):null,
+      el("div",{className:"row"},btn("btn","Рассмотреть в 3D",()=>open3D(c,ms.map(ent).filter((x,q,a)=>a.indexOf(x)===q)))));
+  };
+  const map=netMap(ms,fit,{size,me,fresh,pick:pair,person,call}),say=el("p",{className:"note mid"}),list=el("div",{className:"chips lines"});
+  const bar=(items,on,cur)=>{const b=el("div",{className:"filters"},items.map(([t,e],i)=>el("button",{type:"button",style:e?`--e:${e}`:"","aria-pressed":i===cur,onclick:x=>{[...b.children].forEach((q,j)=>q.setAttribute("aria-pressed",j===i));const t=x.currentTarget;b.scrollTo({left:t.offsetLeft-b.offsetLeft-b.clientWidth/2+t.offsetWidth/2,behavior:RM?"auto":"smooth"});on(i)}},t)));on(cur);return b};
+  const row=(p,t,s)=>el("button",{type:"button",className:"who",onclick:()=>pair(p)},two(p.a,p.b),el("span",{},t,el("small",{},s)));
+  const kinds=bar(L0.map(L=>[L.n,L.c]),i=>{
+    const L=L0[i],A=lines[i];map.wire(L,A);say.textContent=L.t;let head=null;
+    if(!A){const P=fit.pairs,r=p=>row(p,`${who(p.a)} и ${who(p.b)}`,`${p.total}%. ${bond(p.total)}`);if(P.length<4)list.replaceChildren(...P.map(r));else list.replaceChildren(r(P[0]),r(P[P.length-1]),el("details",{},el("summary",{},`Все связи: ${P.length}`),el("div",{className:"chips"},P.slice(1,-1).map(r))));return}
+    if(L.top&&n>2){const c=new Map();A.forEach(r=>{const h=L.from?r.a:r.b;c.set(h,(c.get(h)||0)+1)});const t=[...c].sort((a,b)=>b[1]-a[1])[0];if(t[1]>1&&t[1]*2>=n)head=el("p",{className:"lead2"},L.top+": ",el("b",{},who(t[0])))}
+    list.replaceChildren(...[head,...A.map(r=>row(r.p,`${who(r.a)} ${L.both?"и":"→"} ${who(r.b)}`,r.x))].filter(Boolean));
+  },0);
+  // вкладки
+  const hold=el("div",{className:"tab"});
+  const scen=()=>{const card=el("div",{className:"scen"});
+    const b=bar(rs.map(r=>[el("span",{},r.S.n," ",el("i",{},r.p+"%"))]),i=>{const r=rs[i],lines=story(ms,r),end=r.S.e[r.p>=72?0:r.p>=50?1:2];
+      card.replaceChildren(el("div",{className:"shead"},el("b",{className:"num"},r.p+"%"),el("div",{},el("h3",{},nice(r.p)),el("p",{className:"note"},r===best?"Лучшее, что вы можете сделать вместе":r===worst?"Самое рискованное из всего списка":r.S.n))),
+        el("ul",{className:"why"},r.good.slice(0,r.p>=50?3:1).map(g=>el("li",{className:"plus"},NEED[g.k][1])),r.bad.slice(0,r.p>=72?1:3).map(g=>el("li",{className:"minus"},NEED[g.k][2]))),
+        el("ol",{className:"tl"},lines.map(l=>el("li",{},el("time",{},l.t),el("p",{},l.A?tell(l.x,l.A,l.B):l.x)))),el("p",{className:"fin"},end),
+        r.bad.length?el("p",{className:"fix"},el("b",{},"Чтобы было круче. "),NEED[r.bad[0].k][3]):null)},0);
+    return[el("p",{className:"lead2"},"Лучше всего вам подойдёт: ",el("b",{},best.S.n),`, ${best.p}%. Рискованнее всего: `,el("b",{},worst.S.n),`, ${worst.p}%.`),b,card]};
+  const whoTab=()=>{const g=el("div",{className:"qs"});let k=0;const more=btn("btn","Ещё вопросы",()=>add()),add=()=>{W.slice(k,k+5).forEach(c=>g.append(el("div",{className:"qpair"},c.map(q=>el("div",{},pic(ent(q.m)),el("p",{},q.q,el("b",{},who(q.m))))))));k+=5;more.hidden=k>=W.length};add();return[g,el("div",{className:"row"},more)]};
+  const places=()=>{const g=el("div",{className:"rank"});return[bar(PLACES.map(p=>[p[0]]),i=>{const [t,k,a,b]=PLACES[i],Q=ladder(ms,k);g.replaceChildren(...Q.map((x,j)=>el("div",{style:`--k:${ent(x.m).col}`},el("i",{className:"pl"},j+1),pic(ent(x.m)),el("div",{},el("p",{},el("b",{},who(x.m)),el("span",{},placePct(x.v)+"%")),el("div",{className:"bar2"},el("i",{style:`width:${placePct(x.v)}%`})),j===0?el("small",{},x.v>0?a:"Первое место, но рекордов тут нет."):j===Q.length-1?el("small",{},x.v<0?b:"Последнее место, но и это много."):null))))},0),g]};
+  const duoTab=()=>{const t=n>3?bestTrio(ms,fit):null;return[el("div",{className:"chips"},D.map(d=>el("button",{type:"button",className:"who duoc",onclick:()=>pair(d.p)},two(d.p.a,d.p.b),el("span",{},d.t,el("small",{},el("b",{},`${who(d.p.a)} и ${who(d.p.b)}. `),d.x))))),t?el("p",{className:"lead2"},"Самая крепкая тройка: ",el("b",{},t.t.map(who).join(", ")),`, ${t.v}%.`):null]};
+  const roleTab=()=>{const G=glue(ms,fit),x=n<6&&isOpen()?missing(ms):null;return[el("div",{className:"asks"},fit.roles.map(([r,m])=>el("div",{},pic(ent(m)),el("span",{},el("b",{},`${who(m)}: ${low(r[0])}`),r[2])))),n>2?el("p",{className:"lead2"},"Всё держится на одном человеке: ",el("b",{},who(G[0].m)),". Связи отсюда самые крепкие."):null,el("p",{className:"lead2"},fit.top[1]),fit.lack!=null?el("p",{className:"lead2"},el("b",{},"Чего не хватает. "),HOLE[fit.lack]):null,
+      x&&x.v>0?el("div",{className:"need"},el("img",{src:`ents/big/${x.c.id}.webp`,alt:"",loading:"lazy"}),el("div",{},el("p",{className:"note"},"Вам бы пригодилась сущность"),el("h3",{},x.c.n),el("p",{},`«${x.up[1].S.n}» выросло бы с ${x.up[2].p} до ${x.up[1].p}%. Знаете кого-то похожего?`),call?btn("link","Позвать",call):null)):null]};
+  const nums=()=>[el("div",{className:"nums"},numbers(ms).map(([v,t])=>el("div",{},el("b",{},v),el("p",{},t)))),el("p",{className:"note",style:"margin-top:14px"},"Цифры шуточные, но считаются из ваших характеров.")];
+  const T=[["Если вместе",scen],["Кто из вас",whoTab],["Места",places],["Парочки",duoTab],["Роли",roleTab],["В цифрах",nums]];
+  const tabs=bar(T.map(t=>[t[0]]),i=>{view.tab=i;hold.replaceChildren(...T[i][1]().filter(Boolean))},Math.min(T.length-1,view.tab||0));tabs.classList.add("tabs");
+  return[el("div",{className:"sec"},el("h3",{},"Линии между вами"),kinds,map,say,list),el("div",{className:"sec"},el("h3",{},"Вы как компания"),tabs,hold)];
+}
 function openGroup(id,seen){setUrl("?t="+id);group(id,seen)}
 function group(id,seen,asNew){
-  view={group:id};root.style.setProperty("--c","#ff4c9a");
+  view={group:id,tab:view.group===id?view.tab:0};root.style.setProperty("--c","#ff4c9a");
   const host=el("div",{className:"page"}),SIZE=Team.size(id);show("page",host);Scene.to(.72);
   const alive=()=>host.isConnected&&view.group===id;
   const take=()=>{session={got:[],invite:id,asNew:!!asNew};startQuiz(true)};
@@ -886,28 +942,22 @@ function group(id,seen,asNew){
       const last=!asNew&&Team.last(),lc=last&&last.z&&byId(last.id);
       host.replaceChildren(panel(el("h2",{className:"mid"},asNew?"Место для друга":n===1?`${who(ms[0])} зовёт тебя`:"Тебя ждут свои"),
         el("p",{className:"mid big"},`Пройди тест, и увидишь, как ты сочетаешься ${n===1?"с этим человеком":"с каждым"}. Свободных мест: ${left}.`),
-        netMap(ms,fit,{size:SIZE,pick(){}}),
+        yard(ms),
         el("div",{className:"row"},lc?btn("btn main","Войти с моей сущностью: "+lc.n,()=>form(id)):null,btn(lc?"btn":"btn main",lc?"Пройти тест заново":`Пройти тест, ${LEN} вопросов`,take)),
+        netMap(ms,fit,{size:SIZE,pick(){}}),
         asNew?el("div",{className:"mid"},btn("link","Назад к компании",()=>group(id))):known(ms)));
       return;
     }
-    const slot=el("div",{className:"sec",id:"pair"}),rank=el("div",{className:"chips"}),map=netMap(ms,fit,{size:SIZE,me:Team.me(id),fresh,pick:p=>pick(p,true),call:left?call:null});
-    const pick=(p,scroll)=>{slot.replaceChildren(el("h3",{},`${who(p.a)} и ${who(p.b)}`),pairView(p.a,p.b,p));host.querySelectorAll("[data-k]").forEach(e=>{const on=e.dataset.k===`${p.i}-${p.j}`;e.classList.toggle("sel",on);if(e.tagName==="BUTTON")e.setAttribute("aria-pressed",on)});if(scroll)slot.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})};
-    fit.pairs.forEach((p,i)=>{const b=el("button",{type:"button",className:"who",onclick:()=>pick(p,true)},pic(ent(p.a)),pic(ent(p.b)),el("span",{},`${who(p.a)} и ${who(p.b)}`,el("small",{},`${p.total}%${i===0?", самая крепкая связь":i===fit.pairs.length-1?", здесь искрит сильнее всего":""}`)));rank.append(b)});
+    const all={ms,fit,size:SIZE,me:Team.me(id),fresh,call:left?call:null};
     const invite=left?el("div",{className:"row"},btn("btn main","Позвать в компанию",call),el("div",{className:"mid"},btn("link","Скопировать ссылку",()=>copy(Team.link(id),out)),btn("link","Пройти на этом устройстве",()=>group(id,0,true))),out,el("p",{className:"note mid"},n>1?`Ещё ${left} ${plural(left,"место","места","мест")}. Ссылка одна на всех, место занимает тот, кто прошёл тест.`:"Отправь ссылку в общий чат. Она одна на всех, а место занимает тот, кто прошёл тест. Страница обновится сама.")):null;
-    host.replaceChildren(...[
-      n===1?panel(el("h2",{className:"mid"},"Твоя компания открыта"),map,invite):
-      panel(el("p",{className:"mid note"},mine?"Ваша компания":"Компания собрана"),el("h2",{className:"mid"},`«${fit.top[0]}»`),el("div",{className:"score",style:"margin-top:10px"},fit.total+"%"),el("p",{className:"mid"},bandT(fit.total)),map,invite||el("div",{className:"row"},btn("btn main","Поделиться картой",call),out),
-        slot,
-        el("div",{className:"sec"},el("h3",{},"Кто из вас"),el("div",{className:"asks"},fit.ask.map(a=>el("div",{},pic(ent(a.m)),el("span",{},a.q,el("b",{},who(a.m))))))),
-        el("div",{className:"sec"},el("h3",{},"Роли"),el("div",{className:"asks"},fit.roles.map(([r,m])=>el("div",{},pic(ent(m)),el("span",{},el("b",{},`${who(m)}: ${low(r[0])}`),r[2]))))),
-        n>2?el("div",{className:"sec"},el("h3",{},"Все связи"),n>3?el("p",{},`Крепче всего: ${pn(fit.pairs[0])}. Искрит сильнее всего: ${pn(fit.pairs[fit.pairs.length-1])}.`):null,n>3?el("details",{},el("summary",{},`Показать все ${fit.pairs.length}`),el("div",{},rank)):rank):null,
-        el("div",{className:"sec"},el("h3",{},"На что вы способны вместе"),el("p",{},fit.top[1]),fit.lack!=null?el("p",{className:"pp"},el("b",{},"Чего не хватает. "),HOLE[fit.lack]):null),
-        ms.some(m=>m.t)?el("p",{className:"note",style:"margin-top:18px"},"Кто-то проходил прежний короткий тест, поэтому цифры примерные."):null,
-        mine?null:el("div",{style:"margin-top:26px"},known(ms)),
-        el("div",{className:"foot",style:"margin-top:26px"},mine?null:btn("link","Собрать свою компанию",()=>{const l=Team.last();l&&l.z?form(null):alone()}),btn("link","Новая компания",()=>form(null)),btn("link","На главную",home)))].filter(Boolean));
-    if(!mine)host.querySelectorAll(".foot .link")[1].remove();
-    if(n>1){const my=mine&&fit.pairs.find(p=>p.a===mine||p.b===mine);pick(my||fit.pairs[0])}
+    const foot=el("div",{className:"foot",style:"margin-top:26px"},mine?null:btn("link","Собрать свою компанию",()=>{const l=Team.last();l&&l.z?form(null):alone()}),mine?btn("link","Новая компания",()=>form(null)):null,btn("link","На главную",home));
+    host.querySelector(".ywrap")?.end();
+    if(n===1)host.replaceChildren(panel(el("h2",{className:"mid"},"Твоя компания открыта"),yard(ms),netMap(ms,fit,{...all,pick(){}}),invite,foot));
+    else host.replaceChildren(panel(el("p",{className:"mid note"},mine?"Ваша компания":"Компания собрана"),el("h2",{className:"mid"},`«${fit.top[0]}»`),el("div",{className:"score",style:"margin-top:10px"},fit.total+"%"),el("p",{className:"mid"},bandT(fit.total)),
+      yard(ms),invite||el("div",{className:"row"},btn("btn main","Поделиться компанией",call),out),
+      ...inside(all),
+      ms.some(m=>m.t)?el("p",{className:"note",style:"margin-top:18px"},"Кто-то проходил прежний короткий тест, поэтому цифры примерные."):null,
+      mine?null:el("div",{style:"margin-top:26px"},known(ms)),foot));
     if(mine&&left)poll(n);
   };
   const known=ms=>el("details",{},el("summary",{},"Я уже в этой компании"),el("div",{},el("p",{},"Так бывает, если открыть ссылку в другом браузере. Выбери себя, второе место не займётся."),el("div",{className:"chips"},ms.map(m=>el("button",{type:"button",className:"who",onclick:()=>{Team.setMe(id,m.uid);group(id)}},pic(ent(m)),el("span",{},who(m),el("small",{},ent(m).n)))))));
@@ -939,6 +989,350 @@ function joinBox(r,id){
 function form(id){
   const r=Team.last(),c=byId(r.id);view={};session.asNew=false;root.style.setProperty("--c",c.col);
   show("page",el("div",{className:"page"},panel(stage(c,beads(r.z)),el("h2",{className:"mid"},`${c.n}, ${r.p}%`),el("div",{className:"sec"},joinBox(r,id)),el("div",{className:"foot",style:"margin-top:14px"},btn("link","Пройти тест заново",()=>{session={got:[],invite:id};startQuiz(true)}),btn("link","Назад",()=>id?group(id):home())))));Scene.to(.4);
+}
+
+// ——— компания изнутри: связи, сценарии, «кто из вас», парочки и цифры ———
+// Всё считается из двенадцати черт каждого. Случайности нет: у всех участников на экране одно и то же.
+const AX="TWBARSOHMCIF",mean=a=>a.reduce((s,x)=>s+x,0)/a.length,sdev=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const keyOf=k=>k.match(/[A-Z][+-]/g).map(x=>[AX.indexOf(x[0]),x[1]==="+"?1:-1]);
+const sc=(m,k)=>{const a=keyOf(k);return a.reduce((s,[i,d])=>s+m.z[i]*d,0)/Math.sqrt(a.length)};
+const hashOf=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const seedOf=ms=>hashOf(ms.map(m=>m.h+":"+m.z.map(x=>x.toFixed(1)).join()).join("|"));
+// имя всегда в именительном падеже: ники не склоняются
+const tell=(t,A,B)=>t.split(/(\{[AB]\})/).filter(Boolean).map(x=>x==="{A}"?el("b",{},who(A)):x==="{B}"?el("b",{},who(B)):x);
+
+// чего требует ситуация: как считать, почему хорошо, почему плохо, что поможет
+const peak=(k,a=.6,b=2.6)=>ms=>lim((Math.max(...ms.map(m=>sc(m,k)))+a)/b,0,1),avg=k=>ms=>lim((mean(ms.map(m=>sc(m,k)))+1.4)/2.8,0,1),even=i=>ms=>1-lim((sdev(ms.map(m=>m.z[i]))-.35)/1.5,0,1);
+const NEED={
+ start:[peak("T+S-"),"Есть кому сказать «поехали».","Все ждут, что начнёт кто-то другой.","Назначьте того, кто говорит «поехали», и слушайтесь его один день."],
+ plan:[peak("O+R+"),"Есть человек с планом, и план рабочий.","Плана нет ни у кого.","Потратьте десять минут на план. Один лист, три пункта."],
+ calm:[avg("C+"),"Когда всё идёт не так, вы не паникуете.","Тревога у вас общая и передаётся быстро.","Договоритесь: волнуемся пять минут, потом делаем."],
+ warm:[avg("W+"),"Вы бережёте друг друга.","Скажут прямо, а обидятся потом.","Перед «я просто честно» посчитайте до трёх."],
+ laugh:[peak("H+"),"Есть кому рассмешить всех в плохую минуту.","Шуток маловато, и разговоры быстро становятся серьёзными.","Возьмите с собой колонку и самую глупую настолку."],
+ light:[avg("M+"),"Настроение держится почти само.","Если станет грустно, то сразу всем.","Закончите раньше, чем устанете."],
+ loyal:[avg("B+"),"Своих вы не бросаете.","Каждый легко уйдёт по своим делам.","Сразу договоритесь, когда встречаетесь снова."],
+ ideas:[peak("I+"),"Идей хватит на весь двор.","Новое придумать некому.","Берите чужую идею и меняйте одну деталь."],
+ care:[peak("W+F+"),"Кто-то обязательно заметит, если тебе плохо.","О том, что устали, придётся говорить вслух.","Раз в час спрашивайте друг друга: «Ты как?»"],
+ tempo:[even(0),"Вы живёте в одном темпе.","Одни уже бегут, другие ещё обуваются.","Тем, кто собирается долго, называйте время на полчаса раньше."],
+ space:[even(5),"Тишины и людей всем нужно одинаково.","Одним мало людей, другим их уже слишком много.","Разрешите уходить без объяснений. И возвращаться тоже."],
+ order:[even(6),"На порядок вы смотрите одинаково.","У одних список, у других «само как-нибудь».","Поделите дела сразу, пока никто не обиделся."],
+ want:[avg("A+"),"Вам всем это надо, и никто не тащит в одиночку.","Хочется, но не настолько, чтобы вставать рано.","Поставьте маленькую цель на одну неделю."],
+ lead:[ms=>[.6,1,.4,.15,0,0,0][ms.filter(m=>sc(m,"A+W-")>.75).length],"Командует кто-то один, и всех это устраивает.","С главным не определились.","Меняйте главного каждый час. Серьёзно, это работает."]
+};
+// время, чья это черта, что будет, если такой человек есть, что будет, если такого нет, и второй участник
+const SCENES=[
+ {id:"walk",n:"Гуляем весь день",w:{start:2,tempo:2,warm:2,laugh:2,space:2,light:1},k:[.585,.108],b:[
+  ["11:00","O+T+","{A} уже на месте и ждёт всех с кофе.","Договорились на одиннадцать. На месте никого."],
+  ["11:40","O-T-","{A} пишет «выезжаю». На фоне шумит душ.","Все в сборе почти вовремя. Это подозрительно."],
+  ["12:30","S-T+","{A} сворачивает не туда, и так находится лучшее место дня.","Полчаса решаете, куда идти. Побеждает ближайшая лавочка."],
+  ["14:00","H+","{A} шутит, {B} смеётся так, что оборачивается вся улица.","Разговор становится серьёзным. И неожиданно хорошим.","M+"],
+  ["16:30","S+","{A} тихо устаёт от людей и идёт чуть позади. Пять минут тишины, и всё снова хорошо.","Сил столько, что прохожие уступают дорогу."],
+  ["19:00","W+F+","{A} замечает, что кто-то замёрз, и отдаёт свой шарф.","Все замёрзли, но никто в этом не признаётся."]],
+  e:["Прощаетесь у метро ещё час.","Хороший день. Повторите через месяц, когда снова все совпадут.","К вечеру каждый гуляет в своём темпе. Зато есть что вспомнить."]},
+ {id:"trip",n:"Уезжаем на выходные",w:{plan:3,calm:2,tempo:1,order:2,laugh:1,care:1},k:[.621,.119],b:[
+  ["За неделю","O+R+","{A} присылает таблицу. В ней есть вкладка «Если всё пойдёт не так».","Билеты куплены в последнюю ночь. Кажется, в тот город."],
+  ["Утро","O-","{A} забывает зарядку, носки и сам список вещей.","Никто ничего не забыл. Так не бывает, но у вас бывает."],
+  ["В дороге","H+S-","{A} уже знает имя попутчика, его кота и планы на пенсию.","Едете молча, в наушниках. Всем отлично."],
+  ["На месте","T+I+","{A} тянет всех туда, где «местные говорят, красиво». {B} проверяет, ловит ли там связь.","Идёте по главной улице туда и обратно. Два раза.","C-R+"],
+  ["Вечер","C+","Жильё не такое, как на фото. {A} пожимает плечами, и все успокаиваются.","Жильё не такое, как на фото. Обсуждаете это до полуночи."],
+  ["Ночь","B+W+","{A} говорит: «Давайте так каждый год». Никто не спорит.","Засыпаете, не договорившись, во сколько подъём."]],
+  e:["Обратно едете с общим чатом «Поездка 2» и уже без вопроса, поедете ли.","Вернулись целыми и с двумя историями, которые будете рассказывать годами.","Обратно едете в разных концах вагона. Через неделю уже смешно."]},
+ {id:"party",n:"Вечеринка дома",w:{laugh:3,start:3,warm:1,space:2,light:2},k:[.618,.149],b:[
+  ["18:00","O+","{A} приходит раньше всех и режет салат.","Гости приходят раньше, чем вы успели убраться."],
+  ["19:30","S-","{A} знакомит тех, кто и так знаком, и всем от этого лучше.","Первый час все сидят в телефонах. Потом кто-то находит настолку."],
+  ["21:00","H+T+","{A} придумывает игру, правила которой понимает только {B}.","Играете в ту же игру, что всегда. И снова спорите о правилах.","I+"],
+  ["22:30","S+","{A} уходит «подышать» и находится на кухне с котом.","На кухне собираются все. Как всегда."],
+  ["00:00","M-F+","{A} и {B} на балконе говорят о том, о чём днём молчат.","Соседи стучат в стену. Вы стучите в ответ, в ритм.","F+W+"],
+  ["02:00","B+O+","{A} моет посуду, хотя все просили оставить.","Посуду оставляете на утро. Утро об этом ещё не знает."]],
+  e:["Соседи не ругаются. Соседи пришли.","Хорошо посидели. Кто-то уснул на куртках.","В одиннадцать все вдруг вспоминают, что завтра рано вставать."]},
+ {id:"flat",n:"Живём в одной квартире",w:{order:3,space:2,calm:2,warm:2,lead:1,loyal:1},k:[.507,.136],b:[
+  ["Понедельник","O+","{A} вешает график уборки. С магнитами и цветами.","График уборки обсуждаете. Решаете обсудить позже."],
+  ["Вторник","O-","{A} «замачивает» сковородку. Теперь она живёт в раковине.","Раковина пустая. Друзья вам не верят."],
+  ["Среда","S+","{A} закрывает дверь и вешает табличку «меня нет». {B} стучит спросить, всё ли хорошо.","Дверей никто не закрывает. Тишины нет, зато весело.","B+W+"],
+  ["Пятница","S-","{A} приводит гостей. Сначала двоих.","Гостей нет третью неделю. Все довольны."],
+  ["Суббота","W-","{A} прямо говорит, кто съел чужой йогурт. {B} смотрит в окно.","Йогурт пропал. Все вежливо молчат и всё понимают.","O-H+"],
+  ["Воскресенье","W+B+","{A} жарит блины на всех, и неделя прощена.","Каждый ест своё. Но за одним столом."]],
+  e:["Через год продлеваете договор не читая.","Жить можно. Но у каждого должна быть своя полка в холодильнике.","Любите друг друга. Лучше через стенку, а ещё лучше через улицу."]},
+ {id:"zombie",n:"Зомби-апокалипсис",w:{calm:3,plan:2,loyal:2,start:2,lead:1},k:[.624,.123],b:[
+  ["Минута 1","C-","{A} давно говорит, что так и будет. Рюкзак собран.","Новости никто не читал. Выходите за хлебом."],
+  ["Минута 10","R+O+","{A} чертит план отхода на обороте чека.","План такой: бежать. Куда, решите по дороге."],
+  ["Час 1","T+","{A} бежит впереди всех. Сторона правильная, но это везение.","Идёте так медленно, что зомби принимают вас за своих."],
+  ["Час 3","A+W-","{A} командует. {B} командует тоже. Зомби ждут, чем кончится.","Главного нет. Голосуете за каждый поворот.","A+"],
+  ["День 2","W+F+","{A} хочет оставить одного зомби: «Он же просто грустный».","Жалости нет ни у кого. Зомби это чувствуют."],
+  ["День 30","H+","{A} шутит про мозги. Снова. На этом все и держатся.","Говорите мало. Зато живы."]],
+  e:["Через год у вас своё поселение, огород и турнир по настолкам.","Выжили. Не все кастрюли, но все люди.","Зомби победили. Но сначала вы успели поспорить, кто виноват."]},
+ {id:"biz",n:"Открываем своё дело",w:{plan:3,ideas:2,want:3,lead:2,calm:1,loyal:1},k:[.641,.129],b:[
+  ["День 1","I+","{A} приносит идею, из-за которой никто не спит.","Идея простая. Зато понятная."],
+  ["Неделя 1","R+","{A} считает деньги и портит всем настроение. Очень вовремя.","Деньги никто не посчитал. «Там вроде нормально»."],
+  ["Месяц 1","O-T+","{A} начинает пять задач и бросает каждую на самом интересном месте.","Задачи закрываются по списку. Скучно и прекрасно."],
+  ["Месяц 3","S-W+","{A} уговаривает клиента, который уже уходил.","Клиенту пишете письмо. Вежливое, на три абзаца."],
+  ["Месяц 6","W-","{A} говорит, что половину надо переделать. {B} обижается, а через день соглашается.","Все видят, что что-то не так, и ждут, кто скажет.","F+"],
+  ["Год","A+B+","{A} не даёт всё бросить. И не зря.","Решаете, что это было хобби. Хорошее хобби."]],
+  e:["Про вас пишут статью. Фото неудачное, но вы его повесите в рамку.","Дело живёт. Денег пока на пиццу, зато на всех.","Закрылись через полгода. Логотип был отличный."]},
+ {id:"lift",n:"Застряли в лифте",w:{calm:3,laugh:3,warm:2,space:1},k:[.57,.16],b:[
+  ["Минута 1","T+","{A} нажимает все кнопки сразу.","Минуту все ждут, что лифт поедет сам."],
+  ["Минута 5","C-","{A} уже прикидывает, на сколько хватит воздуха.","Паники нет. Есть лёгкое любопытство."],
+  ["Минута 15","R+C+","{A} спокойно говорит с диспетчером и узнаёт, когда приедут.","Диспетчер говорит «ждите». Ждёте."],
+  ["Минута 30","H+","{A} объявляет конкурс на лучший звук лифта. {B} побеждает.","Читаете вслух правила пользования лифтом. Неплохой слог.","I+H+"],
+  ["Час 1","F+","{A} говорит вслух то, что давно держит в себе. Лифт слушает.","О чувствах никто не говорит. Зато о еде говорят все."],
+  ["Час 2","B+","Двери открываются. {A} предлагает не выходить ещё минуту.","Двери открываются. Выходите быстрее, чем заходили."]],
+  e:["Лучший вечер месяца прошёл между четвёртым и пятым этажом.","Нормально посидели. Домой пойдёте пешком.","Теперь у вас есть общая тайна и нелюбовь к лифтам."]},
+ {id:"camp",n:"Поход с палатками",w:{plan:2,calm:2,loyal:2,care:1,start:1,tempo:2},k:[.614,.112],b:[
+  ["Сборы","R+O+","{A} берёт аптечку, верёвку и лишний фонарик для тех, кто не взял.","Спичек нет ни у кого. Это выяснится вечером."],
+  ["Тропа","T+","{A} уходит вперёд. {B} фотографирует каждый гриб.","Идёте так неспешно, что вас обгоняет ёж.","T-I+"],
+  ["Развилка","R-T+","{A} чувствует, что налево. Налево болото. Красивое.","На развилке достаёте карту и идёте правильно."],
+  ["Лагерь","A+O+","{A} ставит палатку по инструкции. Остаются две лишние детали.","Палатка стоит. Лучше её не трогать."],
+  ["Костёр","I+H+","{A} рассказывает страшную историю, и {B} теперь не пойдёт за дровами.","Молча смотрите на огонь. Лучший разговор за год.","C-"],
+  ["Ночь","C+B+","Снаружи кто-то шуршит. {A} идёт проверить. Это снова ёж.","Снаружи кто-то шуршит. До утра не спит никто."]],
+  e:["Возвращаетесь грязные, счастливые и с датой следующего похода.","Вернулись. Комаров накормили, себя почти тоже.","В следующий раз поход будет до ближайшего кафе."]},
+ {id:"quest",n:"Квест-комната",w:{ideas:2,plan:3,tempo:1,lead:2,calm:2,start:1},k:[.667,.12],b:[
+  ["60 минут","T+","{A} дёргает всё, что не прибито. Один ящик открывается.","Сначала читаете правила. Все. До конца."],
+  ["50 минут","R+","{A} складывает три подсказки и молча набирает код. Подходит.","Код подбираете с 0001."],
+  ["35 минут","I+","{A} видит шифр в узоре ковра. Это просто ковёр.","Странных версий ни у кого нет. Жаль, одна бы пригодилась."],
+  ["25 минут","A+W-","{A} раздаёт задания. {B} уже делает другое.","Все вежливо уступают друг другу единственный ключ.","O-"],
+  ["10 минут","C-","{A} смотрит на таймер каждые семь секунд.","На таймер никто не смотрит. А зря."],
+  ["1 минута","F+","{A} замечает то, мимо чего все прошли пять раз.","Последний замок открывается от отчаяния."]],
+  e:["Вышли раньше времени и нашли ошибку в сценарии.","Вышли на последней минуте. Так даже интереснее.","Вас выпустил администратор. Очень вежливо."]},
+ {id:"cook",n:"Готовим ужин",w:{order:2,laugh:1,warm:2,lead:2,ideas:1,plan:1,care:1},k:[.638,.12],b:[
+  ["17:00","O+R+","{A} читает рецепт целиком, прежде чем начать.","Рецепт открываете, когда лук уже горит."],
+  ["17:30","I+O-","{A} заменяет половину продуктов на «похожие».","Всё строго по рецепту. До грамма."],
+  ["18:00","A+W-","{A} объясняет, как правильно резать. {B} режет как раньше.","Советов никто не даёт. Кухня не верит своему счастью.","O-W-"],
+  ["18:40","T+C-","{A} открывает духовку каждые две минуты. Быстрее не становится.","Про духовку вспоминаете по запаху."],
+  ["19:30","W+B+","{A} раскладывает на всех, а себе берёт подгоревший кусок.","Лучший кусок исчезает раньше, чем накрыли стол."],
+  ["20:30","H+","{A} придумывает блюду название. Оно переживёт рецепт.","Едите молча. Значит, вкусно."]],
+  e:["Рецепт просят все. Повторить его невозможно.","Съедобно, местами вкусно. Посуду мыть не вам. Или вам.","Пицца приехала через сорок минут. Тоже ужин."]}
+];
+const NICE=[[85,"Супер круто"],[70,"Круто"],[55,"Нормально, местами смешно"],[40,"На характере"],[0,"Лучше не надо. Но хочется"]],nice=v=>NICE.find(x=>v>=x[0])[1];
+function scene(ms,S){
+  const parts=Object.entries(S.w).map(([k,w])=>({k,w,v:NEED[k][0](ms)})),raw=parts.reduce((s,p)=>s+p.v*p.w,0)/parts.reduce((s,p)=>s+p.w,0);
+  const good=[...parts].sort((a,b)=>b.v*b.w-a.v*a.w).filter(p=>p.v>.55).slice(0,3),bad=[...parts].sort((a,b)=>(1-b.v)*b.w-(1-a.v)*a.w).filter(p=>p.v<.5).slice(0,3);
+  return{S,p:Math.round(lim(63+(raw-S.k[0])/S.k[1]*13,9,98)),raw,good,bad};
+}
+function story(ms,r){
+  const used=new Map(),pick=(k,not)=>{const s=ms.filter(m=>m!==not).map(m=>[sc(m,k)-(used.get(m)||0)*.35,m,sc(m,k)]).sort((a,b)=>b[0]-a[0])[0];return s};
+  return r.S.b.map(([t,k,yes,no,k2])=>{const a=pick(k),ok=a[2]>.45;if(!ok)return{t,x:no};used.set(a[1],(used.get(a[1])||0)+1);let b=null;if(k2){b=pick(k2,a[1])[1];used.set(b,(used.get(b)||0)+.5)}return{t,x:yes,A:a[1],B:b}});
+}
+
+// «кто из вас»: два вопроса на карточке, у каждого свои черты
+const WHO=`O-T-|Кто проспит|O+T+|Кто разбудит остальных
+O+B+|На кого можно положиться всегда|O-R-|Кто пообещает и забудет
+O-|Кто потеряет ключи|O+F+|Кто знает, где они лежат
+T+S-|Кто первым скажет «поехали»|T-C+|Кого придётся ждать у подъезда
+B+W+|Кто приедет в три часа ночи|B-S+|Кто прочитает сообщение утром
+H+T+|Кто рассмешит в самый неподходящий момент|H-|Кто скажет «а если серьёзно»
+S-W+|Кто знает здесь всех|S+B-|Кто уйдёт не прощаясь
+R+|У кого есть план Б, В и Г|R-T+|Кто купит билеты, не посмотрев дату
+C+|Кому доверить красную кнопку|C-|Кто трижды проверит утюг
+I+|Чья идея окажется самой безумной|I-R+|Кто спросит «а зачем»
+F+|Кто заметит, что ты не в порядке|F-|Кто не заметит новую стрижку
+W-|Кто скажет правду про твою причёску|W+|Кто скажет, что тебе очень идёт
+M+|Кто скажет «всё получится», и все поверят|M-R+|Кто скажет «я же говорил»
+A+|Чьё имя однажды узнают все|A-M+|Кому хорошо и без всяких побед
+W+C+|Кто помирит поссорившихся|W-T+|Из-за кого они поссорились
+F+M-|Кто заплачет на мультике|F-H+|Кто в этот момент пошутит
+R-T+|Кто сделает татуировку на спор|R+O+|Кто прочитает договор целиком
+H+O-|Кто опоздает с лучшей отговоркой|O+C-|Кто придёт за полчаса до начала
+B-|Кто пропадёт на месяц и вернётся как ни в чём не бывало|B+F+|Кто напишет «как ты?» без повода
+A+O+|Кто доведёт общее дело до конца|T+O-|Кто начнёт пять дел сразу
+C-F+|Кто перечитает своё сообщение десять раз|O-H+|Кто отправит не в тот чат
+S+|Кому лучше всех в выходной без людей|S-T+|Кто позовёт гостей в понедельник
+I+H+|Кто придумает всем прозвища|O+W+|Кто помнит все дни рождения
+O+C-|Кто возьмёт с собой воду, пластырь и дождевик|R-C+|Кто попросит всё это через час
+A+W-|Кто выиграет любой спор|W+R-|Кто уступит, лишь бы не спорить
+S-H+|Кто затеет караоке|S+C-|Кто спрячется от микрофона
+R+A+|Кто не простит проигрыш в настолку|H+A-|Кто играет ради смеха
+B+M-|Кто хранит старые переписки|B-T+|Кто удаляет чаты не глядя
+I+S+|Кто может весь день молчать и быть счастливым|S-|Кто не выдержит и часа тишины
+F+B+|Кто сохранит любой секрет|S-H+|Кто проболтается случайно
+C+T-|Кто уснёт в самолёте до взлёта|T+C-|Кто встанет в проход, как только он сел
+A+R+|Кто первым откроет своё дело|A-H+|Кто уволится, чтобы выспаться
+W+O+|Кто накормит всех|O-A-|Кто съест последний кусок и не признается
+I+M-|Кто напишет об этом песню|H+M+|Кто сделает из этого мем`.split("\n").map(l=>{const[a,q,b,p]=l.split("|");return[[a,q],[b,p]]});
+const ladder=(ms,k)=>[...ms].map(m=>({m,v:sc(m,k)})).sort((a,b)=>b.v-a.v);
+// сначала карточки, где ответ очевиден, и так, чтобы каждому досталось поровну
+function whoCards(ms){
+  const all=WHO.map(p=>p.map(([k,q])=>{const L=ladder(ms,k);return{k,q,L,m:L[0].m,gap:L[0].v-L[1].v}})),n=new Map(ms.map(m=>[m,0])),out=[];
+  // второй ответ не должен повторять первый
+  all.forEach(c=>{if(c[1].m===c[0].m){c[1].m=c[1].L[1].m;c[1].gap=.05}});
+  while(all.length){all.sort((x,y)=>s(y)-s(x));const c=all.shift();c.forEach(q=>n.set(q.m,n.get(q.m)+1));out.push(c)}
+  function s(c){return c.reduce((t,q)=>t+Math.min(1.2,q.gap)-n.get(q.m)*.55,0)}
+  return out;
+}
+
+// стрелки: у каждой карты своё правило, от каждого уходит одна линия
+const by=(m,L)=>{const a=L.map(([k,t])=>[sc(m,k),t]).sort((a,b)=>b[0]-a[0]),ok=a.filter(x=>x[0]>-.1);return ok.length?ok:a.slice(0,1)};
+const TEACH=[["Не бежать, когда никто не гонится.","Делать сразу, а не думать неделю."],["Говорить «нет» без трёх извинений.","Говорить приятное вслух."],["Отпускать.","Не пропадать."],["Отдыхать без чувства вины.","Хотеть большего и не стыдиться."],["Доверять чутью.","Считать до покупки, а не после."],["Начинать разговор с незнакомцем.","Быть наедине с собой и не скучать."],["Жить дальше, когда план рухнул.","Заканчивать начатое."],["Говорить о важном без шуток.","Смеяться над собой."],["Не делать вид, что всё отлично.","Видеть хорошее раньше плохого."],["Замечать беду заранее.","Не спасать мир до завтрака."],["Доделывать, а не только мечтать.","Придумывать лишнее. Оно и пригодится."],["Не принимать всё на свой счёт.","Слышать то, что стоит за словами."]];
+const LINES=[
+ {id:"bond",n:"Связь",c:"#ff4c9a",t:"Чем толще линия, тем крепче связь. Нажми на линию или процент."},
+ {id:"laugh",n:"Смех",c:"#ffd23e",t:"От кого каждый смеётся сильнее всего.",from:1,v:(a,b,f)=>a.z[7]+b.z[7]*.35+b.z[8]*.2+f.friend/60,x:a=>[["W-H+","Шутит едко и точно в цель."],["I+H+","Несёт чушь, от которой невозможно остановиться."],["C-H+","Паникует так смешно, что паника проходит."],["M+H+","Начинает смеяться раньше, чем дошутит."],["S+H+","Одна тихая реплика, и всё, до слёз."],["H-","Шутит раз в год. Зато попадает."]],top:"Главный источник смеха"},
+ {id:"night",n:"Опора",c:"#56e4ff",t:"К кому каждый пойдёт, когда плохо.",v:(a,b,f)=>sc(b,"W+B+")*.8+sc(b,"C+F+")*.4+f.friend/28,to:1,x:(a,b)=>[["F+","Услышит то, что не сказано."],["C+","Рядом сразу становится тише."],["W-","Скажет прямо, и полегчает."],["H+","Через минуту уже смешно."],["B+","Просто приедет."],["R+","Разложит беду на три шага."]],top:"Сюда идут за поддержкой"},
+ {id:"lure",n:"Авантюры",c:"#ff8a3c",t:"Кто кого втянет в историю.",from:1,v:(a,b)=>sc(a,"T+I+")*.8+sc(a,"S-")*.4+a.z[10]*b.z[10]*.15+a.z[0]*b.z[0]*.1,x:a=>[["T+","«Выходи, я внизу». И всё."],["I+","Звучит безумно. Отказаться не получается."],["S-","«Там будут все». Значит, и ты."],["R+","Приносит план, где место уже занято тобой."],["H+","«Будет смешно». Будет."],["T-S+","Зовёт раз в сезон, поэтому отказать нельзя."]],top:"Все истории начинаются здесь"},
+ {id:"calm",n:"Тишина",c:"#7fe0b0",t:"Рядом с кем каждому спокойнее всего.",from:1,v:(a,b,f)=>a.z[9]*.9+a.z[1]*.4+f.friend/35,x:a=>[["C+","Говорит «разберёмся», и вы правда разбираетесь."],["O+","Раскладывает панику по пунктам."],["H+","Сбивает тревогу одной шуткой."],["W+","Обнимает раньше, чем спрашивает."],["C-","Садится рядом и волнуется за компанию. Помогает."],["F-","Спрашивает «и что?». Действительно, и что."]],top:"Главный источник спокойствия"},
+ {id:"teach",n:"Уроки",c:"#b79bff",t:"Чему один может научить другого.",v:(a,b)=>Math.max(...a.z.map((x,i)=>Math.abs(x)>.6?Math.abs(x-b.z[i])*(Math.abs(x)>Math.abs(b.z[i])?1:.6):0)),top:"Больше всего уроков достаётся"},
+ {id:"spark",n:"Искры",c:"#ff5a4a",t:"Где чаще всего заискрит и как это погасить."}
+];
+function arrows(ms,fit,L){
+  const P=(a,b)=>fit.pairs.find(p=>p.a===a&&p.b===b||p.a===b&&p.b===a);
+  if(L.id==="spark")return[...fit.pairs].map(p=>{const d=[0,1,4,5,6,7,9].map(i=>[Math.abs(p.a.z[i]-p.b.z[i])*(i===1||i===6?1.15:1),i]).sort((x,y)=>y[0]-x[0])[0];return{a:p.a,b:p.b,p,v:d[0]+(100-p.friend)/60,x:DIFF[d[1]]}}).sort((x,y)=>y.v-x.v).slice(0,Math.max(1,Math.min(ms.length,Math.ceil(fit.pairs.length*.6))));
+  const said=new Map();
+  return ms.map(me=>{
+    const other=ms.filter(m=>m!==me).map(m=>[L.from?L.v(m,me,P(m,me)):L.v(me,m,P(me,m)),m]).sort((x,y)=>y[0]-x[0])[0][1],a=L.from?other:me,b=L.from?me:other;let x;
+    if(L.id==="teach"){const i=[...Array(N).keys()].map(i=>[Math.abs(a.z[i]-b.z[i])*(Math.abs(a.z[i])>Math.abs(b.z[i])?1:.6)-(said.get(i)||0),i]).sort((p,q)=>q[0]-p[0])[0][1];said.set(i,(said.get(i)||0)+1.5);x=TEACH[i][a.z[i]>b.z[i]?1:0]}
+    else{const t=by(L.to?b:a,L.x(a,b)).map(([v,t])=>[v-(said.get(t)||0),t]).sort((p,q)=>q[0]-p[0])[0][1];said.set(t,(said.get(t)||0)+1.4);x=t}
+    return{a,b,p:P(a,b),x};
+  });
+}
+
+// награды парочкам
+const DUO=[
+ ["Нельзя оставлять без присмотра","Через час у них есть план и билеты. Обратных билетов нет.",(a,b)=>Math.min(sc(a,"T+I+"),sc(b,"T+I+"))],
+ ["Могут молчать часами","И обоим кажется, что вечер удался.",(a,b)=>Math.min(a.z[5],b.z[5])],
+ ["Поспорят из-за посуды","Одному важно помыть сразу. Другой уверен, что она отмокает.",(a,b)=>Math.abs(a.z[6]-b.z[6])*.55],
+ ["Смеются, а никто не понял над чем","Объяснить не могут. Пробовали, стало ещё смешнее.",(a,b)=>Math.min(a.z[7],b.z[7])],
+ ["Приедут раньше скорой","Если беда, звоните кому угодно из них. Приедут оба.",(a,b)=>Math.min(sc(a,"B+W+"),sc(b,"B+W+"))],
+ ["Будут спорить до утра","Оба правы. Оба это знают. Поэтому и не заканчивают.",(a,b)=>Math.min(sc(a,"W-A+"),sc(b,"W-A+"))+.4],
+ ["Клуб «а вдруг»","Вдвоём у них продумано всё, включая метеорит.",(a,b)=>Math.min(-a.z[9],-b.z[9])],
+ ["Ушли за водой и пропали","Встретили знакомых. Потом знакомых этих знакомых.",(a,b)=>Math.min(sc(a,"S-T+"),sc(b,"S-T+"))],
+ ["Один придумал, другой сделал","Поодиночке это мечта и список дел. Вместе это готовая вещь.",(a,b)=>Math.max(Math.min(a.z[10],b.z[6]),Math.min(b.z[10],a.z[6]))],
+ ["Плед и чай","Если грустно, садитесь между ними.",(a,b)=>Math.min(sc(a,"W+F+"),sc(b,"W+F+"))],
+ ["Один газ, другой тормоз","Поэтому вы до сих пор целы.",(a,b)=>(Math.abs(a.z[0]-b.z[0])+Math.abs(a.z[4]-b.z[4]))*.32],
+ ["Двое из ночной смены","После полуночи с ними говорят о настоящем.",(a,b)=>Math.min(-a.z[8],-b.z[8])],
+ ["Сделают в срок","И за остальных тоже. Но припомнят.",(a,b)=>Math.min(sc(a,"O+A+"),sc(b,"O+A+"))],
+ ["Солнце и плащ от дождя","Один видит радугу, другой заранее взял зонт.",(a,b)=>Math.abs(a.z[8]-b.z[8])*.5]
+];
+function duos(fit){
+  const use=new Map(),out=[],all=DUO.map(d=>({d,L:fit.pairs.map(p=>[d[2](p.a,p.b),p]).sort((x,y)=>y[0]-x[0])})).sort((x,y)=>y.L[0][0]-x.L[0][0]);
+  for(const x of all){const s=x.L.map(([v,p])=>[v-(use.get(p)||0)*.6,p,v]).sort((a,b)=>b[0]-a[0])[0];if(s[2]<.7)continue;use.set(s[1],(use.get(s[1])||0)+1);out.push({t:x.d[0],x:x.d[1],p:s[1]});if(out.length===8)break}
+  return out;
+}
+// шуточная статистика
+function numbers(ms){
+  const n=ms.length,A=k=>mean(ms.map(m=>sc(m,k))),T=k=>Math.max(...ms.map(m=>sc(m,k))),pl=(v,a,b,c)=>[v.toLocaleString("ru-RU"),plural(v,a,b,c)],late=Math.round(ms.reduce((s,m)=>s+lim(9-sc(m,"O+")*8-sc(m,"T+")*2,0,40),0)),end=lim(22.5+A("S-")*1.3+A("T+")*.5+A("B+")*.5+n*.2,20.5,29),hh=Math.floor(end)%24,mm=Math.floor(end*2)%2?30:0;
+  const q=(v,t)=>[v[0],v[1]+" "+t];
+  return[
+   q(pl(late,"минута","минуты","минут"),"вы опоздаете на встречу, если сложить всех"),
+   q(pl(Math.round(lim(Math.exp(3.4+A("S-")*.45+A("H+")*.3)*n*.8,4,990)),"сообщение","сообщения","сообщений"),"в день будет в общем чате"),
+   [Math.round(lim(46+A("O+")*15+T("O+R+")*7-(n-2)*5+A("B+")*6,4,97))+"%","шанс, что «надо бы встретиться» закончится встречей"],
+   q(pl(Math.round(lim(24+A("W+")*9+A("C+")*6-sdev(ms.map(m=>m.z[0]))*6,2,70)),"минута","минуты","минут"),"до первого спора, куда пойти поесть"),
+   [`${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`,"закончится вечер, на который вышли «на часик»"],
+   q(pl(Math.round(lim(n*.5-A("O+")*1.7*n*.5+.6,0,14)),"вещь","вещи","вещей"),"потеряете в одной поездке"),
+   q(pl(Math.round(lim(5+A("H+")*5+A("I+")*3+A("B+")*2+n,1,40)),"шутка","шутки","шуток"),"поймёте только вы"),
+   q(pl(Math.round(lim(3+A("C-")*3+A("F+")*2,0,14)*n/2),"раз","раза","раз"),"за вечер кто-то спросит «точно всё нормально?»"),
+   q(pl(Math.round(lim(2.4+A("T-")*1.3+A("B+")+n*.4,1,11)),"раз","раза","раз"),"скажете «ну всё, идём», прежде чем выйти"),
+   q(pl(Math.round(lim(2+T("S-F+")*3+A("B+")*2,0,20)),"голосовое","голосовых","голосовых"),"длиннее трёх минут придёт за неделю")];
+}
+// на ком всё держится: насколько слабее связи без каждого
+const glue=(ms,fit)=>ms.map(m=>({m,d:fit.pairs.filter(p=>p.a===m||p.b===m).reduce((s,p)=>s+p.total,0)/(ms.length-1)})).sort((a,b)=>b.d-a.d);
+function bestTrio(ms,fit){let b=null;for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++)for(let k=j+1;k<ms.length;k++){const t=[ms[i],ms[j],ms[k]],v=Math.round(mean(fit.pairs.filter(p=>t.includes(p.a)&&t.includes(p.b)).map(p=>p.total)));if(!b||v>b.v)b={t,v}}return b}
+function missing(ms){
+  const now=SCENES.map(S=>scene(ms,S)),have=new Set(ms.map(m=>m.h));let b=null;
+  CHARS.forEach((c,h)=>{if(have.has(h))return;const x=[...ms,{h,z:c.s,name:c.n}],d=SCENES.map((S,i)=>{const r=scene(x,S);return[r.p-now[i].p,r,now[i]]}),v=mean(d.map(q=>q[0]));if(!b||v>b.v)b={c,v,up:d.sort((p,q)=>q[0]-p[0])[0]}});
+  return b;
+}
+
+// места: все на одной шкале, у первого и последнего своя подпись
+const PLACES=[
+ ["Надёжность","O+B+","Сказано, значит сделано.","Обещает искренне. В этом вся беда."],
+ ["Подъём утром","O+T+","Уже на ногах и уже бодро поёт.","Будильник слышат все, кроме хозяина."],
+ ["Деньги","R+O+","Знает, сколько стоит всё, и помнит, кто кому должен.","Деньги были. Куда делись, загадка."],
+ ["Драма","F+C-","Из лифта сделает сериал на три сезона.","Драма? Где? А, это."],
+ ["Храбрость","C+T+","Сначала прыгнет, потом посмотрит вниз.","Подержит ваши куртки."],
+ ["Ответы в чате","B+S-","Отвечает, пока ты ещё печатаешь.","Прочитает. Подумает. Забудет."],
+ ["Секреты","F+S+","Сейф. С хорошей охраной.","Уже знают двое. По секрету."],
+ ["Упрямство","A+W-","Спорит даже с навигатором.","«Как скажете». И правда как скажете."],
+ ["Еда для всех","W+O+","С этим человеком никто не останется голодным.","Приносит с собой только аппетит."],
+ ["Безумные идеи","I+T+","Каждая вторая фраза начинается с «а что если».","Голос разума. Иногда единственный."],
+ ["Смех","H+","Смешит, даже когда просто читает меню.","Улыбнётся один раз. Но вы запомните."],
+ ["Терпение","T-C+","Дождётся автобуса, который отменили.","Ждёт уже целую минуту. Невыносимо."]
+];
+const placePct=v=>Math.round(lim(50+v*17,5,99));
+// то же о человеке со стороны: [сила −, сила +, обратная −, обратная +]
+const ABOUT=[
+["Не спешит и поэтому замечает больше остальных.","Начинает раньше, чем остальные договорились.","Собирается так долго, что можно успеть поесть.","Прибегает на финиш раньше, чем узнаёт, куда все шли."],
+["Говорит правду, даже когда все вежливо кивают.","Рядом сразу тепло, даже если молчать.","Иногда правда прилетает раньше, чем «привет».","Терпит до последнего, а потом обижается сразу за всё."],
+["Не держит и не давит. Рядом легко дышать.","Своих не бросает. Совсем.","Может исчезнуть на неделю и не понять, что такого.","Переживает, если вы не написали, что доехали."],
+["Умеет радоваться тому, что уже есть.","Видит цель и идёт, даже когда скучно.","Хорошая возможность может пройти мимо под тёплый чай.","Отдыхает так же серьёзно, как работает."],
+["Чует верный ход раньше, чем находит причину.","Считает на три шага вперёд.","Решает быстро, объясняет потом. Если вспомнит.","Может час выбирать чайник по отзывам."],
+["Находит общий язык даже с автоответчиком.","Слушает так, что рядом хочется договорить.","В тишине начинает переставлять мебель.","Пропадает с вечеринки, и никто не видел когда."],
+["Не теряется, когда всё пошло не так.","У этого человека всё на своих местах, и люди тоже.","Ключи, телефон и паспорт живут своей жизнью.","Чужой беспорядок ощущает физически."],
+["С важным сюда можно прийти без опаски.","Из любой беды делает анекдот.","Шутку приходится объяснять. С примерами.","Шутит и там, где стоило помолчать."],
+["Не врёт, что всё хорошо, и от этого легче.","Приносит с собой хорошую погоду.","Видит тучу там, где ещё только облачко.","Верит, что всё само наладится. Иногда зря."],
+["Замечает проблему раньше, чем она случилась.","Когда всё горит, спрашивает, где вода.","Проверяет утюг из другого города.","Может спокойно проспать настоящую беду."],
+["Стоит на земле. На такую опору можно поставить дом.","Видит то, чего ещё нет.","Странные идеи отменяет, не дослушав.","Может уйти в мысли и пропустить свою остановку."],
+["Чужие слова отскакивают, и это бережёт нервы всем.","Слышит то, что вы не сказали.","Намёк поймёт, если его объяснить.","Одно слово может звенеть в голове неделю."]];
+
+// ——— двор: сущности компании живут рядом и дурачатся ———
+// Двигаются только transform и opacity. Когда двора не видно, всё стоит.
+const FX={heart:'<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z" fill="#ff4c9a"/>',note:'<path d="M9 18V4l11-2v13" fill="none" stroke="#56e4ff" stroke-width="2.6"/><circle cx="6" cy="18" r="3.4" fill="#56e4ff"/><circle cx="17" cy="16" r="3.4" fill="#56e4ff"/>',bang:'<path d="M10 2h5l-1 13h-3zM10.5 18h4v4h-4z" fill="#ffd23e"/>',zzz:'<path d="M4 6h10L4 18h10M16 3h5l-5 6h5" fill="none" stroke="#c9c0f5" stroke-width="2.4"/>',star:'<path d="M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#d7ff3e"/>',drop:'<path d="M12 2c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13z" fill="#6fb6ff"/>',puff:'<circle cx="12" cy="12" r="8" fill="#8f80cf" opacity=".6"/>'};
+// что скажет, если нажать: по самой яркой черте, [минус, плюс]
+const QUIP=[["Я не медленно. Я красиво.","Ну что, побежали?"],["Скажу честно. Садись.","Чай будешь?"],["Я скоро вернусь. Наверное.","Никуда без вас."],["Лежать тоже достижение.","А давайте на время?"],["Сердце сказало прыгать.","Высота прыжка рассчитана."],["О, люди! Ещё люди!","Я здесь, просто тихо."],["Где мой хвост? А, вот.","У меня тут всё по местам."],["Это был серьёзный прыжок.","Щекотно!"],["Красиво темнеет.","Какой хороший день!"],["А двор точно не упадёт?","Всё под контролем. Чьим-то."],["Это просто двор.","А если это палуба корабля?"],["Нормально всё.","Кто-то сейчас загрустил. Чувствую."]];
+// кто кого: оценка пары, подпись, сама сценка
+const SKITS=[
+ {id:"ride",f:(a,b)=>sc(a,"T+H+")+sc(b,"C+")*.5,cap:"{A} запрыгивает на голову. {B} и ухом не ведёт.",async go(S,a,b){await S.near(a,b,120);await S.leap(a,b.x,S.h*.78,70);S.squash(b);S.say(a,"Отсюда видно всё!");await S.wait(1500);S.look(b,1);await S.wait(700);await S.wobble(a,b);S.look(b,0);await S.leap(a,b.x+S.side(a,b)*S.w*.95,0,30);S.fx(a,"puff",3);S.squash(a)}},
+ {id:"chase",f:(a,b)=>sc(a,"T+")+sc(b,"T+")*.7+sc(b,"H+")*.4,cap:"{A} догоняет, {B} убегает. Зачем, уже никто не помнит.",async go(S,a,b){S.say(b,"Не поймаешь!");await S.wait(700);const l=S.w*.6,r=S.W-S.w*.6;let to=b.x<S.W/2?r:l;for(let i=0;i<3;i++){const p=S.run(b,to,900);await S.wait(170);await S.run(a,to+(to===r?-1:1)*S.w*.8,900);await p;to=to===r?l:r}S.fx(a,"drop",2);S.say(a,"Перерыв.");S.squash(b);await S.wait(1300)}},
+ {id:"joke",f:(a,b)=>sc(a,"H+")*1.2+sc(b,"M+H+")*.6,cap:"{A} шутит. {B} сейчас упадёт от смеха.",async go(S,a,b){await S.near(a,b,30);S.look(a,2);S.say(a,["Заходит кот в интернет…","И тут я понимаю: это не мой зонт!","А он ей: «Мяу». Представляете?"][S.turn%3]);await S.wait(1700);S.look(b,1);S.fx(b,"note",4);await Promise.all([S.laugh(b,6),S.laugh(a,3)]);await S.roll(b);S.look(a,0);S.look(b,0)}},
+ {id:"five",f:(a,b)=>2.2-Math.abs(a.z[0]-b.z[0])*.6+sc(b,"W+")*.3,cap:"{A} и {B}: «Дай пять!» С первого раза мимо.",async go(S,a,b){await S.near(a,b,34);await Promise.all([S.leap(a,a.x+S.side(b,a)*14,0,60),S.leap(b,b.x+S.side(a,b)*14,0,90)]);S.say(b,"Ещё раз!");await S.wait(900);const p=Promise.all([S.leap(a,a.x,0,96),S.leap(b,b.x,0,96)]);await S.wait(260);S.fx(a,"star",6,S.side(b,a)*S.w*.4);await p}},
+ {id:"wake",f:(a,b)=>sc(b,"T-O-")+sc(a,"T+")*.7,cap:"{B} спит. {A} знает, что делать.",async go(S,a,b){S.look(b,1);S.fx(b,"zzz",2);await S.wait(1200);S.fx(b,"zzz",2);await S.near(a,b,40);for(let i=0;i<3;i++){await S.leap(a,a.x,0,40+i*26);S.squash(a);S.jolt(b,8+i*8)}S.look(b,2);S.fx(b,"bang",1);S.say(b,"Я не сплю!");await S.wait(1400);S.look(b,0)}},
+ {id:"boo",f:(a,b)=>sc(a,"H+T+")*.8-b.z[9],cap:"{A} подкрадывается. {B} пока не знает.",async go(S,a,b){S.face(b,S.side(a,b)*-1);await S.run(a,b.x+S.side(b,a)*-S.w*.9,1700,true);S.say(a,"БУ!");S.fx(b,"bang",3);S.look(b,2);await S.leap(b,b.x+S.side(a,b)*50,0,130);S.squash(b);S.laugh(a,4);await S.wait(900);S.toward(b,a);S.look(b,0);S.say(b,"Очень смешно.");await S.wait(1200)}},
+ {id:"argue",f:(a,b)=>sc(a,"W-A+")+sc(b,"W-A+")+.6,cap:"{A} и {B} выясняют, кто выше.",async go(S,a,b){await S.near(a,b,16);for(let i=0;i<3;i++){S.fx(a,"bang",1);await S.leap(a,a.x,0,46+i*18);S.fx(b,"bang",1);await S.leap(b,b.x,0,56+i*18)}const c=S.other(a,b,"W+C+");if(c){await S.run(c,(a.x+b.x)/2,900);S.jolt(a,10);S.jolt(b,10);S.say(c,"Одинаковые. Идём есть.")}else S.say(b,"Ладно. Ничья.");await S.wait(1500);S.fx(c||a,"heart",3)}},
+ {id:"comfort",f:(a,b)=>-b.z[8]+sc(a,"W+F+")*.8,cap:"{B} грустит. {A} просто садится рядом.",async go(S,a,b){S.look(b,1);S.fx(b,"drop",2);await S.wait(900);await S.near(a,b,6);S.lean(a,S.side(b,a)*7);S.lean(b,S.side(a,b)*7);await S.wait(700);S.fx(b,"heart",3);S.look(b,2);S.say(b,"Спасибо.");await S.wait(1500);S.lean(a,0);S.lean(b,0);S.look(b,0)}},
+ {id:"late",f:(a,b)=>sc(a,"O-")*1.2+sc(b,"O+")*.6,cap:"{A} «уже почти на месте». {B} смотрит на часы.",async go(S,a,b){const x=a.x,e=x<S.W/2?-S.w:S.W+S.w;await S.run(a,e,700);S.look(b,2);S.say(b,"И где?");await S.wait(1500);S.look(b,1);await S.wait(900);await S.run(a,x,900);S.fx(a,"puff",4);S.say(a,"Пробки! Во дворе!");S.look(b,0);await S.wait(1500)}},
+ {id:"over",f:(a,b)=>sc(a,"T+S-")*1.1,all:1,cap:"{A} прыгает через всех подряд.",async go(S,a){const r=S.L.filter(x=>x!==a).sort((p,q)=>p.x-q.x);await S.run(a,S.w*.45,600);for(const o of r){S.look(o,2);await S.leap(a,Math.min(S.W-S.w*.5,o.x+S.w*.55),0,S.h*1.15,440);S.squash(o);S.fx(a,"star",1)}S.say(a,"Ещё круг?");await S.wait(1200);r.forEach(o=>S.look(o,0))}},
+ {id:"tower",f:(a,b)=>sc(a,"C+B+")*.7+sc(b,"T+H+")*.7+.7,all:1,cap:"Башня! Внизу {A}, на самом верху {B}.",async go(S,a,b){const mid=S.L.filter(x=>x!==a&&x!==b).slice(0,S.L.length>4?1:2),t=[a,...mid,b],X=S.W/2;await S.run(a,X,700);const st=S.h*Math.min(.62,(S.H-S.h-34)/(S.h*(t.length-1||1)));for(let i=1;i<t.length;i++){await S.leap(t[i],X,st*i,46,520);t.slice(0,i).forEach(x=>S.squash(x))}S.say(b,"Не дышите.");await Promise.all(t.map((x,i)=>S.sway(x,i*3)));const n=t.length;await Promise.all(t.map((x,i)=>i?S.leap(x,S.lim(X+(i%2?1:-1)*S.w*(.7+i*.25)),0,24,560):S.wait(500)));t.forEach(x=>{S.fx(x,"puff",2);S.squash(x)});S.say(a,"Две секунды. Рекорд!");await S.wait(1400)}},
+ {id:"wave",f:(a,b)=>.9+sc(b,"T-")*.5,all:1,cap:"Все делают волну. {B}, как всегда, чуть позже.",async go(S,a,b){const o=[...S.L].sort((p,q)=>p.x-q.x);for(let k=0;k<2;k++){for(const x of o)if(x!==b){S.leap(x,x.x,0,62,480);await S.wait(150)}await S.wait(380);await S.leap(b,b.x,0,62,480)}S.fx(b,"note",3);S.say(b,"А я с вами!");await S.wait(1100)}}
+];
+function yard(ms){
+  const cap=el("p",{className:"ycap","aria-live":"off"},ms.length>1?"Нажми на одного, потом на другого, и они что-нибудь устроят.":"Пока здесь тихо. Позови кого-нибудь."),box=el("div",{className:"yard"+(ms.length>4?" many":ms.length<4?" few":"")}),more=ms.length>1?btn("link","Ещё сценку",()=>{skip()}):null,wrap=el("div",{className:"ywrap"},box,el("div",{className:"yfoot"},cap,more));
+  box.innerHTML=`<svg class="yback" viewBox="0 0 640 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="yg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1145"/><stop offset=".62" stop-color="#4a2a86"/><stop offset="1" stop-color="#b0458f"/></linearGradient></defs><rect width="640" height="260" fill="url(#yg)"/><path d="M527 30a27 27 0 1 0 19 34a22 22 0 0 1-19-34z" fill="#ffe9bf"/><g fill="#fff"><circle cx="70" cy="40" r="1.5"/><circle cx="150" cy="70" r="1.2"/><circle cx="230" cy="26" r="1.7"/><circle cx="330" cy="58" r="1.2"/><circle cx="420" cy="30" r="1.5"/><circle cx="600" cy="100" r="1.3"/></g><path d="M0 178h34l16-26h58l16 26h30v-46h44v46h36l20-34h76l20 34h40v-62h50v62h34l16-28h64l16 28h86v82H0z" fill="#2a1a5c"/><g fill="#ffc46b"><path d="M66 164h9v10h-9zM86 164h9v10h-9zM164 146h8v9h-8zM180 146h8v9h-8zM164 162h8v9h-8zM276 158h10v11h-10zM298 158h10v11h-10zM400 130h9v10h-9zM418 130h9v10h-9zM418 150h9v10h-9zM500 166h9v9h-9zM524 166h9v9h-9z"/></g><path d="M0 92C110 128 210 128 320 96S540 70 640 104" fill="none" stroke="#170d3c" stroke-width="2.5"/><g stroke="#170d3c" stroke-width="2"><ellipse cx="92" cy="128" rx="11" ry="13" fill="#ff7a5c"/><ellipse cx="206" cy="131" rx="11" ry="13" fill="#ffd23e"/><ellipse cx="320" cy="110" rx="11" ry="13" fill="#ff4c9a"/><ellipse cx="438" cy="98" rx="11" ry="13" fill="#56e4ff"/><ellipse cx="556" cy="101" rx="11" ry="13" fill="#ff7a5c"/></g><path d="M0 210h640v50H0z" fill="#150c38"/><path d="M0 210h640v4H0z" fill="#d7ff3e" opacity=".7"/></svg>`;
+  const S={L:[],turn:0,W:0,H:0,w:90,h:90},E="cubic-bezier(.3,0,.3,1)";let dead=false,seen=false,cut=0,next=null,sel=null,order=[],n=0;
+  class Stop extends Error{}
+  const live=()=>{if(dead||!box.isConnected&&S.on)throw new Stop();if(cut)throw new Stop()};
+  const anim=async(node,kf,o)=>{live();if(RM)return;const A=node.animate(kf,{easing:"linear",...o});await A.finished.catch(()=>{});live()};
+  const put=a=>{a.node.style.transform=`translate3d(${a.x.toFixed(1)}px,${(-a.y).toFixed(1)}px,0)`};
+  S.lim=x=>Math.max(S.w*.5,Math.min(S.W-S.w*.5,x));S.wait=async t=>{live();await new Promise(r=>setTimeout(r,RM?Math.min(t,300):t));live()};
+  S.side=(a,b)=>a.x<=b.x?1:-1; // куда b стоит от a
+  S.face=(a,d)=>{a.d=d;a.spr.style.transform=`scaleX(${d>0?-1:1})`};S.toward=(a,b)=>S.face(a,S.side(a,b));S.look=(a,f)=>{a.spr.style.backgroundPositionX=f*50+"%"};
+  S.lean=(a,d)=>{a.sq.style.transform=d?`rotate(${d}deg)`:""};
+  S.squash=a=>anim(a.sq,[{transform:"scale(1,1)"},{transform:"scale(1.18,.78)"},{transform:"scale(.94,1.08)"},{transform:"scale(1,1)"}],{duration:380,easing:"ease-out"}).catch(()=>{});
+  S.jolt=(a,h)=>anim(a.sq,[{transform:"none"},{transform:`translateY(${-h}px) rotate(4deg)`},{transform:"none"}],{duration:240}).catch(()=>{});
+  S.laugh=(a,k)=>anim(a.sq,[{transform:"none"},{transform:"translateY(-7px) rotate(-4deg)"},{transform:"none"},{transform:"translateY(-7px) rotate(4deg)"},{transform:"none"}],{duration:340,iterations:k});
+  S.roll=a=>anim(a.sq,[{transform:"none"},{transform:"rotate(80deg) translateY(-6px)"},{transform:"rotate(76deg)"},{transform:"rotate(84deg)"},{transform:"rotate(80deg)"},{transform:"none"}],{duration:1500,easing:"ease-in-out"});
+  S.sway=(a,d)=>anim(a.node,[-1,1,-1.6,1.6,0].map(k=>({transform:`translate3d(${a.x+k*d}px,${-a.y}px,0)`})),{duration:1900,easing:"ease-in-out"});
+  S.wobble=(a,b)=>Promise.all([S.laugh(a,2),anim(b.sq,[{transform:"none"},{transform:"rotate(5deg)"},{transform:"rotate(-5deg)"},{transform:"none"}],{duration:680})]);
+  S.run=async(a,x,ms,slow)=>{x=x<0||x>S.W?x:S.lim(x);const from=a.x;if(Math.abs(x-from)<4)return;S.face(a,x>from?1:-1);const k=Math.max(1,Math.round(ms/(slow?420:210)));a.x=x;put(a);
+    anim(a.sq,[{transform:"none"},{transform:`translateY(${slow?-3:-11}px) rotate(${slow?2:-6}deg)`},{transform:"none"}],{duration:ms/k,iterations:k}).catch(()=>{});await anim(a.node,[{transform:`translate3d(${from}px,${-a.y}px,0)`},{transform:`translate3d(${x}px,${-a.y}px,0)`}],{duration:ms,easing:slow?"linear":E})};
+  S.leap=async(a,x,y,h,ms=520)=>{const x0=a.x,y0=a.y,K=[],pk=Math.max(y0,y)+h-Math.min(y0,y)*0;if(Math.abs(x-x0)>6)S.face(a,x>x0?1:-1);for(let i=0;i<=14;i++){const t=i/14,b=4*t*(1-t);K.push({transform:`translate3d(${(x0+(x-x0)*t).toFixed(1)}px,${(-(y0+(y-y0)*t+(pk-Math.max(y0,y))*b)).toFixed(1)}px,0)`})}a.x=x;a.y=y;a.node.style.zIndex=y?20+Math.round(y):a.zb||10;put(a);await anim(a.node,K,{duration:ms})};
+  S.near=async(a,b,gap)=>{const d=S.side(a,b);let x=b.x-d*(S.w*.82+gap);if(x<S.w*.45||x>S.W-S.w*.45){const nx=S.lim(x);await S.run(b,S.lim(nx+d*(S.w*.82+gap)),500);x=nx}if(Math.abs(x-a.x)>10)await S.run(a,x,Math.max(420,Math.min(1200,Math.abs(x-a.x)*3.2)));S.toward(a,b);S.toward(b,a)};
+  S.other=(a,b,k)=>S.L.filter(x=>x!==a&&x!==b).sort((p,q)=>sc(q,k)-sc(p,k))[0];
+  S.say=(a,t)=>{a.bub?.remove();const b=el("div",{className:"ybub"},t);a.bub=b;box.append(b);const w=b.offsetWidth,x=Math.max(6,Math.min(S.W-w-6,a.x-w/2));b.style.left=x+"px";b.style.bottom=Math.min(S.H-b.offsetHeight-6,S.fl+a.y+S.h+8)+"px";b.style.setProperty("--p",Math.max(12,Math.min(w-12,a.x-x))+"px");setTimeout(()=>b.remove(),1900)};
+  S.fx=(a,k,c,dx=0)=>{if(RM)return;for(let i=0;i<c;i++){const p=el("i",{className:"yfx"});p.innerHTML=`<svg viewBox="0 0 24 24">${FX[k]}</svg>`;p.style.left=a.x+dx+"px";p.style.bottom=S.fl+a.y+(k==="puff"?0:S.h*.7)+"px";box.append(p);const s=(i-(c-1)/2)*26,up=k==="puff"?10:44+i%3*14;p.animate([{transform:"translate(-50%,0) scale(.3)",opacity:0},{transform:`translate(calc(-50% + ${s*.6}px),${-up*.6}px) scale(1)`,opacity:1,offset:.35},{transform:`translate(calc(-50% + ${s}px),${-up}px) scale(.9)`,opacity:0}],{duration:1100+i*90,delay:i*90,easing:"ease-out",fill:"backwards"}).finished.catch(()=>{}).then(()=>p.remove())}};
+  const homes=()=>S.L.map((_,i)=>S.W*(i+.5)/S.L.length);
+  const measure=()=>{S.W=box.clientWidth;S.H=box.clientHeight;S.w=S.h=S.L[0].node.offsetWidth;S.fl=parseFloat(getComputedStyle(S.L[0].node).bottom)||30};
+  const settle=async()=>{const h=homes();await Promise.all(S.L.map(async(a,i)=>{a.y=0;a.node.style.zIndex=a.zb||10;S.look(a,0);S.lean(a,0);if(Math.abs(a.x-h[i])>6)await S.run(a,h[i],520);S.face(a,a.x<S.W/2?1:-1)}))};
+  // кому какая сценка подходит: лучшая пара, но так, чтобы участвовали все
+  const plan=()=>{const used=new Map();order=SKITS.filter(s=>S.L.length>1&&(S.L.length>2||!["over","tower"].includes(s.id))).map(s=>{let b=null;for(const x of S.L)for(const y of S.L)if(x!==y){const v=s.f(x,y)-(used.get(x)||0)*.7-(used.get(y)||0)*.7;if(!b||v>b.v)b={v,x,y,s}}used.set(b.x,(used.get(b.x)||0)+1);used.set(b.y,(used.get(b.y)||0)+1);return b});const k=seedOf(ms);order=order.map((o,i)=>[hashOf(k+o.s.id),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
+  function skip(){cut=1;sel=null}
+  const caption=(t,a,b)=>{S.L.forEach(q=>{const on=q===a||q===b;q.zb=on?16:10;q.node.style.zIndex=q.zb;q.node.classList.toggle("on",on)});cap.replaceChildren(...tell(t,a.m,b&&b.m))};
+  const idle=async()=>{for(let i=0;i<9;i++){if(next||cut)break;const a=S.L[(S.turn*3+i*5)%S.L.length];if(i%3===1){S.look(a,1);setTimeout(()=>S.look(a,0),160)}await S.wait(170)}};
+  async function loop(){
+    if(S.on)return;S.on=true;measure();homes().forEach((x,i)=>{const a=S.L[i];a.x=x;put(a);S.face(a,x<S.W/2?1:-1)});if(S.L.length<2)return;plan();
+    while(!dead&&box.isConnected){
+      if(!seen||document.hidden||document.querySelector(".v3,.modal")){await new Promise(r=>setTimeout(r,500));continue}
+      try{cut=0;await settle();await idle();let o=next;next=null;if(!o)o=order[n++%order.length];S.turn++;caption(o.s.cap,o.x,o.y);await S.wait(350);await o.s.go(S,o.x,o.y);await S.wait(500)}
+      catch(e){if(!(e instanceof Stop)){console.error(e);await new Promise(r=>setTimeout(r,1500))}else S.L.forEach(a=>{a.node.getAnimations({subtree:true}).forEach(x=>x.cancel());a.y=0;a.x=Math.max(0,Math.min(S.W,a.x));put(a)})}
+    }
+  }
+  const tap=a=>{
+    if(!S.on)return;const i=[...Array(N).keys()].sort((p,q)=>Math.abs(a.z[q])-Math.abs(a.z[p]))[S.turn%2];
+    if(!RM)a.tap.animate([{transform:"none"},{transform:"translateY(-26px) scale(.96,1.06)"},{transform:"none"}],{duration:420,easing:"ease-out"});
+    if(sel&&sel.a!==a&&Date.now()-sel.t<6000){const x=sel.a,s=[...SKITS].filter(q=>!q.all).sort((p,q)=>q.f(x,a)-p.f(x,a))[(tapN++)%4];next={s,x,y:a};sel=null;cut=1;S.L.forEach(q=>q.node.classList.remove("sel"));return}
+    S.L.forEach(q=>q.node.classList.toggle("sel",q===a));a.node.classList.add("on");sel={a,t:Date.now()};setTimeout(()=>{if(sel&&sel.a===a&&Date.now()-sel.t>5900){sel=null;a.node.classList.remove("sel")}},6000);S.say(a,QUIP[i][a.z[i]>0?1:0]);
+  };let tapN=0;
+  ms.forEach((m,i)=>{const c=ent(m),spr=el("i",{className:"yspr"});spr.style.backgroundImage=`url(ents/pose/${c.id}.webp)`;const sq=el("span",{className:"ysq"},spr),tp=el("span",{className:"ytap"},sq),a={m,z:m.z,x:0,y:0,spr,sq,tap:tp};a.node=el("button",{type:"button",className:"yact","aria-label":`${who(m)}, ${c.n}`,onclick:()=>tap(a)},tp,el("b",{},who(m)));box.append(a.node);S.L.push(a)});
+  const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(seen&&!S.on)loop()},{threshold:.25});io.observe(box);
+  const ro=new ResizeObserver(()=>{if(S.on&&box.clientWidth&&Math.abs(box.clientWidth-S.W)>2){measure();homes().forEach((x,i)=>{S.L[i].x=x;put(S.L[i])});cut=1}});ro.observe(box);
+  wrap.end=()=>{dead=true;io.disconnect();ro.disconnect()};
+  return wrap;
 }
 
 // ——— каким тебя видят друзья: друг описывает тебя двенадцатью парами, сайт сравнивает это с тестом ———

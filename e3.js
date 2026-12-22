@@ -323,22 +323,39 @@ titan 1.1 .96 .16 1|1 5 0 0|.7 .2 -9|.86|#a34a06 #ffd23a`.split("\n").map(l=>{co
   // чистый насыщенный цвет без грязи: блёклые оттенки поднимаем, кант берём с другой стороны круга
   const DARK={blackhole:.27,eclipse:.34,deep:.47};
   const palette=(h,y,id)=>{let[a,b,l]=hsl(raw(h));if(id==="eclipse"){a=.96;b=.8}const pale=l>.8;if(DARK[id])l=DARK[id];else if(pale)l=.85;else l=Math.max(.56,Math.min(.68,l));b=b<.25?(y===4&&id!=="monolith"?.62:.34):DARK[id]?Math.max(.62,b):Math.max(b,.72);const warm=a<.2||a>.9;return{A:lin(rgb((.72+a*.06)%1,.55,.09)),B:lin(rgb(a,b,l)),H:lin(rgb(a,.9,.9)),I:DARK[id]?lin(rgb(id==="deep"?.52:a,.8,DARK[id]*1.25)):hex(id==="moon"?"#86a4ff":id==="titan"?"#3b6dff":NEAR[y]),RM:hex(id==="eclipse"?"#ff9d3a":id==="blackhole"?"#b57bff":warm?(a>.09&&a<.2?"#ff9a2e":"#ff4f9a"):a<.45?"#2ff0d0":a>.72?"#42e8ff":"#d77bff"),IR:hex(EYES[id]?EYES[id].k[0]:IRIS[y]),I2:hex(EYES[id]?EYES[id].k[1]:IRIS[y])}};
+  // программы видеокарты собираются в стороне: warm() ждёт их, не останавливая страницу, init() забирает готовое
+  let pend=null,warming=null;
+  const SRC=()=>({m:[VS,FS],p:[PV,PF],h:[HV,HF],b:[BV,BF],l:[BV,LF],a:[AV,AF]});
+  function begin(){
+    if(pend)return;
+    cv=document.createElement("canvas");cv.width=cv.height=16;cv.setAttribute("role","img");
+    gl=cv.getContext("webgl2",{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:"high-performance"});
+    if(!gl)throw 0;
+    pend={};for(const [k,s] of Object.entries(SRC())){const p=gl.createProgram(),hs=[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].map((t,i)=>{const h=gl.createShader(t);gl.shaderSource(h,s[i]);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);pend[k]={p,hs}}
+  }
+  function warm(){
+    if(gl&&!pend||failed)return Promise.resolve(!!gl);
+    return warming||(warming=(async()=>{
+      try{begin()}catch(e){failed=true;gl=pend=null;return false}
+      const ext=gl.getExtension("KHR_parallel_shader_compile");
+      for(let i=0;ext&&pend&&i<160;i++){if(Object.values(pend).every(q=>gl.getProgramParameter(q.p,ext.COMPLETION_STATUS_KHR)))break;await new Promise(r=>setTimeout(r,50))}
+      return init();
+    })().finally(()=>{warming=null}));
+  }
   function init(){
-    if(gl||failed)return!!gl;
+    if(gl&&!pend||failed)return!!gl;
     try{
-      cv=document.createElement("canvas");cv.width=cv.height=16;cv.setAttribute("role","img");
-      gl=cv.getContext("webgl2",{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:"high-performance"});
-      if(!gl)throw 0;
-      const mk=(v,f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(h);console.error(e);throw new Error(e)}gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+      begin();
+      const mk=({p,hs})=>{if(!gl.getProgramParameter(p,gl.LINK_STATUS)){const e=hs.map(h=>gl.getShaderInfoLog(h)).join(" ")+gl.getProgramInfoLog(p);console.error(e);throw new Error(e)}
         const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
-      PR={m:mk(VS,FS),p:mk(PV,PF),h:mk(HV,HF),b:mk(BV,BF),l:mk(BV,LF),a:mk(AV,AF)};
+      PR={};for(const k in pend)PR[k]=mk(pend[k]);pend=null;
       {const R=rng(5),d=new Uint8Array(32*32*32*4).map(()=>R()*256),x=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_3D,x);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,32,32,32,0,gl.RGBA,gl.UNSIGNED_BYTE,d);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR);
       for(const q of [PR.m,PR.p,PR.b,PR.l,PR.a]){gl.useProgram(q.p);if(q.u.SD)gl.uniform1i(q.u.SD,2);if(q.u.NZ)gl.uniform1i(q.u.NZ,3)}}
       const b=gl.createBuffer();PR.q=gl.createVertexArray();gl.bindVertexArray(PR.q);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,1,-1,0,-1,1,0,1,1,0]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
       PR.fb=[0,1].map(()=>{const x=gl.createTexture(),f=gl.createFramebuffer();return{x,f}});PR.fs="";gl.useProgram(PR.a.p);gl.uniform1i(PR.a.u.TX,4);
       cv.addEventListener("webglcontextlost",e=>{e.preventDefault();gl=null;cache.clear();stop()});
       return true;
-    }catch(e){failed=true;gl=null;return false}
+    }catch(e){failed=true;gl=pend=null;return false}
   }
   function upload(g){
     const v=gl.createVertexArray();gl.bindVertexArray(v);
@@ -497,7 +514,7 @@ titan 1.1 .96 .16 1|1 5 0 0|.7 .2 -9|.86|#a34a06 #ffd23a`.split("\n").map(l=>{co
   }
   // взгляд по характеру: холодные щурятся, грустные поднимают брови домиком, остальные смотрят открыто
   const tintAll=(L,E)=>L.forEach(c=>{const w=c.s[1],m=c.s[8],b=c.id==="volcano"?.6:w<-1?1:m<-1?(w<0?-.7:-1):w<0?.4:m<0?-.4:0;TINT[c.id]=c.col;STYLE[c.id]=E.findIndex(e=>e[0]===c.el);KIND[c.id]=lim((w+m+c.s[7]*.5+1)/6,0,1);BROW[c.id]=b});
-  return{mount,stop,draw,ready,face:FACE,ok:init,tintAll,get canvas(){return cv},kit};
+  return{mount,stop,draw,ready,face:FACE,ok:init,warm,tintAll,get canvas(){return cv},kit};
 })();
 // ——— 42 модели сущностей. Всё построено формулами, без внешних файлов ———
 // материал k: 0 твёрдое, 1 лава, 2 вода и стекло, 3 лёд, 4 плазма, 5 облако, 6 вихрь-диск, 7 пламя, 8 рельеф, 9 луч, 10 полосы, 11 кратеры, 12 чистый свет
