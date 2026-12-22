@@ -282,6 +282,11 @@ body[data-view=quiz] .page{padding-top:calc(clamp(64px,11vh,130px) + env(safe-ar
 .stops{display:grid;grid-template-columns:repeat(5,1fr);margin-top:2px}
 .stop{min-height:48px;padding:6px 2px;color:var(--dim);font-size:15px;font-weight:600;line-height:1.2;text-align:center;transition:color .15s}
 .stop.on{color:var(--h)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.end{min-height:52px;padding:6px 4px;color:var(--dim);font:700 clamp(17px,4.6vw,23px)/1.15 var(--disp);text-align:left;transition:color .15s}
+.end+.end{text-align:right}
+.end.on{color:var(--h)}
+@media (hover:hover){.end:hover{color:#fff}}
 @media (hover:hover){.stop:hover{color:#fff}}
 @media (max-width:520px){.stop{font-size:13px}}
 
@@ -454,9 +459,9 @@ details>div{padding:2px 16px 18px}
 /* пока тест не пройден: яйцо в воротах и стена силуэтов */
 #gate.shut img{display:none}
 .gegg{position:absolute;left:21%;top:21%;width:58%;height:66%;transform-origin:50% 92%;will-change:transform}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:7px;margin-top:20px}
-.wall button{aspect-ratio:1;padding:0;background:var(--raise) url(ents/sil.webp) no-repeat;background-size:800% 500%}
-@media (min-width:760px){.wall{grid-template-columns:repeat(10,1fr)}}
+.wall{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:20px}
+.wall button{aspect-ratio:1;padding:0;background:var(--raise) url(ents/sil.webp) no-repeat;background-size:700% 600%}
+@media (min-width:760px){.wall{grid-template-columns:repeat(14,1fr)}}
 /* ничто на странице не может быть шире экрана, иначе она ездит вбок под пальцем */
 #app{overflow-x:clip}
 .net svg{overflow:clip;overflow-clip-margin:4px}
@@ -501,3 +506,23 @@ details>div{padding:2px 16px 18px}
   .opt{min-height:44px;padding-block:5px;font-size:15.5px;line-height:1.22}
   .pict svg{max-width:82px}
 }
+
+/* каким тебя видят друзья */
+.lookbar{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:22px}
+.lookbar i{height:6px;background:var(--line)}
+.lookbar .was{background:var(--cyan)}
+.lookbar .now{background:var(--acid)}
+.look .duel{gap:10px;margin-bottom:10px}
+.look .duel .opt{min-height:168px}
+.look .duel~.opt{width:100%;justify-content:center;text-align:center;margin-bottom:12px}
+.look .opt.was::before{background:var(--acid)}
+.eggwrap{width:min(230px,56%);margin:14px auto}
+.face .side{align-content:start}
+.face .side small{margin:6px 0 0}
+.face>i{top:46%;min-width:42px;text-align:center}
+.most{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0}
+.gapt{margin-top:16px}
+.tagb{min-height:54px;padding:8px 10px;font-size:15.5px;background:var(--raise);border:1.5px solid var(--line);font-weight:600;line-height:1.25;transition:background .14s,color .14s,border-color .14s}
+.tagb[aria-pressed=true]{background:var(--acid);border-color:var(--acid);color:#0c0922}
+.seen p+p{margin-top:12px}
+.seen+.key{margin-top:20px}

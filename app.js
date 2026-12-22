@@ -14,7 +14,7 @@ const oldSum=t=>[...String(t)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7)%655
 const byId=id=>CHARS.find(c=>c.id===id)||CHARS[OLD.indexOf(oldSum(id))];
 const elOf=c=>ELS.find(e=>e[0]===c.el);
 const setUrl=q=>{try{history.replaceState(null,"",q||location.pathname)}catch(e){}};
-const GLYPH={fire:"M12 2.500c.6 4.200 6 6.400 6 12a6 6 0 0 1-12 0c0-2.700 1.700-4.200 2.800-6.200 1 .8 1.600 1.800 1.800 3C12.600 8.600 12.500 5.500 12 2.500z",storm:"M13.500 2.500 5.500 13.500h5.500L9.500 21.500l9-12h-6z",light:"M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M19 5l-1.700 1.700M6.700 17.300 5 19",water:"M12 2.500c3.600 5.400 6.200 8.400 6.200 12.300a6.200 6.200 0 0 1-12.400 0C5.800 10.900 8.400 7.900 12 2.500zM9 15a3 3 0 0 0 3 3",stone:"M2.500 19.500 9 6.500l4 7 2.800-4 5.700 10zM9 6.500l1.500 6",ice:"M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500",wind:"M2.500 9h11a3 3 0 1 0-3-3M2.500 13h16a3 3 0 1 1-3 3M2.500 17h7a2.300 2.300 0 1 1-2.300 2.300",void:"M12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM3.500 16.500c-3-2.600 2-8 8-10.500s11-1.500 9 2.500-12 10-17 8z"};
+const GLYPH={fire:"M12 2.500c.6 4.200 6 6.400 6 12a6 6 0 0 1-12 0c0-2.700 1.700-4.200 2.800-6.200 1 .8 1.600 1.800 1.800 3C12.600 8.600 12.500 5.500 12 2.500z",storm:"M13.500 2.500 5.500 13.500h5.500L9.500 21.500l9-12h-6z",light:"M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M19 5l-1.700 1.700M6.700 17.300 5 19",water:"M12 2.500c3.600 5.400 6.200 8.400 6.200 12.300a6.200 6.200 0 0 1-12.400 0C5.800 10.900 8.400 7.900 12 2.500zM9 15a3 3 0 0 0 3 3",stone:"M2.500 19.500 9 6.500l4 7 2.800-4 5.700 10zM9 6.500l1.500 6",ice:"M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500",wind:"M2.500 9h11a3 3 0 1 0-3-3M2.500 13h16a3 3 0 1 1-3 3M2.500 17h7a2.300 2.300 0 1 1-2.300 2.300",void:"M12 6.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM3.500 16.500c-3-2.600 2-8 8-10.500s11-1.500 9 2.500-12 10-17 8z",gravity:"M6 4v8a6 6 0 0 0 12 0V4M6 4h3.500v8a2.500 2.500 0 0 0 5 0V4H18M6 7.500h3.500M14.500 7.500H18"};
 function tag(c){const e=elOf(c),w=el("span",{className:"tag",style:`--e:${e[2]}`});w.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GLYPH[c.el]}"/></svg>`;w.append("Стихия: "+e[1]);return w}
 const pic=c=>el("img",{className:"pic",src:`ents/thumb/${c.id}.jpg`,alt:"",loading:"lazy",decoding:"async",width:220,height:220});
 const panel=(...k)=>el("section",{className:"panel in"},el("i",{className:"bar"}),...k);
@@ -191,7 +191,7 @@ const isOpen=()=>!!myLast()||Stats.mine().length>0;
 const HUSH=["Имя скажу после теста.","Этот пока прячется.","Может, это ты. Может, твой друг.","Подглядывать нечестно. Но приятно.","Он тоже хочет знать, кто ты."];
 let hushed=0;
 function wall(){
-  return el("div",{className:"wall"},CHARS.map((_,i)=>el("button",{type:"button","aria-label":"Скрытая сущность",style:`background-position:${i%8/7*100}% ${(i>>3)/4*100}%`,onclick:e=>{const b=e.currentTarget;if(!RM)b.animate([{transform:"none"},{transform:"translateY(-9px) scale(1.12,.96)"},{transform:"translateY(0) scale(.94,1.05)"},{transform:"none"}],{duration:380,easing:"ease-out"});toast(HUSH[hushed++%HUSH.length])}})));
+  return el("div",{className:"wall"},CHARS.map((_,i)=>el("button",{type:"button","aria-label":"Скрытая сущность",style:`background-position:${i%7/6*100}% ${(i/7|0)/5*100}%`,onclick:e=>{const b=e.currentTarget;if(!RM)b.animate([{transform:"none"},{transform:"translateY(-9px) scale(1.12,.96)"},{transform:"translateY(0) scale(.94,1.05)"},{transform:"none"}],{duration:380,easing:"ease-out"});toast(HUSH[hushed++%HUSH.length])}})));
 }
 const myLast=()=>{const l=Team.last();return l&&Array.isArray(l.z)&&byId(l.id)?l:null};
 function paintMe(){
@@ -218,7 +218,7 @@ function openHow(){
     el("h3",{},"Насколько этому верить"),
     el("p",{},"Это игра про характер, а не диагноз. Сущности и вопросы придуманы для этого сайта, психологи их не проверяли."),
     el("h3",{},"Что видят другие"),
-    el("p",{},"Имя, сущность и профиль черт видит любой, у кого есть ссылка на вашу компанию. Ответы на вопросы никуда не отправляются. В общую статистику попадает только сущность и процент, без имени.")));
+    el("p",{},"Имя, сущность и профиль черт видит любой, у кого есть ссылка на вашу компанию. Ответы на вопросы никуда не отправляются. Когда друг описывает тебя, сохраняются только черты, без имён. В общую статистику попадает только сущность и процент, без имени.")));
 }
 
 // ——— главная ———
@@ -248,9 +248,9 @@ function home(){
           el("li",{},el("h3",{},"Узнай свою"),el("p",{},`${LEN} вопросов, около четырёх минут. Если вопрос не про тебя, его можно заменить.`)),
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
           el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
-      isOpen()?el("div",{id:"all"},panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid))
-        :panel(el("h2",{},`${CHARS.length} сущностей. Одна из них твоя`),el("p",{},"Имена, характеры и 3D откроются после теста. Так никто не подгонит ответы под того, кто понравился."),wall(),el("div",{className:"row"},btn("btn main","Узнать свою",openMe))),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.7"))));
+      isOpen()?el("div",{id:"all"},panel(el("h2",{},`${CHARS.length} сущности, 9 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid))
+        :panel(el("h2",{},`${CHARS.length} сущности. Одна из них твоя`),el("p",{},"Имена, характеры и 3D откроются после теста. Так никто не подгонит ответы под того, кто понравился."),wall(),el("div",{className:"row"},btn("btn main","Узнать свою",openMe))),
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.8"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function seeAll(){Run.clear();home();const p=$("all");if(p)p.scrollIntoView({block:"start"})}
@@ -293,7 +293,7 @@ function quiz(){
   Egg.set(n,n?score(full(session.got)).ranked[0].c:null);
   const say=hud.querySelector(".echo");say.replaceChildren(...(echo?[el("span",{},echo)]:[]));echo="";
   Scene.to(1-Math.min(1,n/LEN)*.94);
-  const left=POOL.length-session.got.length,body=q.kind==="slide"?signal(q):q.kind==="duel"?duelist(q):q.kind==="pic"?pictures(q):q.kind==="trace"?traces(q):options(q);
+  const left=POOL.length-session.got.length,body=q.kind==="slide"||q.kind==="pair"?signal(q):q.kind==="duel"?duelist(q):q.kind==="pic"?pictures(q):q.kind==="trace"?traces(q):options(q);
   const p=panel(el("h2",{tabIndex:-1},q.text),q.sub?el("p",{className:"sub"},q.sub):null,q.kind==="fast"?clock():null,body,q.kind==="trace"?el("div",{className:"skip"},btn("link","Никто из них не я",skip)):!extra&&left>LEN-n+1?el("div",{className:"skip"},btn("link","Не про меня, дай другой",skip)):null);p.classList.add("q","k-"+q.kind);
   box.replaceChildren(p);if(scrollY>10)scrollTo(0,0);setTop();
   if(n&&!matchMedia("(pointer:coarse)").matches)p.querySelector("h2").focus({preventScroll:true});
@@ -307,7 +307,7 @@ function quiz(){
 const optBtn=(cls,i,...kids)=>el("button",{type:"button",className:cls+(was===i?" was":""),onclick:e=>answer(i,e.currentTarget,e)},...kids);
 const options=q=>el("div",{className:q.kind==="fast"?"opts tiles4":"opts"},q.opts.map((o,i)=>optBtn("opt",i,o.t)));
 // следы: лапа, описание и слабая сторона, но без имени
-const PAW='<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="27" rx="9.500" ry="7.500"/><ellipse cx="7.500" cy="18" rx="3.600" ry="4.800"/><ellipse cx="15" cy="10.500" rx="3.700" ry="5"/><ellipse cx="25" cy="10.500" rx="3.700" ry="5"/><ellipse cx="32.500" cy="18" rx="3.600" ry="4.800"/></svg>';
+const PAW='<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="27" rx="9.500" ry="7.500"/><ellipse cx="7.500" cy="18" rx="3.600" ry="4.800"/><ellipse cx="15" cy="10.500" rx="3.800" ry="5"/><ellipse cx="25" cy="10.500" rx="3.800" ry="5"/><ellipse cx="32.500" cy="18" rx="3.600" ry="4.800"/></svg>';
 const traces=q=>el("div",{className:"trail"},q.opts.map((o,i)=>{const b=optBtn("opt track",i);b.innerHTML=PAW;b.append(el("span",{},el("b",{},o.t),el("small",{},"Обратная сторона: "+low(o.low))));return b}));
 const duelist=q=>el("div",{className:"duel"},optBtn("opt",0,q.opts[0].t),el("i",{"aria-hidden":"true"},"или"),optBtn("opt",1,q.opts[1].t));
 const pictures=q=>el("div",{className:"pics"},q.opts.map((o,i)=>{const b=optBtn("opt pict",i);b.innerHTML=`<svg viewBox="0 0 120 76" aria-hidden="true">${ART[q.id][i]}</svg>`;b.append(el("span",{},o.t));return b}));
@@ -323,11 +323,13 @@ const echoNow=t=>{const e=document.querySelector(".echo");if(e)e.replaceChildren
 // шкала: ползунок едет за пальцем, а сигнал за ним растёт. Отпустишь — встанет на ближайший из пяти ответов
 function signal(q){
   const HUE=["#7d8cff","#5fb8ff","#c9c2ea","#ff9ac4","#d7ff3e"],NS="http://www.w3.org/2000/svg",sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-  const out=el("output",{},"Насколько это про тебя?"),line=sv("path",{class:"live"}),rest=sv("path",{class:"rest"}),svg=sv("svg",{viewBox:"0 0 300 100",preserveAspectRatio:"none","aria-hidden":"true"});svg.append(rest,line);
-  const knob=el("span",{className:"knob","aria-hidden":"true"}),inp=el("input",{type:"range",min:0,max:4,step:1,value:was==null?2:was,"aria-label":q.text});
+  const E=q.ends,NAME=E?q.opts.map(o=>o.t):LAB;
+  const out=el("output",{},E?"Подвинь туда, где ты":"Насколько это про тебя?"),line=sv("path",{class:"live"}),rest=sv("path",{class:"rest"}),svg=sv("svg",{viewBox:"0 0 300 100",preserveAspectRatio:"none","aria-hidden":"true"});svg.append(rest,line);
+  const knob=el("span",{className:"knob","aria-hidden":"true"}),inp=el("input",{type:"range",min:0,max:4,step:1,value:was==null?2:was,"aria-label":E?`${E[0]} или ${E[1]}`:q.text});
   const go=btn("btn main","Дальше",()=>answer(+inp.value,go));go.disabled=true;
   const wave=el("div",{className:"wave"},svg,[0,1,2,3,4].map(i=>el("s",{style:`left:${10+i*20}%`,"aria-hidden":"true"})),knob,inp);
-  const stops=el("div",{className:"stops","aria-hidden":"true"},LAB.map((t,i)=>el("button",{type:"button",className:"stop",tabIndex:-1,onclick:()=>{pick(i);to(i);inp.focus({preventScroll:true})}},t)));
+  const jump=i=>()=>{pick(i);to(i);inp.focus({preventScroll:true})},stops=E?el("div",{className:"ends","aria-hidden":"true"},E.map((t,i)=>el("button",{type:"button",className:"end",tabIndex:-1,onclick:jump(i*4)},t)))
+    :el("div",{className:"stops","aria-hidden":"true"},LAB.map((t,i)=>el("button",{type:"button",className:"stop",tabIndex:-1,onclick:jump(i)},t)));
   let x=+inp.value,aim=x,ph=0,raf=0,last=0,drag=null; // x и aim: место ползунка от 0 до 4
   const paint=()=>{
     const X=30+x*60,A=go.disabled?7:4+x*10,n=90;let d="";
@@ -342,8 +344,8 @@ function signal(q){
   const to=v=>{aim=v;if(RM){x=v;return paint()}if(!raf)raf=requestAnimationFrame(tick)};
   const pick=v=>{
     if(go.disabled||v!==+inp.value){if(drag&&drag.touch&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
-    inp.value=v;go.disabled=false;out.textContent=LAB[v];inp.setAttribute("aria-valuetext",LAB[v]);
-    sig.style.setProperty("--h",HUE[v]);sig.classList.add("set");[...stops.children].forEach((b,i)=>b.classList.toggle("on",i===v));
+    inp.value=v;go.disabled=false;out.textContent=NAME[v];inp.setAttribute("aria-valuetext",NAME[v]);
+    sig.style.setProperty("--h",HUE[v]);sig.classList.add("set");[...stops.children].forEach((b,i)=>b.classList.toggle("on",E?(i?v>2:v<2):i===v));
   };
   const at=e=>{const r=wave.getBoundingClientRect();return Math.max(0,Math.min(4,((e.clientX-r.left)/r.width*100-10)/20))};
   const move=e=>{const v=Math.max(0,Math.min(4,at(e)-drag.off));pick(Math.round(v));to(v)};
@@ -357,7 +359,7 @@ function signal(q){
   wave.addEventListener("pointerup",end);wave.addEventListener("pointercancel",end);
   inp.addEventListener("input",()=>{pick(+inp.value);to(+inp.value)});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();if(go.disabled)pick(+inp.value);else go.click()}});
-  const sig=el("div",{className:"sig"},out,wave,stops,el("div",{className:"row"},go));
+  const sig=el("div",{className:"sig"},...(E?[stops,wave,out]:[out,wave,stops]),el("div",{className:"row"},go));
   if(was!=null)pick(was);paint();return sig;
 }
 // искры из-под пальца
@@ -416,7 +418,7 @@ function explain(z,c,p,ranked){
     legend("ты",c.n),el("div",{className:"traits"},ord.map(i=>traitRow(i,pos(u[i]*78),pos(c.z[i]*78),loss[i]?`−${loss[i]}`:"совпало")))));
 }
 // общее русло: стихия говорит о тоне характера
-const RIVER={fire:"Русло огня: сильные чувства и движение вперёд.",storm:"Русло грозы: нервная энергия, быстрые мысли, всё немного на грани.",light:"Русло света: ты чаще видишь хорошее и делишься им.",water:"Русло воды: чувства у тебя глубже, чем видно со стороны.",stone:"Русло камня: устойчивость, терпение, на тебя можно опереться.",ice:"Русло льда: ясная голова, контроль и дистанция.",wind:"Русло ветра: лёгкость, свобода и никакой спешки.",void:"Русло бездны: много внутреннего, ночного, о чём вслух говорят редко."};
+const RIVER={fire:"Русло огня: сильные чувства и движение вперёд.",storm:"Русло грозы: нервная энергия, быстрые мысли, всё немного на грани.",light:"Русло света: ты чаще видишь хорошее и делишься им.",water:"Русло воды: чувства у тебя глубже, чем видно со стороны.",stone:"Русло камня: устойчивость, терпение, на тебя можно опереться.",ice:"Русло льда: ясная голова, контроль и дистанция.",wind:"Русло ветра: лёгкость, свобода и никакой спешки.",void:"Русло бездны: много внутреннего, ночного, о чём вслух говорят редко.",gravity:"Русло гравитации: у тебя своё поле. К одним всё притягивается само, другие держат орбиту подальше ото всех."};
 
 // ——— результат ———
 const about=c=>[el("p",{className:"big mid"},c.d),el("div",{className:"facts"},el("p",{},el("b",{},"Слабое место"),c.a),el("p",{},el("b",{},"Чем питается"),c.h[0].toUpperCase()+c.h.slice(1)+"."))];
@@ -424,13 +426,19 @@ const hexZ=z=>z.map(x=>Math.max(0,Math.min(15,Math.round((x+3)/.4))).toString(16
 const unhexZ=s=>/^[0-9a-f]{12}$/.test(s||"")?[...s].map(h=>parseInt(h,16)*.4-3):null;
 // имя для друга живёт после решётки: такая часть адреса не уходит на сервер
 const nameOk=s=>String(s||"").replace(/[^\p{L}\p{N} ._-]/gu,"").replace(/\s+/g," ").trim().slice(0,14);
-function shareMe(c,p,z,out){
-  const send=n=>share({title:"Моя сущность: "+c.n,text:`${n?n+". ":""}Моя сущность: ${c.n}, совпадение ${p}%. Пройди тест, и сайт покажет, как мы сочетаемся.`,url:`${BASE}r/${c.id}.html?p=${p}&k=${hexZ(z)}${n?"#n="+encodeURIComponent(n):""}`},out);
-  const had=mem.get("nq_nick4",null);if(had!==null)return send(nameOk(had));
-  const inp=el("input",{type:"text",maxLength:14,placeholder:"Имя или ник",autocomplete:"off",id:"nick2",enterKeyHint:"done"}),fin=n=>{mem.set("nq_nick4",n);s.close();const k=document.getElementById("nick");if(k&&!k.value)k.value=n;send(n)};
+function askNick(say,then){
+  const had=mem.get("nq_nick4",null);if(had!==null)return then(nameOk(had));
+  const inp=el("input",{type:"text",maxLength:14,placeholder:"Имя или ник",autocomplete:"off",id:"nick2",enterKeyHint:"done"}),fin=n=>{mem.set("nq_nick4",n);s.close();const k=document.getElementById("nick");if(k&&!k.value)k.value=n;then(n)};
   const go=btn("btn main","Поделиться",()=>fin(nameOk(inp.value)));inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")go.click()});
-  const s=sheet("Как тебя подписать?",el("div",{className:"join"},el("p",{},`Друг откроет ссылку и увидит: «Имя: ${c.n}. А кто ты?»`),el("label",{htmlFor:"nick2"},"Имя или ник"),inp,el("div",{className:"row"},go,btn("btn","Без имени",()=>fin("")))));
+  const s=sheet("Как тебя подписать?",el("div",{className:"join"},el("p",{},say),el("label",{htmlFor:"nick2"},"Имя или ник"),inp,el("div",{className:"row"},go,btn("btn","Без имени",()=>fin("")))));
   if(s)setTimeout(()=>inp.focus(),60);
+}
+const shareMe=(c,p,z,out)=>askNick(`Друг откроет ссылку и увидит: «Имя: ${c.n}. А кто ты?»`,n=>share({title:"Моя сущность: "+c.n,text:`${n?n+". ":""}Моя сущность: ${c.n}, совпадение ${p}%. Пройди тест, и сайт покажет, как мы сочетаемся.`,url:`${BASE}r/${c.id}.html?p=${p}&k=${hexZ(z)}${n?"#n="+encodeURIComponent(n):""}`},out));
+// почему эта сущность, а не ближайшая соседка: одна черта, которая решила
+function why(z,c,ranked){
+  const r=ranked.find(x=>x.c!==c),y=r.c,u=unit(z),i=[...Array(N).keys()].sort((a,b)=>(c.z[b]-y.z[b])*u[b]-(c.z[a]-y.z[a])*u[a])[0],up=u[i]>0,k=y.s[i]*(up?1:-1);
+  return el("div",{className:"sec why"},el("h3",{},`Почему ${c.n}, а не ${y.n}`),el("p",{},`Эти двое ближе всех к тебе. Разницу сделала одна черта: ${low(TRAITS[i][0])}. ${TRAITS[i][up?3:5]} `,
+    k<0?`У сущности «${y.n}» всё наоборот: ${TRAITS[i][up?1:2]}.`:k<1?`У сущности «${y.n}» эта черта почти не видна.`:`У сущности «${y.n}» это заметно слабее.`));
 }
 function character(z,c,p,ranked){
   const o=strong(z),side=i=>z[i]>0?[TRAITS[i][2],TRAITS[i][3],TRAITS[i][4]]:[TRAITS[i][1],TRAITS[i][5],TRAITS[i][6]];
@@ -453,8 +461,8 @@ function result(){
     s.versus?el("div",{className:"sec"},el("h2",{className:"mid"},"Ты и "+(s.versus.name||"друг")),pairView({z,h:CHARS.indexOf(c),name:"Ты"},{z:s.versus.z,h:CHARS.indexOf(byId(s.versus.id)),name:s.versus.name||"Друг"})):null,
     el("div",{className:"sec",id:"joinsec"},join),
     s.asNew?null:el("div",{className:"row"},btn("btn",s.versus?"Отправить другу мою сущность":"Поделиться результатом",()=>shareMe(c,p,z,out)),btn("btn","Картинка для сторис",()=>openStory(c,p,z)),out),
-    character(z,c,p,ranked),
-    el("div",{className:"sec"},el("h3",{},"Кто ещё на тебя похож"),el("div",{className:"kin"},ranked.slice(1,3).map(r=>el("button",{type:"button",className:"who",onclick:()=>open3D(r.c,[r.c,...ranked.slice(1,3).map(x=>x.c).filter(x=>x!==r.c)])},pic(r.c),el("span",{},r.c.n,el("small",{},r.p+"%"))))),s.asNew?null:el("p",{className:"mid",style:"margin-top:14px"},first?"Теперь тебе открыты остальные. ":"",btn("link",`Все ${CHARS.length} сущностей`,seeAll))),
+    why(z,c,ranked),s.asNew?null:mirrorBox(),character(z,c,p,ranked),
+    el("div",{className:"sec"},el("h3",{},"Кто ещё на тебя похож"),el("div",{className:"kin"},ranked.slice(1,3).map(r=>el("button",{type:"button",className:"who",onclick:()=>open3D(r.c,[r.c,...ranked.slice(1,3).map(x=>x.c).filter(x=>x!==r.c)])},pic(r.c),el("span",{},r.c.n,el("small",{},r.p+"%"))))),s.asNew?null:el("p",{className:"mid",style:"margin-top:14px"},first?"Теперь тебе открыты остальные. ":"",btn("link",`Все ${CHARS.length} сущности`,seeAll))),
     el("div",{className:"foot",style:"margin-top:26px"},btn("link","Пройти ещё раз",()=>startQuiz()),btn("link","Как работает тест",openHow),btn("link","На главную",()=>{Run.clear();home()}))));
   show("page",pg);Scene.to(.04);
 }
@@ -467,9 +475,9 @@ function mineView(){
   show("page",el("div",{className:"page"},panel(el("p",{className:"mid note"},"Моя сущность"),stage(c,beads(l.z)),el("h1",{className:"name"},c.n),el("p",{className:"mid"},tag(c)),el("p",{className:"pct"},el("b",{},l.p+"%"),"совпадение"),
     el("div",{className:"row"},btn("btn main","Сравнить с другом",()=>shareMe(c,l.p,l.z,out)),btn("btn","Картинка для сторис",()=>openStory(c,l.p,l.z)),btn("btn",gid?"Моя компания":"Собрать компанию",()=>{if(gid)return openGroup(gid);setUrl();form(null)})),
     el("p",{className:"mid note",style:"margin-top:12px"},"Друг откроет ссылку, пройдёт тест и увидит вас рядом."),out,
-    el("p",{className:"mid river"},RIVER[c.el]),...about(c),beast(c),character(l.z,c,l.p,rankOf(l.z)),
+    el("p",{className:"mid river"},RIVER[c.el]),...about(c),beast(c),why(l.z,c,rankOf(l.z)),mirrorBox(),character(l.z,c,l.p,rankOf(l.z)),
     list.length?el("div",{className:"sec"},el("h3",{},"Кто проявлялся раньше"),el("div",{className:"grid"},list.map(x=>cell(x,old.get(x).p+"%",list)))):null,
-    el("div",{className:"foot",style:"margin-top:26px"},btn("link",`Все ${CHARS.length} сущностей`,seeAll),btn("link","Пройти ещё раз",()=>{setUrl();startQuiz()}),btn("link","На главную",home)))));
+    el("div",{className:"foot",style:"margin-top:26px"},btn("link",`Все ${CHARS.length} сущности`,seeAll),btn("link","Пройти ещё раз",()=>{setUrl();startQuiz()}),btn("link","На главную",home)))));
   Scene.to(.12);
 }
 // страница по ссылке друга: слева его сущность, справа твоё яйцо. Кнопка всегда на первом экране
@@ -500,7 +508,7 @@ function eggSvg(){
   return d;
 }
 const KNOCK=["Тук-тук. Внутри притихли.","Оттуда постучали в ответ.","Оно перевернулось на другой бок.","Кажется, там хихикают.","Оно тёплое. Не урони.","Там кто-то зевнул.","Ещё рано. Но ему приятно."];
-const FEEL={fire:"Оно горячее, как чашка чая.",storm:"Оно искрит. Волосы встают дыбом.",light:"Оно светится, если накрыть ладонями.",water:"Внутри шумит прибой.",stone:"Оно тяжёлое, как валун.",ice:"На скорлупе проступил иней.",wind:"Оно почти ничего не весит.",void:"В скорлупе отражаются звёзды, которых здесь нет."};
+const FEEL={fire:"Оно горячее, как чашка чая.",storm:"Оно искрит. Волосы встают дыбом.",light:"Оно светится, если накрыть ладонями.",water:"Внутри шумит прибой.",stone:"Оно тяжёлое, как валун.",ice:"На скорлупе проступил иней.",wind:"Оно почти ничего не весит.",void:"В скорлупе отражаются звёзды, которых здесь нет.",gravity:"К нему притягиваются скрепки и чужие взгляды."};
 // что ответ добавил характеру: коротко и без оценки
 const ADD={T:["без спешки","скорость"],W:["колючки","тепло"],B:["свобода","свои люди"],A:["дзен","высота"],R:["чутьё","холодный ум"],S:["толпа","тишина"],O:["хаос","порядок"],H:["всерьёз","шутка"],M:["сумерки","свет"],C:["мурашки","спокойствие"],I:["земля","фантазия"],F:["броня","чуткость"]};
 const added=w=>{let b=0;w.forEach((v,i)=>{if(Math.abs(v)>Math.abs(w[b]))b=i});return w[b]?ADD[LET[b]][w[b]>0?1:0]:""};
@@ -678,10 +686,10 @@ const Stats=(()=>{
     const d={visits:null,done:null,heroes:{},log:[],seq:null},emit=()=>on(d);
     const jobs=["visits","done"].map(k=>get(k).then(v=>{d[k]=v;emit()}));
     const now=await get("seq").catch(()=>null);d.seq=now;if(now===null){await Promise.allSettled(jobs);throw new Error("stats")}
-    const base=[cached(),SNAP].filter(x=>x&&x.seq!=null&&x.seq<=now&&now-x.seq<=40&&Object.keys(x.heroes).length===CHARS.length).sort((a,b)=>b.seq-a.seq)[0],from=base?Math.min(base.seq,now-8):now-8;
+    const base=[cached(),SNAP].filter(x=>x&&CHARS.every(c=>x.heroes[c.id]>=0)&&x.seq!=null&&x.seq<=now&&now-x.seq<=40&&Object.keys(x.heroes).length===CHARS.length).sort((a,b)=>b.seq-a.seq)[0],from=base?Math.min(base.seq,now-8):now-8;
     if(base){d.heroes={...base.heroes};emit()}
     for(let n=now;n>Math.max(0,from);n--)jobs.push(get("log_"+n).then(v=>{const r=v?decode(v):null;if(!r)return;if(n>now-8){d.log.push(r);d.log.sort((a,b)=>b.ts-a.ts)}if(base&&n>base.seq)d.heroes[r.c.id]++;emit()}));
-    if(!base)for(const c of CHARS)jobs.push(get("e_"+c.id).then(v=>{d.heroes[c.id]=v+(SNAP?SNAP.heroes[c.id]:0);emit()}));
+    if(!base)for(const c of CHARS)jobs.push(get("e_"+c.id).then(v=>{d.heroes[c.id]=v;emit()}));
     const res=await Promise.allSettled(jobs);
     if(Object.keys(d.heroes).length===CHARS.length&&res.every(r=>r.status==="fulfilled"))mem.set("nq_stats3",{...d,log:[]});
     emit();
@@ -761,12 +769,12 @@ const Team=(()=>{
     };
     return navigator.locks?navigator.locks.request("nq_"+id,run):run();
   }
-  return{size,newId,okId,read,cached,join,me,setMe,latest,clean,last:()=>{const l=mem.get("nq_last",null);return l&&l.z&&l.v!==2?{...l,z:fromOld(l.z),v:2}:l},setLast:v=>mem.set("nq_last",v),link:id=>BASE+"t.html?t="+id};
+  return{safe,packZ,unpackZ,size,newId,okId,read,cached,join,me,setMe,latest,clean,last:()=>{const l=mem.get("nq_last",null);return l&&l.z&&l.v!==2?{...l,z:fromOld(l.z),v:2}:l},setLast:v=>mem.set("nq_last",v),link:id=>BASE+"t.html?t="+id};
 })();
 
 // ——— совместимость ———
 const HEART=[1,2,5,7,8,11],WORK=[0,3,4,6,9,10],lim=(v,a,b)=>Math.max(a,Math.min(b,v));
-const PAIRS={"fire+fire": "Два огня. Жарко, ярко, и кто-то один должен следить, чтобы дом остался цел.", "fire+storm": "Искра и сухой лес. Вместе вы начинаете то, на что поодиночке не решились бы.", "fire+light": "Один греет, другой освещает. Рядом с вами людям хочется быть смелее.", "fire+water": "Пар. Вы гасите друг друга в ссоре и двигаете поезда, когда заодно.", "fire+stone": "Кузница. Жар одного и терпение другого превращают идею в вещь.", "fire+ice": "Оттепель. Один учится остывать, другой учится таять.", "fire+wind": "Ветер раздувает пламя. С вами весело, пока кто-то помнит, где огнетушитель.", "fire+void": "Звезда в темноте. Один горит, другой даёт этому огню глубину.", "storm+storm": "Две грозы. Тихо не будет никогда, скучно тоже.", "storm+light": "Вспышка и сияние. Один удивляет, другой помогает это запомнить.", "storm+water": "Проводник и ток. Любое чувство между вами проходит мгновенно и сильно.", "storm+stone": "Громоотвод. Один бьёт, другой заземляет, и оба целы.", "storm+ice": "Град. Вместе вы решительны до резкости, поэтому договоритесь о мягких словах.", "storm+wind": "Штормовой фронт. Вы меняете планы на ходу и почему-то всюду успеваете.", "storm+void": "Молния в космосе. Странный дуэт, который видит то, чего другие ещё не ждут.", "light+light": "Полдень. С вами тепло всем, только не забудьте о тени для отдыха.", "light+water": "Солнце на воде. Один радует, другой чувствует, и вместе получается покой.", "light+stone": "Нагретый камень. Доброта одного держится на надёжности другого.", "light+ice": "Свет сквозь грань. Холодная ясность одного раскладывает тепло другого на цвета.", "light+wind": "Летний день. Легко начать, легко продолжить, трудно разойтись по домам.", "light+void": "Созвездие. Свету нужна темнота, чтобы его увидели, а темноте нужен свет.", "water+water": "Две реки. Понимаете друг друга без слов и рискуете разлиться.", "water+stone": "Берег. Один течёт, другой держит форму.", "water+ice": "Одно вещество, два состояния. Вы ближе, чем кажетесь со стороны.", "water+wind": "Волна. Один даёт глубину, другой движение.", "water+void": "Отражение ночного неба. Разговоры у вас длинные и не для всех.", "stone+stone": "Фундамент. На вас можно строить, только иногда открывайте окна.", "stone+ice": "Высокогорье. Надёжно, строго, и кому-то пора принести чай.", "stone+wind": "Дюны. Один хранит, другой меняет, и вместе вы не застываете.", "stone+void": "Планета. Один даёт опору под ногами, другой напоминает о небе.", "ice+ice": "Полярная станция. Дело будет сделано, а тёплые слова придётся записать в график.", "ice+wind": "Свежий воздух. Ясная голова одного и свобода другого хорошо чистят лишнее.", "ice+void": "Абсолютный ноль. Огромные замыслы и мало сантиментов: берегите живых людей рядом.", "wind+wind": "Два ветра. Полная свобода, и встретиться вы сможете, только если назначите время.", "wind+void": "Звёздный ветер. Одному легко улетать, другому есть куда.", "void+void": "Двойная звезда. Вы кружитесь вокруг одной идеи, и остальные видят только сияние."};
+const PAIRS={"fire+fire": "Два огня. Жарко, ярко, и кто-то один должен следить, чтобы дом остался цел.", "fire+storm": "Искра и сухой лес. Вместе вы начинаете то, на что поодиночке не решились бы.", "fire+light": "Один греет, другой освещает. Рядом с вами людям хочется быть смелее.", "fire+water": "Пар. Вы гасите друг друга в ссоре и двигаете поезда, когда заодно.", "fire+stone": "Кузница. Жар одного и терпение другого превращают идею в вещь.", "fire+ice": "Оттепель. Один учится остывать, другой учится таять.", "fire+wind": "Ветер раздувает пламя. С вами весело, пока кто-то помнит, где огнетушитель.", "fire+void": "Звезда в темноте. Один горит, другой даёт этому огню глубину.", "storm+storm": "Две грозы. Тихо не будет никогда, скучно тоже.", "storm+light": "Вспышка и сияние. Один удивляет, другой помогает это запомнить.", "storm+water": "Проводник и ток. Любое чувство между вами проходит мгновенно и сильно.", "storm+stone": "Громоотвод. Один бьёт, другой заземляет, и оба целы.", "storm+ice": "Град. Вместе вы решительны до резкости, поэтому договоритесь о мягких словах.", "storm+wind": "Штормовой фронт. Вы меняете планы на ходу и почему-то всюду успеваете.", "storm+void": "Молния в космосе. Странный дуэт, который видит то, чего другие ещё не ждут.", "light+light": "Полдень. С вами тепло всем, только не забудьте о тени для отдыха.", "light+water": "Солнце на воде. Один радует, другой чувствует, и вместе получается покой.", "light+stone": "Нагретый камень. Доброта одного держится на надёжности другого.", "light+ice": "Свет сквозь грань. Холодная ясность одного раскладывает тепло другого на цвета.", "light+wind": "Летний день. Легко начать, легко продолжить, трудно разойтись по домам.", "light+void": "Созвездие. Свету нужна темнота, чтобы его увидели, а темноте нужен свет.", "water+water": "Две реки. Понимаете друг друга без слов и рискуете разлиться.", "water+stone": "Берег. Один течёт, другой держит форму.", "water+ice": "Одно вещество, два состояния. Вы ближе, чем кажетесь со стороны.", "water+wind": "Волна. Один даёт глубину, другой движение.", "water+void": "Отражение ночного неба. Разговоры у вас длинные и не для всех.", "stone+stone": "Фундамент. На вас можно строить, только иногда открывайте окна.", "stone+ice": "Высокогорье. Надёжно, строго, и кому-то пора принести чай.", "stone+wind": "Дюны. Один хранит, другой меняет, и вместе вы не застываете.", "stone+void": "Планета. Один даёт опору под ногами, другой напоминает о небе.", "ice+ice": "Полярная станция. Дело будет сделано, а тёплые слова придётся записать в график.", "ice+wind": "Свежий воздух. Ясная голова одного и свобода другого хорошо чистят лишнее.", "ice+void": "Абсолютный ноль. Огромные замыслы и мало сантиментов: берегите живых людей рядом.", "wind+wind": "Два ветра. Полная свобода, и встретиться вы сможете, только если назначите время.", "wind+void": "Звёздный ветер. Одному легко улетать, другому есть куда.", "void+void": "Двойная звезда. Вы кружитесь вокруг одной идеи, и остальные видят только сияние.", "fire+gravity": "Ракета. Один толкает вверх, другой не даёт улететь слишком далеко.", "storm+gravity": "Магнитная буря. Искрит, гудит, зато небо над вами самое красивое.", "light+gravity": "Свет огибает тяжёлое. Рядом с вами даже прямые дороги становятся интереснее.", "water+gravity": "Луна и приливы. Один тянет, другой откликается, и у вас появляется свой ритм.", "stone+gravity": "Ядро планеты. Вас трудно сдвинуть с места и невозможно растащить.", "ice+gravity": "Кольца Сатурна. Держите дистанцию, и именно она делает вас красивыми.", "wind+gravity": "Атмосфера. Один не даёт другому разлететься по космосу.", "void+gravity": "Две силы, которых не видно, но все их чувствуют. Говорите вслух: мысли читать никто не умеет.", "gravity+gravity": "Двойная планета. Каждый на своей орбите, но центр у вас общий."};
 // общее у двоих: [правый полюс, левый полюс]
 const COMMON=[
  ["Оба загораетесь с полуслова: скучно не будет, тормозить будет некому.","Никто никого не торопит. С вами можно полчаса молча пить чай."],
@@ -932,6 +940,121 @@ function form(id){
   const r=Team.last(),c=byId(r.id);view={};session.asNew=false;root.style.setProperty("--c",c.col);
   show("page",el("div",{className:"page"},panel(stage(c,beads(r.z)),el("h2",{className:"mid"},`${c.n}, ${r.p}%`),el("div",{className:"sec"},joinBox(r,id)),el("div",{className:"foot",style:"margin-top:14px"},btn("link","Пройти тест заново",()=>{session={got:[],invite:id};startQuiz(true)}),btn("link","Назад",()=>id?group(id):home())))));Scene.to(.4);
 }
+
+// ——— каким тебя видят друзья: друг описывает тебя двенадцатью парами, сайт сравнивает это с тестом ———
+const LOOK=[["Сначала думает","Сразу делает"],["Режет правду","Говорит мягко"],["Живёт своей жизнью","Всегда со своими"],["Хватает того, что есть","Всегда хочет большего"],["Решает сердцем","Решает головой"],["Оживает в компании","Отдыхает в тишине"],["В делах весёлый хаос","Всё по полочкам"],["Говорит всерьёз","Шутит без остановки"],["Часто бывает грустно","Почти всегда в хорошем настроении"],["Волнуется заранее","Спокойствие в любой буре"],["Твёрдо стоит на земле","Витает в облаках"],["Слова отскакивают","Чувствует каждую мелочь"]];
+const SEEN=[["Тебе кажется, что ты медлишь, а друзья видят ракету.","Тебе кажется, что ты летишь, а друзья видят, как ты сначала думаешь."],
+ ["Друзья считают тебя мягче, чем ты о себе думаешь.","Твоя прямота слышна громче, чем тебе кажется."],
+ ["Друзья чувствуют, что ты рядом, даже когда тебе кажется, что ты далеко.","Друзьям кажется, что ты держишься дальше, чем есть на самом деле. Напиши им."],
+ ["Друзья видят в тебе больше амбиций, чем ты признаёшь.","Друзья не догадываются, как много ты хочешь."],
+ ["Снаружи кажется, что у тебя всё просчитано. Ты знаешь, что нет.","Друзья думают, что ты решаешь сердцем. Расчёт ты прячешь хорошо."],
+ ["Друзья заметили, что тишина тебе нужнее, чем ты говоришь.","Для друзей ты душа компании. Как ты потом отдыхаешь, они не видят."],
+ ["Со стороны у тебя порядок. Где лежит хаос, знаешь только ты.","Тебе кажется, что всё под контролем. Друзья видели твой стол."],
+ ["Друзья запоминают твои шутки лучше, чем ты.","Ты шутишь чаще, чем до них доходит. Или шутишь про себя."],
+ ["Друзья видят тебя светлее, чем бывает внутри. Может, стоит рассказать об этом кому-то одному.","Друзьям кажется, что тебе грустнее, чем на самом деле. Возможно, у тебя просто такое лицо."],
+ ["Снаружи ты само спокойствие. Как внутри трясёт, знаешь только ты.","Друзья замечают твоё волнение раньше, чем ты."],
+ ["Друзья считают, что ты чаще в облаках, чем на земле.","О твоих внутренних мирах друзья пока не знают."],
+ ["Друзья видят, как много ты замечаешь, даже когда молчишь.","Друзья думают, что тебя трудно задеть. Они ошибаются."]];
+const Mirror=(()=>{
+  const MAX=12,K=(id,n)=>`m_${id}_${n}`,key=id=>"nq_mir_"+id,cached=id=>mem.get(key(id),[]),{safe,packZ,unpackZ}=Team;
+  const own=()=>{const m=mem.get("nq_mirror",null);return m&&Team.okId(m.id)?m.id:null};
+  const myId=()=>{let id=own();if(!id){id=Team.newId();mem.set("nq_mirror",{id,ts:Date.now()})}return id};
+  // ответы лежат по порядку: дочитываем до первого пустого места
+  async function read(id){
+    const out=[...cached(id)],had=out.length;
+    while(out.length<MAX){const v=await safe(()=>Stats.get(K(id,out.length+1)));if(!v)break;out.push(unpackZ(v))}
+    if(out.length>had)mem.set(key(id),out);return out;
+  }
+  async function send(id,z){
+    const run=async()=>{
+      const v=packZ(z);
+      for(let s=(await read(id)).length+1;s<=MAX;s++)if(await safe(()=>Stats.create(K(id,s),v))||(await safe(()=>Stats.get(K(id,s))))===v)return s;
+      return 0;
+    };
+    return navigator.locks?navigator.locks.request("nq_m_"+id,run):run();
+  }
+  return{MAX,own,myId,cached,read,send,link:(id,l,n)=>`${BASE}w.html?w=${id}&e=${l.id}&k=${hexZ(l.z)}${n?"#n="+encodeURIComponent(n):""}`};
+})();
+const apart=(a,b)=>{const u=unit(a),v=unit(b);return{u,v,d:u.map((x,i)=>v[i]-x),p:pctOf(dot(u,v)),ord:[...Array(N).keys()].sort((i,j)=>Math.abs(v[j]-u[j])-Math.abs(v[i]-u[i]))}};
+// фраза о расхождении: взгляды противоположны, друзья видят больше или друзья не замечают
+const gapSay=(i,u,v)=>{const pole=x=>TRAITS[i][x>0?2:1];return u*v<0&&Math.abs(u)>=.12&&Math.abs(v)>=.12?SEEN[i][v>u?0:1]:Math.abs(v)>Math.abs(u)?`Друзья видят: ${pole(v)}. ${Math.abs(u)<.12?"Ты этого в себе почти не замечаешь.":"Сильнее, чем кажется тебе."}`:`Ты знаешь за собой: ${pole(u)}. Друзьям это почти не видно.`};
+const faceOff=(a,la,b,lb,same)=>el("div",{className:"versus face",style:`--k:${a.col}`},...[[a,la],[b,lb]].map(([c,t])=>el("button",{type:"button",className:"side",style:`--k:${c.col}`,onclick:()=>open3D(c,a===b?[a]:[a,b])},el("small",{},t),el("img",{src:`ents/big/${c.id}.webp`,alt:"",width:720,height:720}),el("b",{},c.n))),el("i",{"aria-hidden":"true"},same?"=":"≠"));
+const twoRows=(m,ix)=>el("div",{className:"traits"},ix.map(i=>traitRow(i,pos(m.u[i]*78),pos(m.v[i]*78),"")));
+
+// страница владельца: собираем ответы и показываем взгляд со стороны
+function openMirror(){
+  const l=myLast();if(!l){toast("Сначала твоя сущность, потом взгляд друзей.");return startQuiz(true)}
+  Run.clear();session={got:[]};const id=Mirror.myId(),me=byId(l.id);setUrl("?w="+id);view={mirror:id};root.style.setProperty("--c",me.col);
+  const host=el("div",{className:"page"});show("page",host);Scene.to(.3);
+  const alive=()=>host.isConnected&&view.mirror===id;
+  const draw=rs=>{
+    const n=rs.length,out=el("p",{className:"ok mid","aria-live":"polite"});
+    const ask=()=>askNick("Друг откроет ссылку и увидит: «Имя хочет увидеть себя со стороны».",nm=>share({title:"Каким ты меня видишь?",text:"Опиши меня за минуту: двенадцать пар, просто выбирай, что ближе. А сайт покажет, кого ты во мне видишь.",url:Mirror.link(id,l,nm)},out));
+    const row=el("div",{className:"row"},btn("btn main",n?"Спросить ещё друзей":"Спросить друзей",ask)),foot=el("div",{className:"foot",style:"margin-top:26px"},btn("link","Моя сущность",mineView),btn("link","На главную",home));
+    if(!n)return host.replaceChildren(panel(el("h1",{className:"mid ask"},"Каким тебя видят друзья"),
+      el("div",{className:"versus",style:`--k:${me.col}`},el("div",{className:"side"},el("img",{src:`ents/big/${me.id}.webp`,alt:"",width:720,height:720}),el("b",{},me.n),el("small",{},"Ты о себе")),el("i",{"aria-hidden":"true"},"?"),el("div",{className:"side you"},el("span",{className:"egg-in"},eggSvg()),el("b",{},"?"),el("small",{},"Друзья о тебе"))),
+      el("p",{className:"mid big"},"Отправь ссылку. Друг за минуту опишет тебя, и ты увидишь, кого он в тебе видит."),row,out,
+      el("p",{className:"note mid gapt"},"Ответы приходят без имён, но если ответит один человек, догадаться нетрудно. Страница обновится сама."),foot));
+    const avg=l.z.map((_,i)=>rs.reduce((s,r)=>s+r[i],0)/n),seen=rankOf(avg)[0].c,m=apart(l.z,avg),same=seen===me,votes=new Map();
+    rs.forEach(r=>{const c=rankOf(r)[0].c;votes.set(c,(votes.get(c)||0)+1)});
+    const gap=m.ord.filter(i=>Math.abs(m.d[i])>.14).slice(0,3),near=[...Array(N).keys()].filter(i=>m.u[i]*m.v[i]>.03&&!gap.includes(i)).sort((a,b)=>m.u[b]*m.v[b]-m.u[a]*m.v[a]).slice(0,2);
+    const split=n>1?[...Array(N).keys()].map(i=>[Math.min(rs.filter(r=>r[i]>.5).length,rs.filter(r=>r[i]<-.5).length),i]).sort((a,b)=>b[0]-a[0])[0]:[0];
+    host.replaceChildren(panel(el("p",{className:"mid note"},`Тебя описали: ${n} ${plural(n,"человек","человека","человек")}`),
+      el("h1",{className:"mid ask"},same?"Друзья видят тебя так же":"Друзья видят тебя иначе"),faceOff(me,"Ты о себе",seen,"Друзья о тебе",same),
+      el("p",{className:"mid big"},`Взгляды совпали на ${m.p}%.`,same?" Ты и правда такой человек, каким себя знаешь.":""),el("p",{className:"mid"},seen.d),row,out,
+      gap.length?el("div",{className:"sec"},el("h3",{},"Где вы видите разное"),el("div",{className:"seen"},gap.map(i=>el("p",{},el("b",{},TRAITS[i][0]+". "),gapSay(i,m.u[i],m.v[i])))),legend("ты о себе","друзья"),twoRows(m,gap)):null,
+      near.length?el("div",{className:"sec"},el("h3",{},"В чём все согласны"),el("p",{},near.map(i=>`${TRAITS[i][0]}: ${TRAITS[i][m.u[i]>0?2:1]}`).join(". ")+".")):null,
+      n>1?el("div",{className:"sec"},el("h3",{},"Кого в тебе видят"),el("div",{className:"chips"},[...votes].sort((a,b)=>b[1]-a[1]).map(([c,k])=>el("button",{type:"button",className:"who",onclick:()=>open3D(c,[...votes.keys()])},pic(c),el("span",{},c.n,el("small",{},`${k} ${plural(k,"голос","голоса","голосов")}`))))),split[0]?el("p",{style:"margin-top:14px"},el("b",{},"О чём спорят. "),`Одни видят «${low(LOOK[split[1]][0])}», другие «${low(LOOK[split[1]][1])}».`):null):null,
+      el("p",{className:"note",style:"margin-top:22px"},n<3?"Чем больше ответов, тем точнее взгляд со стороны. Трёх уже хватает.":n>=Mirror.MAX?"Собрано двенадцать ответов, больше ссылка не принимает.":"Ответы приходят без имён."),foot));
+  };
+  let have=Mirror.cached(id);draw(have);
+  const poll=async first=>{
+    if(!first)await wait(12000);if(!alive())return;
+    if(first||!document.hidden&&!document.querySelector(".v3,.modal"))try{const rs=await Mirror.read(id);if(!alive())return;if(rs.length>have.length){const y=scrollY,had=have.length;have=rs;draw(rs);scrollTo(0,had?y:0);if(!first)toast("Пришёл новый ответ о тебе.")}}catch(e){}
+    if(have.length<Mirror.MAX)poll();
+  };
+  poll(true);
+}
+
+// страница друга: двенадцать пар и самое заметное
+function lookView(id,c,z,name){
+  const who=name||"Твой друг",was=mem.get("nq_looked",{})[id];view={};root.style.setProperty("--c",c?c.col:"#ff4c9a");
+  if(was)return lookDone(id,c,z,name,was);
+  const host=el("div",{className:"page look"}),a=Array(N).fill(null);show("page",host);Scene.to(.12,true);
+  const put=(...k)=>{host.replaceChildren(panel(...k));scrollTo(0,0)};
+  const intro=()=>put(el("h1",{className:"mid ask"},`${who} хочет увидеть себя со стороны`),el("div",{className:"eggwrap"},eggSvg()),el("p",{className:"mid big"},"Двенадцать пар. В каждой выбери, что ближе к этому человеку. Это меньше минуты."),
+    el("div",{className:"row"},btn("btn main","Начать",()=>step(0))),el("p",{className:"note mid gapt"},"Ответы придут без твоего имени. В конце увидишь, кого ты описываешь."));
+  const step=k=>{
+    if(k>=N)return most();let busy=false;
+    const pick=v=>e=>{if(busy)return;busy=true;a[k]=v;e.currentTarget.classList.add("picked");setTimeout(()=>{if(host.isConnected)step(k+1)},RM?0:210)},o=(t,v)=>el("button",{type:"button",className:"opt"+(a[k]===v?" was":""),onclick:pick(v)},t);
+    put(el("div",{className:"lookbar",role:"img","aria-label":`${k+1} из ${N}`},LOOK.map((_,i)=>el("i",{className:i<k?"was":i===k?"now":""}))),el("h2",{className:"mid"},`${who}: что ближе?`),
+      el("div",{className:"duel"},o(LOOK[k][0],-1),el("i",{},"или"),o(LOOK[k][1],1)),o("И так, и так",0),el("div",{className:"mid"},btn("link","Назад",()=>k?step(k-1):intro())));
+  };
+  const most=()=>{
+    const ix=a.map((v,i)=>v?i:-1).filter(i=>i>=0),top=new Set();
+    if(ix.length<3)return put(el("h2",{className:"mid"},"Портрет вышел слишком ровным"),el("p",{className:"mid big"},"Почти везде «и так, и так». Выбери хотя бы три пары точнее, и человек проявится."),el("div",{className:"row"},btn("btn main","Попробовать ещё раз",()=>step(0))));
+    const out=el("p",{className:"ok mid","aria-live":"polite"}),go=btn("btn main","Готово",async()=>{
+      if(go.disabled)return;go.disabled=true;out.textContent="Отправляем…";const v=a.map((x,i)=>x*(top.has(i)?3:1.6));
+      try{const s=await Mirror.send(id,v);mem.set("nq_looked",{...mem.get("nq_looked",{}),[id]:v});if(host.isConnected)lookDone(id,c,z,name,v,s?"":"Ответов уже двенадцать, поэтому твой не добавился. Но увидеть, кого ты описываешь, можно.")}
+      catch(e){go.disabled=false;out.textContent="Нет связи. Ответы на месте, нажми ещё раз через несколько секунд."}
+    });go.disabled=true;
+    put(el("h2",{className:"mid"},"Что заметнее всего?"),el("p",{className:"mid"},"Выбери от одного до трёх."),el("div",{className:"most"},ix.map(i=>el("button",{type:"button",className:"tagb","aria-pressed":"false",onclick:e=>{const b=e.currentTarget;if(top.has(i))top.delete(i);else if(top.size<3)top.add(i);else return toast("Можно не больше трёх.");b.setAttribute("aria-pressed",top.has(i));go.disabled=!top.size}},LOOK[i][a[i]>0?1:0]))),
+      el("div",{className:"row"},go),out,el("div",{className:"mid gapt"},btn("link","Назад",()=>step(N-1))));
+  };
+  intro();
+}
+function lookDone(id,c,z,name,v,say){
+  const seen=rankOf(v)[0].c,who=name||"Твой друг",my=myLast(),vs=c&&z?{id:c.id,p:pctOf(dot(unit(z),c.z)),z,name}:null,m=vs&&apart(v,z),same=seen===c,gap=m?m.ord.filter(i=>Math.abs(m.d[i])>.14).slice(0,3):[];
+  root.style.setProperty("--c",seen.col);
+  show("page",el("div",{className:"page"},panel(el("h1",{className:"mid ask"},vs?same?"Ты видишь этого человека насквозь":"Ты видишь другого человека":`Ты описываешь: ${seen.n}`),
+    vs?faceOff(seen,"Ты видишь",c,`${who} о себе`,same):stage(seen),say?el("p",{className:"note mid"},say):null,
+    m?el("p",{className:"mid big"},`Взгляды совпали на ${m.p}%.`):null,el("p",{className:"mid"},seen.d),
+    el("div",{className:"row"},btn("btn main",my?"Пусть теперь опишут меня":"А кто живёт во мне?",my?openMirror:()=>{setUrl();session={got:[],versus:vs};startQuiz(true)}),my&&vs?btn("btn","Насколько мы подходим друг другу",()=>duel(my,vs)):null),
+    my?null:el("p",{className:"mid note",style:"margin-top:10px"},vs?`${LEN} вопросов. После них увидишь и то, насколько вы подходите друг другу.`:`${LEN} вопросов, около четырёх минут`),
+    gap.length?el("div",{className:"sec"},el("h3",{},"Где вы видите разное"),legend("видишь ты",`${who} о себе`),twoRows(m,gap)):null,
+    el("div",{className:"foot",style:"margin-top:26px"},btn("link","На главную",()=>{setUrl();home()})))));Scene.to(.12,true);
+}
+const mirrorBox=()=>{const n=Mirror.own()?Mirror.cached(Mirror.own()).length:0;return el("div",{className:"sec"},el("h3",{},"Каким тебя видят друзья"),el("p",{},n?`Тебя уже описали: ${n} ${plural(n,"человек","человека","человек")}. Посмотри, совпало ли с тестом.`:"Отправь ссылку, и друг за минуту опишет тебя. Увидишь, совпадает ли его взгляд с тестом."),el("div",{className:"row"},btn("btn",n?"Посмотреть":"Узнать",openMirror)))};
 // ——— запуск ———
 history.scrollRestoration="manual";
 $("brand").onclick=()=>{Run.leave();home()};$("statsBtn").onclick=openStats;$("meBtn").onclick=openMe;
@@ -943,6 +1066,7 @@ document.addEventListener("touchstart",()=>{},{passive:true}); // без это�
   const q=new URLSearchParams(location.search),c=q.get("r")&&byId(q.get("r")),run=Run.here()&&Run.read();
   if(run){Run.resume(run);return quiz()} // страницу обновили посреди теста или на результате
   if(c){const p=parseInt(q.get("p"),10);return friendView(c,p>=1&&p<=99?p:null,unhexZ(q.get("k"))||(unhexZ(q.get("z"))?fromOld(unhexZ(q.get("z"))):null),nameOk(new URLSearchParams(location.hash.slice(1)).get("n")))}
+  if(Team.okId(q.get("w"))){const w=q.get("w");return Mirror.own()===w?openMirror():lookView(w,q.get("e")&&byId(q.get("e")),unhexZ(q.get("k")),nameOk(new URLSearchParams(location.hash.slice(1)).get("n")))}
   if(Team.okId(q.get("t")))return group(q.get("t"));
   if(q.get("me")&&myLast())return mineView();
   home();

@@ -116,6 +116,7 @@ if(Y<3.5){float s=p.y+.05*sin(p.x*8.+T*1.1)+.05*sin(p.z*7.-T*.8);return vec2(ed(
 if(Y<4.5){float s=p.y+.1*tri(p.x*1.5+p.z*1.1);return vec2(ed(s+.62,w),ed(abs(s+.52)-.018,w));}
 if(Y<5.5){float s=p.y-.16*tri(p.x*2.1+p.z*1.6);return vec2(ed(s+.72,w),ed(abs(s+.62)-.014,w));}
 if(Y<6.5){float a=p.y*3.+p.x*1.6*sin(p.y*2.+1.)+nz(p*1.6+vec3(T*.12,0.,0.))*2.4;float h=fract(a*.62)-.5;return vec2(ed(p.y+.86+.06*sin(p.x*6.+p.z*5.),w),ed(abs(h)-.05*smoothstep(.3,.7,nz(p*2.2+5.)),w*1.6));}
+if(Y>7.5){float r=length(p-vec3(0.,-1.,.3));float h=fract(r*2.7-T*.09)-.5;return vec2(ed(p.y+.84-.07*cos(p.x*4.)*cos(p.z*4.),w),ed(abs(h)-.05*smoothstep(1.75,.4,r),w*2.7));}
 float f=nz(p*1.7+vec3(0.,-T*.06,0.))+.35*nz(p*4.1+3.);vec3 q=p*9.,i=floor(q);vec4 r=texture(NZ,(i+.5)/32.);vec3 u=abs(fract(q)-.35-.3*r.xyz);float d=length(u)-.07-.12*r.x*r.x;return vec2(ed(.80-f,w*2.),ed(d,w*8.)*step(.70,r.w)*(.55+.45*sin(T*2.2+r.x*40.)));}
 void main(){
 vec3 rd=normalize(o-EL),N=normalize(n),p=o;float px=length(fwidth(o))*.6+1e-4,nv=clamp(dot(N,-rd),0.,1.);
@@ -267,7 +268,7 @@ c=pow(max(c/(1.+c*.3),0.),vec3(1./2.2))*(1.-smoothstep(.5,1.,r));float al=max(c.
 
   let gl=null,cv=null,PR=null,failed=false;
   // где живёт стихия: в окошке на груди, в стеклянном теле, над головой, на спине, в лапах или на орбите
-  const HOW={glacier:"back",spring:"back",summit:"back",crag:"back",iceberg:"back",lake:"back",fortress:"back",root:"back",calm:"hold",dawn:"hold",glint:"hold",hearth:"hold",moon:"hold",
+  const HOW={glacier:"back",spring:"back",summit:"back",crag:"back",iceberg:"back",lake:"back",fortress:"back",root:"back",calm:"hold",dawn:"hold",glint:"hold",hearth:"hold",moon:"hold",magnet:"hold",titan:"top",
     cloud:"top",rainbow:"top",firework:"top",blackhole:"top",tide:"top",heatglow:"top",dandelion:"top",rain:"top",comet:"orbit",breeze:"orbit",flare:"orbit",squall:"orbit",impulse:"orbit",volcano:"jar",oasis:"jar",firefly:"jar",blizzard:"jar",beacon:"jar"};
   const WIN={nebula:8,deep:8,supernova:2};
   // Глаза у каждой свои. Поля: ширина, высота, наклон, размер | зрачок, узор, ресницы, тёмный белок | верхнее веко, его наклон, нижнее веко | радиус радужки | два цвета | 1 = глаза разного цвета. «-» = по характеру
@@ -311,15 +312,17 @@ dandelion 1 1.1 0 .8|12 0 0 0|1.4 0 -9|.8|#6b4a00 #ffe066
 rain 1.04 1 -.1 1.02|0 4 0 0|- - -9|.94|#27408f #6fc3ff
 moon 1.08 1.04 .16 1.04|6 0 1 0|- - -9|.92|#7f8fe8 #e8ecff
 impulse 1.04 1.08 0 1.1|2 0 1 0|1.4 0 -9|.88|#c2187a #ff8ad0|1
-beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{const[a,b,c,d,e,h]=l.split("|"),[id,...q]=a.split(" "),n=v=>v.split(" ").map(x=>x==="-"?9:+x);return[id,{a:q.map(Number),b:n(b),c:n(c),r:+d,k:e.split(" "),h:+(h||0)}]}));
+beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a
+magnet 1.06 1 .04 1.06|0 2 0 0|.66 -.1 -9|.92|#8a1236 #ffb27a
+titan 1.1 .96 .16 1|1 5 0 0|.7 .2 -9|.86|#a34a06 #ffd23a`.split("\n").map(l=>{const[a,b,c,d,e,h]=l.split("|"),[id,...q]=a.split(" "),n=v=>v.split(" ").map(x=>x==="-"?9:+x);return[id,{a:q.map(Number),b:n(b),c:n(c),r:+d,k:e.split(" "),h:+(h||0)}]}));
   const cache=new Map(),TINT={},STYLE={},KIND={},BROW={},POSE={hop:0,sq:0},FACE={};
   // палитра тела: тёмная глубина, основной цвет, горячий свет и соседний оттенок, чтобы вещество не было одноцветным
-  const NEAR=["#ffd23a","#4fe3ff","#ffb04a","#46f5e0","#ffc861","#b9a2ff","#d9ff7a","#ff58c4"],IRIS=["#29e6ff","#ffe23d","#7a5cff","#ffd84a","#38ffd0","#ff6ac8","#ff9f3a","#5dfcff"];
+  const NEAR=["#ffd23a","#4fe3ff","#ffb04a","#46f5e0","#ffc861","#b9a2ff","#d9ff7a","#ff58c4","#ffb35c"],IRIS=["#29e6ff","#ffe23d","#7a5cff","#ffd84a","#38ffd0","#ff6ac8","#ff9f3a","#5dfcff","#ffd257"];
   const hsl=c=>{const M=Math.max(...c),m=Math.min(...c),d=M-m||1e-6,l=(M+m)/2,h=M===c[0]?((c[1]-c[2])/d+6)%6:M===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;return[h/6,M-m<1e-4?0:d/(1-Math.abs(2*l-1)),l]};
   const rgb=(h,s,l)=>[0,8,4].map(n=>{const k=(n+h*12)%12;return l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))}),lin=c=>c.map(v=>Math.pow(v,2.2)),raw=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
   // чистый насыщенный цвет без грязи: блёклые оттенки поднимаем, кант берём с другой стороны круга
   const DARK={blackhole:.27,eclipse:.34,deep:.47};
-  const palette=(h,y,id)=>{let[a,b,l]=hsl(raw(h));if(id==="eclipse"){a=.96;b=.8}const pale=l>.8;if(DARK[id])l=DARK[id];else if(pale)l=.85;else l=Math.max(.56,Math.min(.68,l));b=b<.25?(y===4&&id!=="monolith"?.62:.34):DARK[id]?Math.max(.62,b):Math.max(b,.72);const warm=a<.2||a>.9;return{A:lin(rgb((.72+a*.06)%1,.55,.09)),B:lin(rgb(a,b,l)),H:lin(rgb(a,.9,.9)),I:DARK[id]?lin(rgb(id==="deep"?.52:a,.8,DARK[id]*1.25)):hex(id==="moon"?"#86a4ff":NEAR[y]),RM:hex(id==="eclipse"?"#ff9d3a":id==="blackhole"?"#b57bff":warm?(a>.09&&a<.2?"#ff9a2e":"#ff4f9a"):a<.45?"#2ff0d0":a>.72?"#42e8ff":"#d77bff"),IR:hex(EYES[id]?EYES[id].k[0]:IRIS[y]),I2:hex(EYES[id]?EYES[id].k[1]:IRIS[y])}};
+  const palette=(h,y,id)=>{let[a,b,l]=hsl(raw(h));if(id==="eclipse"){a=.96;b=.8}const pale=l>.8;if(DARK[id])l=DARK[id];else if(pale)l=.85;else l=Math.max(.56,Math.min(.68,l));b=b<.25?(y===4&&id!=="monolith"?.62:.34):DARK[id]?Math.max(.62,b):Math.max(b,.72);const warm=a<.2||a>.9;return{A:lin(rgb((.72+a*.06)%1,.55,.09)),B:lin(rgb(a,b,l)),H:lin(rgb(a,.9,.9)),I:DARK[id]?lin(rgb(id==="deep"?.52:a,.8,DARK[id]*1.25)):hex(id==="moon"?"#86a4ff":id==="titan"?"#3b6dff":NEAR[y]),RM:hex(id==="eclipse"?"#ff9d3a":id==="blackhole"?"#b57bff":warm?(a>.09&&a<.2?"#ff9a2e":"#ff4f9a"):a<.45?"#2ff0d0":a>.72?"#42e8ff":"#d77bff"),IR:hex(EYES[id]?EYES[id].k[0]:IRIS[y]),I2:hex(EYES[id]?EYES[id].k[1]:IRIS[y])}};
   function init(){
     if(gl||failed)return!!gl;
     try{
@@ -496,7 +499,7 @@ beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{co
   const tintAll=(L,E)=>L.forEach(c=>{const w=c.s[1],m=c.s[8],b=c.id==="volcano"?.6:w<-1?1:m<-1?(w<0?-.7:-1):w<0?.4:m<0?-.4:0;TINT[c.id]=c.col;STYLE[c.id]=E.findIndex(e=>e[0]===c.el);KIND[c.id]=lim((w+m+c.s[7]*.5+1)/6,0,1);BROW[c.id]=b});
   return{mount,stop,draw,ready,face:FACE,ok:init,tintAll,get canvas(){return cv},kit};
 })();
-// ——— 40 моделей сущностей. Всё построено формулами, без внешних файлов ———
+// ——— 42 модели сущностей. Всё построено формулами, без внешних файлов ———
 // материал k: 0 твёрдое, 1 лава, 2 вода и стекло, 3 лёд, 4 плазма, 5 облако, 6 вихрь-диск, 7 пламя, 8 рельеф, 9 луч, 10 полосы, 11 кратеры, 12 чистый свет
 const MODELS=(()=>{
   const gold={k:0,a:"#a8772e",b:"#ffdf97",g:"#ffd27a",f:4,x:1.4},stone=(a="#3a3448",b="#7d7590",g="#8f7dff")=>({k:0,a,b,g,f:3.2,x:.15});
@@ -757,6 +760,20 @@ const MODELS=(()=>{
     {g:K.ring(.34,1.42,110),m:{k:6,a:"#ff6a3a",b:"#b02ae0",g:"#fff0c0",f:3.4,o:1,x:3.5},r:[.18,0,.12],tr:1},
     {g:K.sph(.62,40),m:{k:9,a:"#ff5a3a",b:"#7a4aff",f:3.2,o:.42,x:-.6*0+.7},tr:1,cull:1,a:t=>({s:1+.04*Math.sin(t*1.7)})}],
     pts:[{g:K.pts(380,(i,R)=>K.ball(R,.9,1.5)),w:5,q:[0,.26,0,0],a:"#ff6a3a",b:"#ffe0ff",z:.95,x:1.5}],halo:[{s:1.7,a:"#fff0c8",b:"#ff3a5a",w:2,x:1.1},{s:.62,a:"#ffffff",b:"#ff9a4a",x:.9,front:true}]}},
+  magnet:K=>{const R=K.rng(9),U=t=>t<.28?[-.5,.62-t/.28*.62,0]:t>.72?[.5,(t-.72)/.28*.62,0]:(a=>[K.cos(a)*.5,K.sin(a)*.5,0])(K.PI+(t-.28)/.44*K.PI);
+    return{tilt:.12,parts:[
+    {g:K.tube(U,.2,60,16),m:{k:0,a:"#a3122e",b:"#ff4a5e",g:"#ffd0c0",f:1.2,x:1.2}},
+    {g:K.join([-1,1].map(s=>[K.lathe([[0,-.17],[.215,-.17],[.225,-.13],[.225,.15],[.19,.18],[0,.18]],24),[s*.5,.72,0]])),m:{k:0,a:"#8d9ab8",b:"#f2f6ff",g:"#ffffff",f:2,x:2}},
+    ...[0,1,2].map(i=>({g:K.tube(t=>[-.5+t,.92+(.18+i*.2)*Math.sin(t*K.PI),0],.022,30,6),m:{k:12,a:["#ffe08a","#ff9ab0","#8fb8ff"][i],x:1.5},pulse:t=>.6+.5*Math.sin(t*3-i*1.1)})),
+    {g:K.join([...Array(11)].map((_,i)=>{const a=i*.571,r=.95+R()*.25;return[i%3?K.box(.05,.15,.05):K.torus(.075,.026,18,8),[K.cos(a)*r,-.35+R()*1.2,K.sin(a)*r],[R()*3,R()*3,R()*3]]})),m:{k:0,a:"#77839f",b:"#e6ecfa",g:"#ffd0a0",f:3,x:1.6},spin:[0,.5,0]}],
+    pts:[{g:K.pts(90,(i,R)=>{const p=K.ball(R,.8,1.3);return p}),w:4,q:[.4,.2,2,0],a:"#ff8a9a",b:"#ffe6c0",z:.8,x:1.2}],halo:[{p:[0,.2,0],s:1.3,a:"#ff7a8a",b:"#7a1a50",x:.45}]}},
+  titan:K=>({tilt:.3,parts:[
+    {g:K.sph(.74,44),m:{k:1,a:"#a85a10",b:"#ffc45a",g:"#ffe9a8",f:1.7,x:.35},spin:[0,.25,0]},
+    {g:K.sph(.83,40),m:{k:5,a:"#ffb347",b:"#fff0c0",g:"#fff",f:1.6,o:.38},tr:1},
+    {g:K.ring(1.02,1.42,110,(r,a)=>.012*Math.sin(a*3)),m:{k:12,a:"#ffd98a",o:.75,x:.6},r:[.28,0,.3],tr:1},
+    {g:K.join([[K.torus(1.02,.018,110,6)],[K.torus(1.22,.012,110,6)],[K.torus(1.43,.02,110,6)]]),m:{k:12,a:"#fff0c4",x:1.1},r:[.28,0,.3]},
+    {g:K.join([[K.sph(.1,16),[1.22,0,0]],[K.sph(.065,14),[-.9,0,1.05]]]),m:{k:0,a:"#8a7a9a",b:"#f4ecff",g:"#ffd98a",f:4,x:.8},r:[.28,0,.3],spin:[0,.6,0]}],
+    pts:[{g:K.pts(110,(i,R)=>{const a=R()*K.TAU,r=1.05+.4*R();return[K.cos(a)*r,(R()-.5)*.16,K.sin(a)*r]}),w:1,q:[0,.3,0,0],a:"#ffd98a",b:"#ffffff",z:.7,x:1.1}],halo:[{s:1.35,a:"#ffc45a",b:"#7a3a10",x:.45}]}),
   blackhole:K=>({tilt:.36,parts:[
     {g:K.sph(.4,50),m:{k:12,a:"#000000",x:0}},
     {g:K.ring(.5,1.48,130),m:{k:6,a:"#ff7a3a",b:"#6a2ae0",g:"#fff4d8",f:4,o:1.5,x:5},r:[.0,0,.14],tr:1},
@@ -881,10 +898,16 @@ const AURA=(()=>{
     dandelion:()=>bird({w:.96,hr:.34,neck:[[0,.1,.08],[0,.52,.2]],nr:.22,bl:.2,bd:.0,br:.13,wing:"fold",p:[.58,-.4,.04]}),
     rain:()=>stand({w:1.12,lg:.86,hr:.32,ml:.02,mr:.2,neck:[0,.46,.62],nr:.3,leg:1.1,ff:1,es:.29,mz:0,ns:0,ear:[.42,.02,-.12,.2],add:h=>[...chain([[0,h[1]-.12,h[2]+.32],[0,h[1]-.42,h[2]+.54],[0,h[1]-.78,h[2]+.56],[0,h[1]-.92,h[2]+.72],[0,h[1]-.82,h[2]+.86]],[.18,.145,.115,.1,.08],.08),S([.52,h[1]+.12,h[2]-.12],[.72,h[1]-.26,h[2]-.16],.24,.17,.1),...[-1,0,1].map(x=>C([x*.07,h[1]+.4,h[2]+.06],[x*.16,h[1]+.58-Math.abs(x)*.04,h[2]+.12],.08,.01,.05))],p:[.52,-.16,-.46]}),
     moon:()=>sit({w:.88,h:.08,hr:.3,ml:.1,mr:.12,ex:.19,el:.32,er:.13,sp:.07,tail:"cat",p:[.58,-.4,.05]}),
+    magnet:()=>sit({w:1.12,h:-.08,hr:.34,ml:.3,mr:.1,ex:.27,el:.13,er:.15,sp:.05,et:.09,cheek:1,tail:"brush",p:[.6,-.44,.06]}),
+    titan:()=>{const s=sit({w:1.3,h:.02,hr:.31,ml:.52,mr:.2,ear:"none",fluff:0,tail:"thick",p:[.62,-.42,.05]});
+      s.L.push(...pair([[.2,.8,.06],[.46,1.0,-.1],[.6,1.3,-.04]],[.12,.085,.012],.04),S([.09,.42,.98],[.1,.5,1.02],.06,.03,.05),
+        C([0,.8,-.06],[0,1.0,-.26],.1,.012,.04),C([0,.5,-.24],[0,.66,-.52],.12,.012,.04),C([0,.08,-.3],[0,.22,-.64],.14,.012,.05),C([0,-.34,-.5],[0,-.2,-.84],.13,.012,.05),
+        ...pair([[.22,.0,-.3],[.6,.5,-.5],[1.22,.66,-.62]],[.13,.08,.02],.06),...[0,1,2,3,4].map(i=>{const t=i/4;return S([.46+t*.68,.34+t*.28,-.46-t*.14],[.5+t*.66,-.22+t*.34-(i%2)*.0,-.5-t*.12],.12,.03,.08)}));
+      s.pt[1]=cap([.5,1.06,-.09],[.6,1.3,-.04],.16,.06);s.es*=.9;return s},
     impulse:()=>dolphin,
     beacon:()=>({L:[C([0,-.55,0],[0,.12,.02],.54,.42,.2),C([0,.3,.04],[0,.66,.1],.36,.4,.16),C([0,.62,.46],[0,.58,.68],.1,.015,.04),S([.5,.06,.0],[.78,-.52,.1],.13,.05,.08),S([.2,-1.0,.1],[.24,-1.03,.36],.13,.09,.07),C([0,-.86,-.4],[0,-.98,-.66],.14,.03,.1)],eye:[.2,.72,.4],es:.13,bk:1,p:[.52,-.34,.02],pt:[cap([0,.58,.34],[0,-.7,.3],.24,.36),off,cap([.2,-1.02,.2],[.24,-1.03,.36],.16),cap([0,.62,.5],[0,.6,.66],.12,.05),off]})
   };
-  const SPOT={comet:{orbit:[.34,.62,0,1.12]},flare:{orbit:[.32,.86,0,1.15]},breeze:{orbit:[.32,.6,0,1.15]},squall:{orbit:[.32,.62,0,1.12]},impulse:{orbit:[.3,.75,0,.95]},tide:{top:[.36,1.36,.52]},heatglow:{top:[.34,1.5,.62]},summit:{back:[.44,.46,-.42]},glint:{hold:[.38,-.46,.74]},moon:{hold:[.34,-.5,.74]}};
+  const SPOT={comet:{orbit:[.34,.62,0,1.12]},flare:{orbit:[.32,.86,0,1.15]},breeze:{orbit:[.32,.6,0,1.15]},squall:{orbit:[.32,.62,0,1.12]},impulse:{orbit:[.3,.75,0,.95]},tide:{top:[.36,1.36,.52]},heatglow:{top:[.34,1.5,.62]},summit:{back:[.44,.46,-.42]},glint:{hold:[.38,-.46,.74]},titan:{top:[.42,1.42,-.02]},magnet:{hold:[.4,-.48,.8]},moon:{hold:[.34,-.5,.74]}};
   // ——— оболочка: гладкое объединение костей, поверхность по сетке (surface nets) ———
   function shell(id){
     const sp=R[id](),L=sp.L,n=72,m=74,lo=[-1.72,-1.22,-1.5],st=3.44/n,ny=m,F=new Float32Array((n+1)*(ny+1)*(n+1)).fill(9),ix=(i,j,k)=>(k*(ny+1)+j)*(n+1)+i;
