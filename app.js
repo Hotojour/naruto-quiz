@@ -30,27 +30,41 @@ async function copy(text,done){
   done.textContent="Скопировано. Отправь в чат.";
 }
 
+// ——— высота экрана ———
+// На телефоне адресная строка то есть, то нет, и высота окна скачет. Берём её один раз и меняем только при повороте или если окно выросло.
+const TOUCH=matchMedia("(pointer:coarse)").matches;
+const Fit=(()=>{
+  const fs=[],m={l:0,s:0,w:0};
+  const read=u=>{const p=el("i",{style:`position:fixed;top:0;width:0;visibility:hidden;height:100vh;height:100${u}`});document.body.append(p);const h=p.offsetHeight;p.remove();return h};
+  function take(){m.w=innerWidth;m.l=Math.max(read("lvh"),innerHeight);m.s=read("svh");if(TOUCH){root.style.setProperty("--lvh",m.l+"px");root.style.setProperty("--svh",m.s+"px")}}
+  take();addEventListener("resize",()=>{if(TOUCH&&innerWidth===m.w&&innerHeight<=m.l)return;take();fs.forEach(f=>f())});
+  return{on:f=>fs.push(f),get h(){return TOUCH?m.l:innerHeight}};
+})();
+
 // ——— картина на фоне: камера едет от улицы к космосу ———
 const Scene=(()=>{
   const cam=$("cam"),bg=$("bg"),floor=$("floor"),tall=matchMedia("(max-aspect-ratio: 3/4)");
   let k=1,goal=1,run=0,last=0,imgs=null,turn=0,cur=null;
   const way=()=>cam.offsetHeight-bg.offsetHeight;
+  // телефон: где браузер умеет, камеру за пальцем ведёт сам движок (правило ride в стилях), без скрипта и запаздывания
+  const native=!RM&&TOUCH&&!!window.CSS&&CSS.supports("animation-timeline","scroll()");if(native)root.classList.add("ride");
+  let moved=-1e4;const calm=()=>performance.now()-moved>700;addEventListener("scroll",()=>{moved=performance.now()},{passive:true});
   const put=()=>{cam.style.transform=`translate3d(0,${(-way()*k).toFixed(2)}px,0)`};
   const stop=()=>{cancelAnimationFrame(run);run=0};
   const to=v=>{stop();k=goal=v;cam.classList.remove("now");put()}; // 0 космос, 1 улица
   // за прокруткой камера идёт плавно, с небольшим запаздыванием, и не прыгает на каждый щелчок колеса
   const step=t=>{const d=Math.min(50,t-last);last=t;k+=(goal-k)*(1-Math.exp(-d/150));if(Math.abs(goal-k)*way()<.15){k=goal;run=0}else run=requestAnimationFrame(step);put()};
-  const follow=(v,dark)=>{goal=v;floor.style.opacity=dark;cam.classList.add("now");if(RM){k=v;put()}else if(!run){last=performance.now();run=requestAnimationFrame(step)}};
-  addEventListener("resize",()=>{cam.classList.add("now");put()});
+  const follow=(v,dark)=>{if(native)return;goal=v;floor.style.opacity=dark;cam.classList.add("now");if(RM){k=v;put()}else if(!run){last=performance.now();run=requestAnimationFrame(step)}};
+  Fit.on(()=>{cam.classList.add("now");put()});
   // отдельные вспышки вместо постоянной анимации: между ними страница ничего не перерисовывает
   const at=(cls,x,y,k)=>{const n=el("i",{className:cls,style:`left:${x}%;top:${y}%;${k?`--k:${k}`:""}`});cam.append(n);return n};
   const signs=()=>tall.matches?[[16.9,69.4,"#56e4ff"],[84.1,73.3,"#d7ff3e"],[50,71.2,"#ffc46b"]]:[[21.9,61.3,"#56e4ff"],[11.7,50.6,"#ff4c9a"],[78.8,65.4,"#d7ff3e"],[89.2,58,"#56e4ff"],[50,65.7,"#ffc46b"]];
   async function flick(){
-    if(!document.hidden){const s=signs(),[x,y,c]=s[Math.random()*s.length|0],n=at("neon",x,y,c);for(const t of [60,90,40,160,50,240]){n.classList.toggle("on");await wait(t)}n.remove()}
+    if(!document.hidden&&calm()){const s=signs(),[x,y,c]=s[Math.random()*s.length|0],n=at("neon",x,y,c);for(const t of [60,90,40,160,50,240]){n.classList.toggle("on");await wait(t)}n.remove()}
     setTimeout(flick,2600+Math.random()*4200);
   }
   function drone(){
-    if(!document.hidden){const r=Math.random()<.5,n=at("drone fly",r?-2:102,42+Math.random()*16);n.style.setProperty("--dx",(r?1:-1)*104+"vw");n.style.setProperty("--dy",-40-Math.random()*90+"px");setTimeout(()=>n.remove(),9200)}
+    if(!document.hidden&&calm()){const r=Math.random()<.5,n=at("drone fly",r?-2:102,42+Math.random()*16);n.style.setProperty("--dx",(r?1:-1)*104+"vw");n.style.setProperty("--dy",-40-Math.random()*90+"px");setTimeout(()=>n.remove(),9200)}
     setTimeout(drone,16e3+Math.random()*14e3);
   }
   if(!RM){setTimeout(flick,2500);setTimeout(drone,6000)}
@@ -60,7 +74,7 @@ const Scene=(()=>{
     clearInterval(turn);
     let i=Math.random()*CHARS.length|0;
     const next=async()=>{
-      if(document.hidden||scrollY>innerHeight*.6)return;
+      if(document.hidden||scrollY>innerHeight*.6||!calm())return;
       i=(i+11)%CHARS.length;const c=CHARS[i],[a,b]=imgs;b.src=`ents/big/${c.id}.webp`;
       try{await b.decode()}catch(e){return}
       a.classList.remove("on");b.classList.add("on");imgs.reverse();cur=c;const n=document.querySelector(".gname");if(n)n.textContent=`${c.n}, ${low(elOf(c)[1])}. Рассмотреть в 3D`;
@@ -83,9 +97,9 @@ const Scene=(()=>{
   return{to,follow,gate,stopGate:()=>clearInterval(turn),shown:()=>cur,setRain,cam,tall};
 })();
 // путь камеры: первую треть экрана она стоит, потом плавно трогается, внизу страницы приходит в космос
-const lift=(n,h)=>{const a=innerHeight*.3,s=Math.max(0,Math.min(1,(n-a)/Math.max(1,h-a)));return h>0?s*s*(1.6-.6*s):0};
-const setTop=(()=>{let y=0;addEventListener("scroll",()=>{const n=scrollY,t=$("top");if(Math.abs(n-y)>6){t.classList.toggle("up",n>y&&n>innerHeight*.45);y=n}
-  if(document.body.dataset.view==="home"){const h=root.scrollHeight-innerHeight;Scene.follow(1-lift(n,h),Math.max(0,1-n/(innerHeight*.8)).toFixed(3))}},{passive:true});
+const lift=(n,h)=>{const a=Fit.h*.3,s=Math.max(0,Math.min(1,(n-a)/Math.max(1,h-a)));return h>0?s*s*(1.6-.6*s):0};
+const setTop=(()=>{let y=0;addEventListener("scroll",()=>{const end=root.scrollHeight-innerHeight,n=Math.max(0,Math.min(end,scrollY)),t=$("top");if(Math.abs(n-y)>(TOUCH?14:6)){t.classList.toggle("up",n>y&&n>Fit.h*.45);y=n} // отскок у краёв страницы не считается
+  if(document.body.dataset.view==="home"){const h=root.scrollHeight-Fit.h;Scene.follow(1-lift(n,h),Math.max(0,1-n/(Fit.h*.8)).toFixed(3))}},{passive:true});
   return()=>{y=scrollY;$("top").classList.remove("up")}})();
 
 // ——— тайники на картине ———
@@ -135,6 +149,7 @@ function open3D(c,list){
       el("div",{className:"traits"},top.map(i=>axis(i,c.s[i]))),
       el("p",{className:"note"},`Ближе всех по характеру: ${kin(c).map(o=>o.n).join(" и ")}.`),beast(c));
     info.scrollTop=0;if(v)v.set(c.id,c.ring,c.n);
+    if(list.length>1&&e3)e3.then(E=>{const i=list.indexOf(c),k=list.length;E.ready(c.id).then(()=>{E.ready(list[(i+1)%k].id);E.ready(list[(i-1+k)%k].id)})}).catch(()=>{});
   }
   function step(d){c=list[(list.indexOf(c)+d+list.length)%list.length];build()}
   function keys(e){
@@ -217,7 +232,7 @@ function home(){
           el("li",{},el("h3",{},"Кинь ссылку в чат"),el("p",{},"Одна ссылка на всех, до шести человек. Каждый проходит тест сам.")),
           el("li",{},el("h3",{},"Смотрите карту связей"),el("p",{},"Кто с кем совпал, где искрит, кто держит план и кто приедет в три часа ночи.")))),
       panel(el("h2",{},`${CHARS.length} сущностей, 8 стихий`),el("p",{},"Нажми на любую, чтобы рассмотреть её в 3D."),filters,grid),
-      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.5"))));
+      el("div",{className:"foot"},btn("link","Как работает тест",openHow),btn("link","Статистика",openStats),el("span",{className:"seccount",title:"На картине спрятаны шесть вещей, на которые можно нажать"}),rain(),el("span",{className:"ver"},"Версия 3.6"))));
   Secrets.paint();Scene.to(1,true);Scene.gate();
 }
 function callFriends(){const l=Team.last();if(l&&byId(l.id)&&l.z)return form(null);session.want=true;toast("Сначала твоя сущность, потом ссылка для друзей.");startQuiz(true)}
@@ -254,7 +269,7 @@ function quiz(){
   }else box=hud.nextSibling;
   const [a,b]=hud.querySelectorAll(".names>span");
   a.replaceChildren(el("b",{},q.kind==="trace"?"Последний шаг":extra?"Проверка":LAYERS[lay]),q.kind==="trace"?"":extra?`уточняющий вопрос ${n-LEN+1}`:`${n+1} из ${LEN}`);
-  b.replaceChildren(sndBtn(),btn("link",session.got.length?"Назад":"Выйти",back));
+  b.replaceChildren(sndBtn(),btn("link",session.got.length?"Назад":"Выйти",back),...(session.got.length?[el("button",{type:"button",className:"quit","aria-label":"Выйти, ответы сохранятся",onclick:()=>{Run.leave();home()}})]:[]));
   requestAnimationFrame(()=>hud.querySelectorAll(".climb i").forEach((s,i)=>s.style.setProperty("--p",Math.max(0,Math.min(1,(n-i*STEP)/STEP)))));
   Egg.set(n,n?score(full(session.got)).ranked[0].c:null);
   const say=hud.querySelector(".echo");say.replaceChildren(...(echo?[el("span",{},echo)]:[]));echo="";
@@ -266,6 +281,9 @@ function quiz(){
   was=null;if(!session.cats)session.cats=[4+Math.floor(Math.random()*4),12+Math.floor(Math.random()*4)];
   if(session.cats.includes(n)&&!extra&&!RM)(session.cats[0]===n?cat:crane)(p);
   askedAt=performance.now();
+  // 3D готовим заранее, пока человек читает последние вопросы: иначе телефон замирает, когда сущность появляется
+  if(!RM&&n>=LEN-5)load3D().catch(()=>{});
+  if(!RM&&n>=LEN-2)setTimeout(()=>{if(!busy&&document.body.dataset.view==="quiz")load3D().then(E=>{if(!E.ok())return;const L=score(full(session.got)).ranked;for(const r of L.slice(0,q.kind==="trace"?3:2))E.ready(r.c.id)}).catch(()=>{})},900);
 }
 const optBtn=(cls,i,...kids)=>el("button",{type:"button",className:cls+(was===i?" was":""),onclick:e=>answer(i,e.currentTarget,e)},...kids);
 const options=q=>el("div",{className:q.kind==="fast"?"opts tiles4":"opts"},q.opts.map((o,i)=>optBtn("opt",i,o.t)));
@@ -508,12 +526,13 @@ function confetti(cols,n=70){
 }
 // ——— финал: яйцо надо раскрыть самому, три удара ———
 function hatch(done){
-  const c=score(full(session.got)).ranked[0].c;let n=0,over=false,t=0;
+  const R=score(full(session.got)),c=R.ranked[0].c;let n=0,over=false,t=0;
   if(RM)return done();
   root.style.setProperty("--c",c.col);
   const egg=eggSvg(),say=el("p",{className:"hsay","aria-live":"polite"},"Оно готово. Постучи"),b=el("button",{type:"button",className:"hegg","aria-label":"Постучать по яйцу"},egg),dots=el("div",{className:"hdots","aria-hidden":"true"},el("i"),el("i"),el("i"));
   egg.style.setProperty("--g",elOf(c)[2]);egg.dataset.l=5;egg.querySelectorAll(".k").forEach((p,i)=>p.classList.toggle("on",i<2));
   show("hatch",el("div",{className:"hatch"},say,b,dots));Scene.to(.05);b.focus({preventScroll:true});new Image().src=`ents/big/${c.id}.webp`;
+  setTimeout(()=>load3D().then(E=>{if(E.ok())return E.ready(c.id).then(()=>{if(mine()&&!over)E.draw(c.id,beads(R.z),96,96,0,-.5,0,1)})}).catch(()=>{}),350); // собираем модель, пока яйцо дышит
   const at=session,mine=()=>session===at&&document.body.dataset.view==="hatch";
   const hit=()=>{
     if(over||!mine())return;n++;clearTimeout(t);dots.children[n-1].className="on";sparks(b,null);Snd.crack(n);if(navigator.vibrate)try{navigator.vibrate(12*n)}catch(e){}
@@ -897,7 +916,10 @@ function form(id){
 history.scrollRestoration="manual";
 $("brand").onclick=()=>{Run.leave();home()};$("statsBtn").onclick=openStats;$("meBtn").onclick=openMe;
 try{["nq_col","nq_hunt","nq_sec"].forEach(k=>localStorage.removeItem(k))}catch(e){}
-(()=>{
+document.addEventListener("touchstart",()=>{},{passive:true}); // без этого Safari не показывает нажатие на кнопках
+(async()=>{
+  // ждём шрифты не дольше секунды: иначе текст появляется дважды и страница вздрагивает
+  try{await Promise.race([Promise.all(["800 40px Tektur","700 20px Tektur","400 17px Onest","600 17px Onest","700 17px Onest"].map(f=>document.fonts.load(f,"Сущность 1"))),wait(1000)])}catch(e){}
   const q=new URLSearchParams(location.search),c=q.get("r")&&byId(q.get("r")),run=Run.here()&&Run.read();
   if(run){Run.resume(run);return quiz()} // страницу обновили посреди теста или на результате
   if(c){const p=parseInt(q.get("p"),10);return friendView(c,p>=1&&p<=99?p:null,unhexZ(q.get("k"))||(unhexZ(q.get("z"))?fromOld(unhexZ(q.get("z"))):null),nameOk(new URLSearchParams(location.hash.slice(1)).get("n")))}

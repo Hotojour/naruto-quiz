@@ -343,6 +343,18 @@ beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{co
     if(g.i){const bs=[at(0,3,g.p),at(1,3,g.n),at(2,2,g.u)];const b=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(g.i),gl.STATIC_DRAW);return{v,c:g.i.length,bs:[...bs,b]}}
     return{v,c:g.p.length/3,bs:[at(0,3,g.p),at(1,4,g.s)]};
   }
+  // форма тела: считается в фоновом потоке, а если его нет, то на месте
+  const SH=new Map(),WAIT=new Map();let wk;
+  const keep=(id,a)=>{SH.set(id,a);if(SH.size>12)SH.delete(SH.keys().next().value);return a};
+  const shellOf=id=>SH.get(id)||keep(id,AURA.shell(id));
+  const settle=(id,a)=>{const w=WAIT.get(id);WAIT.delete(id);if(a)keep(id,a);if(w)w.ok()};
+  function ready(id){
+    if(SH.has(id))return Promise.resolve();
+    if(WAIT.has(id))return WAIT.get(id).p;
+    if(wk===undefined)try{wk=new Worker("e3.js?v="+VER);wk.onmessage=e=>settle(...e.data);wk.onerror=()=>{wk=null;for(const k of [...WAIT.keys()])settle(k)}}catch(e){wk=null}
+    if(!wk)return Promise.resolve();
+    const w={};w.p=new Promise(ok=>w.ok=ok);WAIT.set(id,w);wk.postMessage(id);return w.p;
+  }
   function get(id,traits,tint){
     const key=id+(traits?traits.join():"");let m=cache.get(key);
     if(m){cache.delete(key);cache.set(key,m);return m}
@@ -353,7 +365,7 @@ beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{co
         {g:join([[torus(rr+.16,.008,120,5)],[torus(rr-.15,.005,110,5)],[torus(rr*.55,.004,90,5)]]),m:{k:12,a:c,o:1,x:1.1},p:[0,lo,0],ring:1,tr:1},
         {g:join(traits.map((v,i)=>[box(.11,h(v),.07),at(i,h(v)/2),rot(i)])),m:{k:12,a:c,o:.8,x:.75},p:[0,lo,0],ring:1,tr:1},
         {g:join(traits.map((v,i)=>[box(.13,.022,.09),at(i,h(v)+.012),rot(i)])),m:{k:12,a:"#ffffff",o:1,x:1.1},p:[0,lo,0],ring:1,tr:1})}
-    const a=AURA.shell(id),col1=tint||"#8a7aff",x=gl.createTexture();
+    const a=shellOf(id),col1=tint||"#8a7aff",x=gl.createTexture();
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_3D,x);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,a.n+1,a.n+3,a.n+1,0,gl.RED,gl.UNSIGNED_BYTE,a.sd);
     for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_3D,k,v);
     const how=HOW[id]||"win",core=how==="win"?[a.core[0]*.94,a.core[1],a.core[2]]:how==="jar"?[a.core[0]*1.02,a.core[1]-.02,a.core[2]-.04]:a.spot[how],out=how!=="win"&&how!=="jar";
@@ -455,7 +467,7 @@ beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{co
   }
   const wake=()=>{if(V){V.touch=performance.now();if(!raf&&!RM){V.last=V.touch-16;raf=requestAnimationFrame(frame)}else if(RM)paint()}};
   function paint(){
-    const v=V,w0=v.host.clientWidth,h0=v.host.clientHeight;if(!w0||!h0)return;
+    const v=V;if(v.wait)return;const w0=v.host.clientWidth,h0=v.host.clientHeight;if(!w0||!h0)return;
     const d=Math.min(devicePixelRatio||1,2)*v.q,k=Math.min(1,760/Math.max(w0*d,h0*d));
     if(draw(v.id,v.traits,Math.round(w0*d*k),Math.round(h0*d*k),v.t,v.ry+Math.sin(v.sway)*.28,v.rx,v.zoom))v.host.classList.add("live");
   }
@@ -474,13 +486,15 @@ beacon 1 1.05 0 1.05|8 7 0 0|1.4 0 -9|.9|#7a4a08 #ffe14a`.split("\n").map(l=>{co
     if(o.zoomable)on("wheel",e=>{e.preventDefault();v.zoom=lim(v.zoom*Math.exp(-e.deltaY*.0015),.7,2);v.fast=performance.now()+300;wake()},{passive:false});
     document.addEventListener("visibilitychange",wake,{signal:ab.signal});
     v.io=new IntersectionObserver(l=>{v.vis=l[l.length-1].isIntersecting;if(v.vis)wake()});v.io.observe(host);
-    paint();wake();
-    return{set(id,traits,label){if(V!==v)return;v.id=id;v.traits=traits;v.zoom=1;v.rx=0;v.ry=-.5;v.sway=0;v.vy=RM?0:3;cv.setAttribute("aria-label",label||"");paint();wake()},
+    // пока форма считается, на месте модели стоит готовый снимок
+    const come=()=>{const id=v.id;if(SH.has(id)){v.wait=false;paint();return wake()}v.wait=true;host.classList.remove("live");ready(id).then(()=>{if(V===v&&v.id===id){v.wait=false;paint();wake()}})};
+    come();
+    return{set(id,traits,label){if(V!==v)return;v.id=id;v.traits=traits;v.zoom=1;v.rx=0;v.ry=-.5;v.sway=0;v.vy=RM?0:3;cv.setAttribute("aria-label",label||"");come()},
       turn(a,b){if(V!==v)return;v.ry+=a;v.rx=lim(v.rx+(b||0),-.75,1.15);v.fast=performance.now()+200;wake()},stop(){if(V===v)stop()}};
   }
   // взгляд по характеру: холодные щурятся, грустные поднимают брови домиком, остальные смотрят открыто
   const tintAll=(L,E)=>L.forEach(c=>{const w=c.s[1],m=c.s[8],b=c.id==="volcano"?.6:w<-1?1:m<-1?(w<0?-.7:-1):w<0?.4:m<0?-.4:0;TINT[c.id]=c.col;STYLE[c.id]=E.findIndex(e=>e[0]===c.el);KIND[c.id]=lim((w+m+c.s[7]*.5+1)/6,0,1);BROW[c.id]=b});
-  return{mount,stop,draw,face:FACE,ok:init,tintAll,get canvas(){return cv},kit};
+  return{mount,stop,draw,ready,face:FACE,ok:init,tintAll,get canvas(){return cv},kit};
 })();
 // ——— 40 моделей сущностей. Всё построено формулами, без внешних файлов ———
 // материал k: 0 твёрдое, 1 лава, 2 вода и стекло, 3 лёд, 4 плазма, 5 облако, 6 вихрь-диск, 7 пламя, 8 рельеф, 9 луч, 10 полосы, 11 кратеры, 12 чистый свет
@@ -897,7 +911,9 @@ const AURA=(()=>{
     // места, где может жить стихия: над головой, на спине, в лапах, на орбите; jy — где у стеклянного тела горлышко
     const hd=sp.hd&&sp.hd[3]>.05?sp.hd:[0,.4,.4,.4],drop=(x,z,y=1.3)=>{for(;y>-1;y-=.02)if(f(x,y,z)<0)return y;return-1};
     const G={...{top:[.36,hd[1]+hd[3]*.86+.36,hd[2]-.06],back:[.46,drop(0,-.34)+.36,-.34],hold:[.36,-.5,.76],orbit:[.3,.6,0,1.15],jy:hd[1]-hd[3]*.72},...(SPOT[id]||{})};
-    return{spot:G,sd,n,g:{p:P,n:N,u:U,i:Q},eye,en:en.map(v=>v/el),es:sp.es||.1,pt:sp.pt||[],bk:sp.bk||0,mo:sp.mo||[9,9],hd:sp.hd||[0,0,9,.01],core:sp.p||[.62,-.4,.05]};
+    return{spot:G,sd,n,g:{p:new Float32Array(P),n:new Float32Array(N),u:new Float32Array(U),i:new Uint32Array(Q)},eye,en:en.map(v=>v/el),es:sp.es||.1,pt:sp.pt||[],bk:sp.bk||0,mo:sp.mo||[9,9],hd:sp.hd||[0,0,9,.01],core:sp.p||[.62,-.4,.05]};
   }
   return{shell,has:id=>!!R[id]};
 })();
+// этот же файл работает и в фоновом потоке: там он только считает форму тела, чтобы страница не замирала
+if(typeof document==="undefined")onmessage=e=>postMessage([e.data,AURA.shell(e.data)]);
