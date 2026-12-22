@@ -122,7 +122,7 @@ function open3D(c,list){
   if(document.querySelector(".v3"))return;
   list=list&&list.length>1?list:[c];
   const prev=document.activeElement,locked=document.body.classList.contains("lock");
-  const im=el("img",{alt:""}),st=el("div",{className:"stage"},im),info=el("div",{className:"info"}),num=el("span",{"aria-live":"polite"}),tip=el("p",{className:"tip"},"Вращай, приближай, нажми, чтобы подпрыгнула");
+  const im=el("img",{alt:""}),st=el("div",{className:"stage"},im),info=el("div",{className:"info"}),num=el("span",{"aria-live":"polite"}),tip=el("p",{className:"tip"},"Крути, приближай и нажимай");
   const x=el("button",{type:"button",className:"x","aria-label":"Закрыть",onclick:()=>close()});
   const side=(l,d)=>el("button",{type:"button","aria-label":l,onclick:()=>step(d)});
   const w=el("div",{className:"v3",role:"dialog","aria-modal":"true","aria-label":"Сущность в 3D"},el("div",{style:"position:relative;min-height:0"},st,tip,list.length>1?el("div",{className:"nav"},side("Предыдущая",-1),num,side("Следующая",1)):null),info,x);
